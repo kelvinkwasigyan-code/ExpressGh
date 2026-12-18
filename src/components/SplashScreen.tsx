@@ -8,8 +8,8 @@ export function SplashScreen() {
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFading(true), 650);
-    const removeTimer = setTimeout(() => setGone(true), 1050);
+    const fadeTimer = setTimeout(() => setFading(true), 850);
+    const removeTimer = setTimeout(() => setGone(true), 1250);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(removeTimer);
@@ -26,18 +26,25 @@ export function SplashScreen() {
       }`}
     >
       <div
-        className={`transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`flex flex-col items-center gap-4 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           fading ? 'scale-105' : 'scale-100'
         }`}
       >
-        <Image
-          src="/logo.png"
-          alt="XpressDataGH"
-          width={240}
-          height={65}
-          className="h-14 sm:h-16 w-auto object-contain"
-          priority
-        />
+        <div className="animate-splash-pulse">
+          <Image
+            src="/logo.png"
+            alt="XpressDataGH"
+            width={240}
+            height={65}
+            className="h-14 sm:h-16 w-auto object-contain"
+            priority
+          />
+        </div>
+
+        {/* Sleek Apple-style progress bar */}
+        <div className="w-36 h-1 rounded-full bg-slate-200/90 overflow-hidden">
+          <div className="h-full w-full rounded-full bg-[linear-gradient(90deg,#071B3A_0%,#1677FF_60%,#00D9FF_100%)] animate-splash-progress" />
+        </div>
       </div>
     </div>
   );
