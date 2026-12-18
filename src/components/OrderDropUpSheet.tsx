@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   X,
   Wallet,
@@ -10,9 +10,8 @@ import {
   Loader2,
   Download,
   Search,
-  ShieldCheck,
-  User,
   Check,
+  User,
 } from 'lucide-react';
 import {
   calculateCustomerFeeCheckout,
@@ -52,11 +51,27 @@ function getStoredCustomerName(): string {
   }
 }
 
-const NETWORK_PILL_STYLE: Record<NetworkId, string> = {
-  YELLO: 'bg-[#FFCC00]/25 text-[#071B3A]',
-  TELECEL: 'bg-[#D91E2A]/12 text-[#D91E2A]',
-  AIRTELTIGO: 'bg-[#1677FF]/12 text-[#1677FF]',
-  OTHER: 'bg-[#071B3A]/10 text-[#071B3A]',
+const NETWORK_BADGE_STYLE: Record<NetworkId, { pill: string; border: string; accentBtn: string }> = {
+  YELLO: {
+    pill: 'bg-[#FFCC00] text-[#071B3A]',
+    border: 'border-[#FFCC00]/60',
+    accentBtn: 'bg-[#FFCC00] hover:bg-[#F0C000] text-[#071B3A]',
+  },
+  TELECEL: {
+    pill: 'bg-[#D91E2A] text-white',
+    border: 'border-[#D91E2A]/40',
+    accentBtn: 'bg-[#D91E2A] hover:bg-[#B81620] text-white',
+  },
+  AIRTELTIGO: {
+    pill: 'bg-[#145DA0] text-white',
+    border: 'border-[#1677FF]/40',
+    accentBtn: 'bg-[#1677FF] hover:bg-[#145DA0] text-white',
+  },
+  OTHER: {
+    pill: 'bg-[#071B3A] text-[#00D9FF]',
+    border: 'border-[#145DA0]/40',
+    accentBtn: 'bg-[#071B3A] hover:bg-[#145DA0] text-white',
+  },
 };
 
 export function OrderDropUpSheet({
@@ -77,7 +92,6 @@ export function OrderDropUpSheet({
 
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
-  const verifyAbortRef = useRef<AbortController | null>(null);
 
   const unitPrice = useMemo(() => {
     if (!bundle) return 0;
@@ -90,60 +104,38 @@ export function OrderDropUpSheet({
 
   if (!bundle) return null;
 
-  async function runAutoVerify(rawValue: string) {
-    const normalized = normalizeGhanaPhone(rawValue);
+  const netTheme = NETWORK_BADGE_STYLE[bundle.network];
+  const payableAmount = method === 'momo' ? feeBreakdown.totalPaid : feeBreakdown.unitPrice;
+
+  async function handleVerifyClick() {
+    setError(null);
+    setVerifyResult(null);
+
+    const normalized = normalizeGhanaPhone(phone);
     if (!isValidGhanaPhone(normalized)) {
-      setVerifyResult(null);
-      setVerifying(false);
+      setError('Enter a valid 10-digit number (0XXXXXXXXX) to verify.');
       return;
     }
 
-    if (verifyAbortRef.current) {
-      verifyAbortRef.current.abort();
-    }
-    const controller = new AbortController();
-    verifyAbortRef.current = controller;
-
     setVerifying(true);
-    setVerifyResult(null);
-    setError(null);
-
     try {
       const res = await fetch('/api/verify-number', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone: normalized }),
-        signal: controller.signal,
       });
       const data = await res.json();
-      if (!controller.signal.aborted && res.ok) {
+      if (!res.ok) {
+        setError(data.error || 'Could not complete check. Please try again.');
+      } else {
         setVerifyResult(data as VerifyResult);
       }
-    } catch (err) {
-      if ((err as Error)?.name !== 'AbortError') {
-        setVerifyResult(null);
-      }
+    } catch {
+      setError('Could not complete check. Please try again.');
     } finally {
-      if (!controller.signal.aborted) {
-        setVerifying(false);
-      }
-    }
-  }
-
-  function handlePhoneChange(val: string) {
-    setPhone(val);
-    setError(null);
-    const digits = val.replace(/\D/g, '');
-    if (digits.length >= 10) {
-      void runAutoVerify(val);
-    } else {
-      if (verifyAbortRef.current) verifyAbortRef.current.abort();
       setVerifying(false);
-      setVerifyResult(null);
     }
   }
-
-  const isNumberVerified = Boolean(verifyResult?.eligible);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -158,12 +150,7 @@ export function OrderDropUpSheet({
 
     const normalized = normalizeGhanaPhone(phone);
     if (!isValidGhanaPhone(normalized)) {
-      setError('Enter a valid 10-digit Ghana mobile number (e.g. 0241234567).');
-      return;
-    }
-
-    if (!isNumberVerified) {
-      setError('Please wait for the recipient number to verify before purchasing.');
+      setError('Enter a valid 10-digit Ghana mobile number (0XXXXXXXXX).');
       return;
     }
 
@@ -204,7 +191,7 @@ export function OrderDropUpSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#071B3A]/45 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#071B3A]/55 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dropup-sheet-title"
@@ -212,45 +199,20 @@ export function OrderDropUpSheet({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full sm:max-w-md max-h-[92svh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-white/95 backdrop-blur-2xl text-[#071B3A] shadow-[0_32px_80px_rgba(7,27,58,0.24)] ring-1 ring-black/5 overflow-hidden animate-sheet-up">
-        {/* Mobile Grabber */}
-        <div className="sm:hidden flex justify-center pt-3 pb-1">
-          <span className="w-10 h-1 rounded-full bg-slate-300" />
-        </div>
-
-        {/* Clean Frosted Header (No Dark Slab) */}
-        <div className="px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3">
-          <div className="space-y-1.5 min-w-0">
-            <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${
-                NETWORK_PILL_STYLE[bundle.network]
-              }`}
-            >
-              {bundle.networkLabel} &bull; {bundle.validity}
-            </span>
-            <div className="flex items-baseline gap-2.5 flex-wrap">
-              <h2 id="dropup-sheet-title" className="font-extrabold text-2xl tracking-tight text-[#071B3A]">
-                {bundle.volumeLabel}
-              </h2>
-              <span className="text-base font-extrabold text-[#1677FF] tabular-nums slashed-zero">
-                {formatGHS(unitPrice)}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-[#071B3A] transition-colors shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+      <div
+        className={`relative w-full sm:max-w-lg max-h-[92svh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-white/95 backdrop-blur-2xl text-[#071B3A] shadow-[0_32px_80px_rgba(7,27,58,0.26)] border ${netTheme.border} overflow-hidden animate-sheet-up`}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-[#071B3A] transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
 
         {createdOrder ? (
-          <div className="p-6 text-center space-y-5 overflow-y-auto animate-tab-enter">
-            {/* Animated Payment Success Badge */}
+          <div className="p-6 sm:p-7 text-center space-y-5 overflow-y-auto animate-tab-enter">
             <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
               <span
                 aria-hidden="true"
@@ -261,19 +223,17 @@ export function OrderDropUpSheet({
               </div>
             </div>
 
-            <div className="space-y-1 animate-tab-enter">
+            <div className="space-y-1">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#16A34A]">
                 Payment Successful &bull; {createdOrder.status}
               </p>
-              <h3 className="text-xl font-extrabold text-[#071B3A]">
-                Order Confirmed
-              </h3>
+              <h3 className="text-xl font-extrabold text-[#071B3A]">Order Confirmed</h3>
               <p className="text-xs text-slate-500">
                 Your bundle is being delivered automatically.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 text-left text-xs space-y-2 tabular-nums slashed-zero animate-tab-enter">
+            <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 text-left text-xs space-y-2 tabular-nums slashed-zero">
               {createdOrder.customerName && (
                 <div className="flex justify-between">
                   <span className="text-slate-500">Customer</span>
@@ -326,59 +286,83 @@ export function OrderDropUpSheet({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
-            {/* Customer Name */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#1677FF]" />
-                  Your Name
-                </label>
-                <span className="text-[11px] font-medium text-slate-400">
-                  {isReturningBuyer ? 'Saved' : 'First-time purchase'}
+          <form onSubmit={handleSubmit} className="p-6 sm:p-7 overflow-y-auto space-y-4">
+            {/* Centered Summary Header */}
+            <div className="flex items-center justify-center gap-2.5 flex-wrap pt-1 pr-6">
+              <span
+                className={`px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide ${netTheme.pill}`}
+              >
+                {bundle.networkLabel}
+              </span>
+              <h2 id="dropup-sheet-title" className="font-extrabold text-xl tracking-tight text-[#071B3A]">
+                {bundle.volumeLabel}
+              </h2>
+              <span className="text-slate-300">&mdash;</span>
+              {bundle.promoPrice !== null && tier === 'retail' && (
+                <span className="text-sm font-medium text-slate-400 line-through tabular-nums slashed-zero">
+                  {formatGHS(bundle.retailPrice)}
                 </span>
-              </div>
-              <input
-                type="text"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Kwesi Gyan"
-                className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
-                required
-              />
+              )}
+              <span className="text-lg font-extrabold text-[#1677FF] tabular-nums slashed-zero">
+                {formatGHS(unitPrice)}
+              </span>
             </div>
 
-            {/* Recipient Phone Number with Auto-Verify */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-600">
-                  Recipient Number
-                </label>
-                <span className="text-[11px] font-medium text-slate-400">
-                  Auto-verifies 10 digits
-                </span>
-              </div>
+            {/* Inline Phone Input + Buy Button */}
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="tel"
                 inputMode="numeric"
                 value={phone}
-                onChange={(e) => handlePhoneChange(e.target.value)}
-                placeholder="024 000 0000"
-                className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm font-mono font-semibold text-[#071B3A] placeholder:text-slate-400 slashed-zero"
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  setVerifyResult(null);
+                  setError(null);
+                }}
+                placeholder="0XXXXXXXXX"
+                className="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200 text-center sm:text-left text-base font-mono font-semibold text-[#071B3A] placeholder:text-slate-400 slashed-zero"
                 required
               />
+              <button
+                type="submit"
+                disabled={submitting}
+                className={`px-6 py-3 rounded-2xl text-sm font-extrabold whitespace-nowrap flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] disabled:opacity-60 ${netTheme.accentBtn}`}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Buying...
+                  </>
+                ) : (
+                  <>Buy {formatGHS(payableAmount)}</>
+                )}
+              </button>
             </div>
 
-            {verifying && (
-              <div className="space-y-1.5">
-                <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full w-1/3 bg-[#1677FF] rounded-full animate-vm-slide" />
-                </div>
-                <p className="text-xs text-slate-500 text-center">
-                  Verifying recipient number...
-                </p>
-              </div>
-            )}
+            {/* Dashed Optional Verify Button */}
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                onClick={handleVerifyClick}
+                disabled={verifying}
+                className="w-full py-2.5 px-4 rounded-2xl border border-dashed border-amber-500/70 bg-amber-50/70 hover:bg-amber-100/70 text-[#071B3A] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                {verifying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-amber-600" />
+                    Checking line...
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-4 h-4 text-amber-600 shrink-0" />
+                    New number? Verify it can be served first
+                  </>
+                )}
+              </button>
+              <p className="text-[11px] text-slate-500 text-center">
+                Optional &mdash; takes a few seconds. Skip it if the number already works.
+              </p>
+            </div>
 
             {verifyResult && (
               <div
@@ -400,61 +384,65 @@ export function OrderDropUpSheet({
               </div>
             )}
 
-            {/* Payment Method */}
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-600">
-                Payment Method
-              </label>
+            {/* Compact Customer Name & Payment Method */}
+            <div className="pt-2 border-t border-slate-100 space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11px] font-bold uppercase tracking-wide text-slate-500 flex items-center gap-1">
+                    <User className="w-3 h-3 text-[#1677FF]" />
+                    Your Name
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    {isReturningBuyer ? 'Saved for receipts' : 'First-time purchase'}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Kwesi Gyan"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
+                  required
+                />
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setMethod('momo')}
-                className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all ${
-                  method === 'momo'
-                    ? 'border-[#1677FF] bg-[#1677FF]/[0.05] shadow-xs'
-                    : 'border-slate-200/90 bg-white hover:bg-slate-50'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#1677FF]/10 text-[#1677FF] flex items-center justify-center shrink-0">
-                    <Smartphone className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#071B3A]">Paystack / MTN MoMo</p>
-                    <p className="text-xs text-slate-500 tabular-nums slashed-zero">
-                      Includes {formatGHS(feeBreakdown.gatewayFee)} gateway fee
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMethod('momo')}
+                  className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
+                    method === 'momo'
+                      ? 'border-[#1677FF] bg-[#1677FF]/[0.06]'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <Smartphone className="w-4 h-4 text-[#1677FF] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#071B3A] truncate">Paystack / MoMo</p>
+                    <p className="text-[11px] text-slate-500 tabular-nums slashed-zero">
+                      {formatGHS(feeBreakdown.totalPaid)}
                     </p>
                   </div>
-                </div>
-                <span className="text-xs font-extrabold text-[#1677FF] whitespace-nowrap tabular-nums slashed-zero">
-                  {formatGHS(feeBreakdown.totalPaid)}
-                </span>
-              </button>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setMethod('wallet')}
-                className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all ${
-                  method === 'wallet'
-                    ? 'border-[#1677FF] bg-[#1677FF]/[0.05] shadow-xs'
-                    : 'border-slate-200/90 bg-white hover:bg-slate-50'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#071B3A]/8 text-[#071B3A] flex items-center justify-center shrink-0">
-                    <Wallet className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#071B3A]">Agent Wallet</p>
-                    <p className="text-xs text-slate-500 tabular-nums slashed-zero">
-                      Bal: {formatGHS(walletBalance)} &bull; 0% fee
+                <button
+                  type="button"
+                  onClick={() => setMethod('wallet')}
+                  className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
+                    method === 'wallet'
+                      ? 'border-[#1677FF] bg-[#1677FF]/[0.06]'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <Wallet className="w-4 h-4 text-[#071B3A] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#071B3A] truncate">Agent Wallet</p>
+                    <p className="text-[11px] text-slate-500 tabular-nums slashed-zero">
+                      {formatGHS(walletBalance)}
                     </p>
                   </div>
-                </div>
-                <span className="text-xs font-extrabold text-[#16A34A] whitespace-nowrap tabular-nums slashed-zero">
-                  {formatGHS(unitPrice)}
-                </span>
-              </button>
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -463,26 +451,6 @@ export function OrderDropUpSheet({
                 <span>{error}</span>
               </div>
             )}
-
-            <button
-              type="submit"
-              disabled={submitting || verifying || !isNumberVerified}
-              className="w-full py-3.5 px-5 rounded-full bg-[#071B3A] hover:bg-[#145DA0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-[#071B3A]/20 transition-all active:scale-[0.98]"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Processing Payment...
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-4 h-4" />
-                  {isNumberVerified
-                    ? `Pay ${formatGHS(method === 'momo' ? feeBreakdown.totalPaid : feeBreakdown.unitPrice)}`
-                    : 'Enter 10-Digit Number to Verify'}
-                </>
-              )}
-            </button>
           </form>
         )}
       </div>
