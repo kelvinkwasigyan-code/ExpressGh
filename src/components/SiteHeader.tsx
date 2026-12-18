@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Search, MessageCircle } from 'lucide-react';
+import { Menu, X, Search, MessageCircle, Home } from 'lucide-react';
 import { useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
@@ -23,7 +23,7 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link href="/buy" className="flex items-center shrink-0">
+          <Link href="/" className="flex items-center shrink-0" aria-label="Express DataGh Home">
             <Image
               src="/logo.png"
               alt="XpressDataGH - Buy Sell Exchange"
@@ -41,12 +41,13 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                     active
                       ? 'bg-[#071B3A] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-200/60 hover:text-[#071B3A]'
                   }`}
                 >
+                  {item.href === '/' && <Home className="w-3.5 h-3.5 shrink-0" />}
                   {item.label}
                 </Link>
               );
@@ -90,12 +91,13 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`block px-3 py-2 rounded-lg text-sm font-semibold ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${
                   pathname === item.href
                     ? 'bg-[#071B3A] text-white'
                     : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
+                {item.href === '/' && <Home className="w-4 h-4 shrink-0" />}
                 {item.label}
               </Link>
             ))}
