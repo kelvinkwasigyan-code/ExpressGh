@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
@@ -16,20 +16,9 @@ function isChannelJoined(): boolean {
 
 export function ChannelJoinBanner() {
   const [bubbleOpen, setBubbleOpen] = useState(false);
+  const hasShownOnceRef = useRef(false);
 
   useEffect(() => {
-    function maybeShow() {
-      if (isChannelJoined()) {
-        setBubbleOpen(false);
-      } else {
-        setBubbleOpen(true);
-      }
-    }
-
-    const initialTimer = setTimeout(maybeShow, 1000);
-    // Re-display the conversation bubble every 2 minutes unless marked as joined
-    const interval = setInterval(maybeShow, 120_000);
-
     function handleJoinedChange() {
       if (isChannelJoined()) {
         setBubbleOpen(false);
@@ -38,19 +27,29 @@ export function ChannelJoinBanner() {
 
     window.addEventListener('xdg:channel-joined-changed', handleJoinedChange);
     return () => {
-      clearTimeout(initialTimer);
-      clearInterval(interval);
       window.removeEventListener('xdg:channel-joined-changed', handleJoinedChange);
     };
   }, []);
 
-  // Automatically close the conversation bubble 1.5 minutes (90s) after it opens
+  // Cycle: show for 1.5 mins (90s), hide for 2 mins (120s), and repeat unless joined
   useEffect(() => {
-    if (!bubbleOpen) return;
-    const autoClose = setTimeout(() => {
-      setBubbleOpen(false);
-    }, 90_000);
-    return () => clearTimeout(autoClose);
+    if (isChannelJoined()) return;
+
+    if (bubbleOpen) {
+      const autoClose = setTimeout(() => {
+        setBubbleOpen(false);
+      }, 90_000);
+      return () => clearTimeout(autoClose);
+    }
+
+    const reopenDelay = hasShownOnceRef.current ? 120_000 : 1_000;
+    const autoOpen = setTimeout(() => {
+      if (!isChannelJoined()) {
+        hasShownOnceRef.current = true;
+        setBubbleOpen(true);
+      }
+    }, reopenDelay);
+    return () => clearTimeout(autoOpen);
   }, [bubbleOpen]);
 
   function dismissBubble() {
