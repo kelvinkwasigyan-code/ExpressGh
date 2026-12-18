@@ -44,6 +44,15 @@ export function ChannelJoinBanner() {
     };
   }, []);
 
+  // Automatically close the conversation bubble 2 minutes after it opens
+  useEffect(() => {
+    if (!bubbleOpen) return;
+    const autoClose = setTimeout(() => {
+      setBubbleOpen(false);
+    }, 120_000);
+    return () => clearTimeout(autoClose);
+  }, [bubbleOpen]);
+
   function dismissBubble() {
     setBubbleOpen(false);
   }
