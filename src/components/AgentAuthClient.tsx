@@ -77,7 +77,7 @@ export function AgentAuthClient() {
         <div className="px-6 py-6 bg-[#071B3A] text-white space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#00D9FF] text-xs font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Agent &amp; Reseller Portal
+            Agent Portal
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">
             {mode === 'login' ? 'Agent Sign In' : 'Become an Agent'}

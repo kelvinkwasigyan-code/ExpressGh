@@ -149,7 +149,7 @@ export default function HomePage() {
         <div className="max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1677FF]/10 text-[#1677FF] text-xs font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Reseller &amp; Agent Program
+            Agent Program
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
             Why Become an XpressDataGH Agent?

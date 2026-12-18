@@ -26,7 +26,7 @@ const SLIDES: Slide[] = [
     id: 'agent-rates',
     badge: 'Agent Program • Wholesale Margins',
     icon: 'trending',
-    title: 'Unlock Discounted Agent & Reseller Rates.',
+    title: 'Unlock Discounted Agent Rates.',
     description:
       'Register as an XpressDataGH Agent to access lower wholesale pricing on every data bundle and digital service—built to maximize your daily profit.',
     highlights: ['Lower Bundle Cost', 'Sell to Customers 24/7', 'Automated Delivery'],
