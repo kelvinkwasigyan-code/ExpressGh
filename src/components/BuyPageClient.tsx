@@ -228,7 +228,7 @@ export function BuyPageClient() {
                   activeTab === 'DATA'
                     ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.pillGradient ||
                       DATA_NETWORKS[0].pillGradient
-                    : 'bg-[linear-gradient(135deg,#071B3A_0%,#0E3468_52%,#145DA0_100%)] ring-1 ring-[#00D9FF]/40 shadow-[0_8px_24px_rgba(0,217,255,0.22)]'
+                    : 'bg-[linear-gradient(135deg,#071B3A_0%,#0E3468_52%,#145DA0_100%)] ring-1 ring-[#00D9FF]/45 shadow-[inset_0_1px_0_rgba(165,243,252,0.45),0_-2px_10px_rgba(0,217,255,0.16),0_8px_20px_rgba(0,217,255,0.40)]'
                 }`}
                 style={{
                   transform: `translateX(${activeTab === 'DATA' ? '0%' : '100%'})`,
