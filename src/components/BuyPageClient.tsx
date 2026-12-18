@@ -6,7 +6,6 @@ import {
   Check,
   LayoutGrid,
   ChevronDown,
-  Wifi,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -27,9 +26,9 @@ const DATA_NETWORKS: {
   label: string;
   dot: string;
 }[] = [
-  { key: 'YELLO', label: 'MTN', dot: 'bg-[#FFCC00]' },
-  { key: 'TELECEL', label: 'Telecel', dot: 'bg-[#D91E2A]' },
-  { key: 'AIRTELTIGO', label: 'AirtelTigo', dot: 'bg-[#1677FF]' },
+  { key: 'YELLO', label: 'MTN Data', dot: 'bg-[#FFCC00]' },
+  { key: 'TELECEL', label: 'Telecel Data', dot: 'bg-[#D91E2A]' },
+  { key: 'AIRTELTIGO', label: 'AirtelTigo Data', dot: 'bg-[#1677FF]' },
 ];
 
 const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
@@ -209,25 +208,13 @@ export function BuyPageClient() {
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
-                <Wifi
-                  className={`w-4 h-4 shrink-0 ${
-                    activeTab === 'DATA' ? 'text-[#00D9FF]' : 'text-[#145DA0]'
+                <span
+                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                    DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.dot || 'bg-[#FFCC00]'
                   }`}
                 />
-                <span>Data Bundles</span>
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                    activeTab === 'DATA'
-                      ? 'bg-white/15 text-white'
-                      : 'bg-slate-200/80 text-[#071B3A]'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.dot || 'bg-[#FFCC00]'
-                    }`}
-                  />
-                  {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label}
+                <span>
+                  {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label || 'MTN Data'}
                 </span>
                 <ChevronDown
                   className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
