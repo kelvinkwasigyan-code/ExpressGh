@@ -29,11 +29,11 @@ export default function HomePage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/mtnup2u"
+              href="/agent"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-100 text-[#071B3A] text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
             >
               <ShieldCheck className="w-4 h-4 text-[#1677FF]" />
-              MTN Up2U &amp; Line Check
+              Become an Agent
             </Link>
           </div>
         </div>

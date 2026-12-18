@@ -16,7 +16,7 @@ export function SiteHeader() {
   const links = [
     { href: '/', label: 'Home' },
     { href: '/buy', label: 'Store' },
-    { href: '/mtnup2u', label: 'MTN Up2U' },
+    { href: '/agent', label: 'Become Agent' },
   ];
 
   return (

@@ -29,11 +29,11 @@ export function SiteFooter() {
               Platform
             </p>
             <div className="flex flex-col gap-1.5 text-xs sm:text-sm font-medium text-slate-300">
+              <Link href="/" className="hover:text-[#00D9FF] transition-colors">
+                Home
+              </Link>
               <Link href="/buy" className="hover:text-[#00D9FF] transition-colors">
                 Data Store
-              </Link>
-              <Link href="/mtnup2u" className="hover:text-[#00D9FF] transition-colors">
-                MTN Up2U Direct
               </Link>
               <Link href="/agent" className="hover:text-[#00D9FF] transition-colors">
                 Become Agent
