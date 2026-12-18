@@ -11,6 +11,10 @@ import {
   MessageSquare,
   Clock,
   ShieldCheck,
+  Radio,
+  Layers,
+  UserCheck,
+  RefreshCw,
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -227,6 +231,112 @@ export default function HomePage() {
           >
             Buy Data Now
           </Link>
+        </div>
+      </section>
+
+      {/* Why Data Delivery Can Sometimes Be Slow */}
+      <section
+        id="delivery-delays"
+        className="rounded-[28px] bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_32px_rgba(7,27,58,0.05)] space-y-6"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1677FF]">
+              Delivery Transparency
+            </p>
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#071B3A]">
+              Why Data Delivery Is Sometimes Slow
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+              Most bundles deliver within minutes, but occasional delays can happen due to telecom
+              network and verification checks.
+            </p>
+          </div>
+          <Link
+            href="/buy"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1677FF] hover:text-[#145DA0] whitespace-nowrap transition-colors"
+          >
+            Track or Buy Now
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 sm:p-5 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-[#FFCC00]/25 text-[#071B3A] flex items-center justify-center shrink-0">
+              <Radio className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-[#071B3A]">
+                Telco Congestion &amp; Maintenance
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                Peak evening hours or carrier maintenance on MTN, Telecel, or AirtelTigo can slow
+                down how fast the network credits incoming bundles.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 sm:p-5 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-[#1677FF]/10 text-[#1677FF] flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-[#071B3A]">
+                Automated Batch Queueing
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                Discounted non-expiry bundles process in sequential portal batches. During promo
+                rushes, orders wait briefly in queue before dispatch.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 sm:p-5 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-[#145DA0]/10 text-[#145DA0] flex items-center justify-center shrink-0">
+              <UserCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-[#071B3A]">
+                SIM &amp; Number Eligibility Checks
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                First-time numbers, ported SIMs, or lines with active network restrictions/airtime
+                loans may pause briefly for automatic validation.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 sm:p-5 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center shrink-0">
+              <RefreshCw className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-[#071B3A]">
+                Payment Confirmation Sync
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                MoMo prompt approvals and Paystack callbacks occasionally take extra seconds to
+                confirm before your order enters the delivery queue.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[#071B3A] text-white px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <p className="text-slate-200 font-medium">
+            Orders are never lost — track live progress anytime with your phone number or reference.
+            Failed orders are refunded automatically.
+          </p>
+          <div className="flex items-center gap-3 shrink-0 font-bold">
+            <Link href="/terms" className="text-[#00D9FF] hover:underline whitespace-nowrap">
+              Terms of Service
+            </Link>
+            <span className="text-slate-500">&bull;</span>
+            <Link href="/privacy" className="text-[#00D9FF] hover:underline whitespace-nowrap">
+              Privacy Policy
+            </Link>
+          </div>
         </div>
       </section>
     </div>

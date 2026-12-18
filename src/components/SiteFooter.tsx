@@ -42,6 +42,12 @@ export function SiteFooter() {
               <Link href="/agent" className="hover:text-[#00D9FF] transition-colors">
                 Agent Portal
               </Link>
+              <Link href="/terms" className="hover:text-[#00D9FF] transition-colors">
+                Terms of Service
+              </Link>
+              <Link href="/privacy" className="hover:text-[#00D9FF] transition-colors">
+                Privacy Policy
+              </Link>
             </div>
           </div>
 
@@ -84,7 +90,17 @@ export function SiteFooter() {
 
         <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
           <p>&copy; 2026 {BRAND_INFO.name}. All rights reserved.</p>
-          <p>24/7 Automated Delivery &bull; Ghana</p>
+          <div className="flex items-center gap-3">
+            <Link href="/terms" className="hover:text-[#00D9FF] transition-colors">
+              Terms
+            </Link>
+            <span>&bull;</span>
+            <Link href="/privacy" className="hover:text-[#00D9FF] transition-colors">
+              Privacy
+            </Link>
+            <span>&bull;</span>
+            <span>24/7 Automated Delivery &bull; Ghana</span>
+          </div>
         </div>
       </div>
     </footer>
