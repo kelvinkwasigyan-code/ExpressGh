@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   X,
   Wallet,
@@ -73,6 +74,21 @@ const NETWORK_BADGE_STYLE: Record<NetworkId, { pill: string; border: string; acc
     accentBtn: 'bg-[#071B3A] hover:bg-[#145DA0] text-white',
   },
 };
+
+const CONFETTI_PARTICLES: { tx: string; ty: string; rot: string; color: string; size: string }[] = [
+  { tx: '-54px', ty: '-48px', rot: '120deg', color: 'bg-[#D91E2A]', size: 'w-2 h-2 rounded-xs' },
+  { tx: '56px', ty: '-44px', rot: '-140deg', color: 'bg-[#FFCC00]', size: 'w-2.5 h-2 rounded-full' },
+  { tx: '-64px', ty: '8px', rot: '90deg', color: 'bg-[#16A34A]', size: 'w-2 h-2 rounded-full' },
+  { tx: '64px', ty: '12px', rot: '-90deg', color: 'bg-[#00D9FF]', size: 'w-2 h-2 rounded-xs' },
+  { tx: '-38px', ty: '-64px', rot: '180deg', color: 'bg-[#FFCC00]', size: 'w-1.5 h-3 rounded-full' },
+  { tx: '36px', ty: '-62px', rot: '-160deg', color: 'bg-[#D91E2A]', size: 'w-1.5 h-3 rounded-full' },
+  { tx: '-48px', ty: '46px', rot: '145deg', color: 'bg-[#00D9FF]', size: 'w-2 h-2 rounded-xs' },
+  { tx: '48px', ty: '44px', rot: '-115deg', color: 'bg-[#16A34A]', size: 'w-2.5 h-2 rounded-full' },
+  { tx: '0px', ty: '-72px', rot: '45deg', color: 'bg-[#16A34A]', size: 'w-2 h-2 rounded-xs' },
+  { tx: '-18px', ty: '-58px', rot: '-60deg', color: 'bg-[#1677FF]', size: 'w-2 h-2 rounded-full' },
+  { tx: '20px', ty: '-58px', rot: '75deg', color: 'bg-[#FFCC00]', size: 'w-2 h-2 rounded-xs' },
+  { tx: '0px', ty: '60px', rot: '180deg', color: 'bg-[#D91E2A]', size: 'w-2 h-2 rounded-full' },
+];
 
 export function OrderDropUpSheet({
   bundle,
@@ -213,10 +229,25 @@ export function OrderDropUpSheet({
 
         {createdOrder ? (
           <div className="p-6 sm:p-7 text-center space-y-5 overflow-y-auto animate-tab-enter">
-            <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
+            {/* Animated Payment Success Badge with Festive Sparkle Burst */}
+            <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
+              {CONFETTI_PARTICLES.map((p, idx) => (
+                <span
+                  key={idx}
+                  aria-hidden="true"
+                  className={`absolute ${p.size} ${p.color} animate-confetti-burst`}
+                  style={
+                    {
+                      '--tx': p.tx,
+                      '--ty': p.ty,
+                      '--rot': p.rot,
+                    } as CSSProperties
+                  }
+                />
+              ))}
               <span
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-[#16A34A]/25 animate-success-ring"
+                className="absolute w-20 h-20 rounded-full bg-[#16A34A]/25 animate-success-ring"
               />
               <div className="relative w-16 h-16 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-lg shadow-[#16A34A]/30 animate-success-pop">
                 <Check className="w-8 h-8 stroke-[3]" />

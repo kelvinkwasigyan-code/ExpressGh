@@ -103,3 +103,43 @@ h1, h2, h3, h4 {
 .animate-success-ring {
   animation: successRing 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+
+@keyframes snowFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10svh, 0);
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.55);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--snow-drift, 24px), 108svh, 0);
+  }
+}
+
+.animate-snow-fall {
+  animation: snowFall var(--snow-duration, 12s) linear infinite;
+  animation-delay: var(--snow-delay, 0s);
+}
+
+@keyframes confettiBurst {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 0px), var(--ty, -40px), 0) scale(1) rotate(var(--rot, 140deg));
+  }
+}
+
+.animate-confetti-burst {
+  animation: confettiBurst 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

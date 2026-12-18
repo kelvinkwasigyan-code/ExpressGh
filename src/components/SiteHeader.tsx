@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Search, Home } from 'lucide-react';
+import { Menu, X, Search, Home, Snowflake } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
@@ -14,17 +14,30 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
 
   useEffect(() => {
     const t = setTimeout(() => {
       try {
         setAlreadyJoined(window.localStorage.getItem('xdg_channel_joined') === '1');
+        setSnowEnabled(window.localStorage.getItem('xdg_snow_enabled') !== '0');
       } catch {
         // ignore
       }
     }, 0);
     return () => clearTimeout(t);
   }, []);
+
+  function toggleSnow() {
+    const next = !snowEnabled;
+    setSnowEnabled(next);
+    try {
+      window.localStorage.setItem('xdg_snow_enabled', next ? '1' : '0');
+      window.dispatchEvent(new CustomEvent('xdg:snow-changed'));
+    } catch {
+      // ignore
+    }
+  }
 
   function toggleAlreadyJoined() {
     const next = !alreadyJoined;
@@ -193,6 +206,33 @@ export function SiteHeader() {
                 <span
                   className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
                     alreadyJoined ? 'translate-x-5.5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Festive Snow Toggle */}
+            <div className="flex items-center justify-between gap-3 px-3 py-2">
+              <div className="flex items-center gap-2">
+                <Snowflake className="w-4 h-4 text-[#1677FF] shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-[#071B3A]">Festive Snow</p>
+                  <p className="text-[11px] text-slate-500">Christmas snowfall effect</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={snowEnabled}
+                aria-label="Festive Snow"
+                onClick={toggleSnow}
+                className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
+                  snowEnabled ? 'bg-[#1677FF]' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                    snowEnabled ? 'translate-x-5.5' : 'translate-x-0.5'
                   }`}
                 />
               </button>
