@@ -3,7 +3,17 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Search, Home, Snowflake } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Search,
+  Home,
+  Snowflake,
+  ShoppingBag,
+  ShieldCheck,
+  Bell,
+  ChevronRight,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
@@ -28,17 +38,6 @@ export function SiteHeader() {
     return () => clearTimeout(t);
   }, []);
 
-  function toggleSnow() {
-    const next = !snowEnabled;
-    setSnowEnabled(next);
-    try {
-      window.localStorage.setItem('xdg_snow_enabled', next ? '1' : '0');
-      window.dispatchEvent(new CustomEvent('xdg:snow-changed'));
-    } catch {
-      // ignore
-    }
-  }
-
   function toggleAlreadyJoined() {
     const next = !alreadyJoined;
     setAlreadyJoined(next);
@@ -50,10 +49,21 @@ export function SiteHeader() {
     }
   }
 
+  function toggleSnow() {
+    const next = !snowEnabled;
+    setSnowEnabled(next);
+    try {
+      window.localStorage.setItem('xdg_snow_enabled', next ? '1' : '0');
+      window.dispatchEvent(new CustomEvent('xdg:snow-changed'));
+    } catch {
+      // ignore
+    }
+  }
+
   const links = [
-    { href: '/', label: 'Home' },
-    { href: '/buy', label: 'Store' },
-    { href: '/agent', label: 'Agent Portal' },
+    { href: '/', label: 'Home', icon: Home },
+    { href: '/buy', label: 'Store', icon: ShoppingBag },
+    { href: '/agent', label: 'Agent Portal', icon: ShieldCheck },
   ];
 
   return (
@@ -134,112 +144,163 @@ export function SiteHeader() {
             </Link>
             <button
               type="button"
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpen((prev) => !prev)}
               aria-label="Toggle Menu"
-              className="p-2 rounded-lg text-[#071B3A] hover:bg-slate-100"
+              aria-expanded={open}
+              className="relative p-2 rounded-full bg-[#F3F6FA] text-[#071B3A] hover:bg-slate-200/70 transition-all active:scale-95"
             >
-              {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <span
+                className={`block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  open ? 'rotate-90' : 'rotate-0'
+                }`}
+              >
+                {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </span>
             </button>
           </div>
         </div>
+      </header>
 
-        {open && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5">
-            {links.map((item) => (
+      {/* Animated Backdrop */}
+      <div
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
+        className={`md:hidden fixed inset-0 z-40 bg-[#071B3A]/35 backdrop-blur-xs transition-opacity duration-300 ease-out ${
+          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      />
+
+      {/* Animated Floating Glass Mobile Sheet */}
+      <div
+        aria-hidden={!open}
+        className={`md:hidden fixed inset-x-3 top-20 z-50 rounded-[26px] bg-white/95 backdrop-blur-2xl border border-slate-200/80 ring-1 ring-black/5 shadow-[0_24px_60px_rgba(7,27,58,0.22)] p-4 space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${
+          open
+            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+            : 'opacity-0 -translate-y-3 scale-[0.97] pointer-events-none'
+        }`}
+      >
+        {/* Navigation Links */}
+        <div className="space-y-1">
+          {links.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${
-                  pathname === item.href
+                className={`flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-bold transition-colors ${
+                  active
                     ? 'bg-[#071B3A] text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
+                    : 'text-[#071B3A] hover:bg-[#F3F6FA]'
                 }`}
               >
-                {item.href === '/' && <Home className="w-4 h-4 shrink-0" />}
-                {item.label}
+                <span className="flex items-center gap-3">
+                  <span
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                      active ? 'bg-white/15 text-[#00D9FF]' : 'bg-[#F3F6FA] text-[#1677FF]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  {item.label}
+                </span>
+                <ChevronRight className={`w-4 h-4 ${active ? 'text-white/70' : 'text-slate-400'}`} />
               </Link>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                setTrackOpen(true);
-              }}
-              className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#071B3A] hover:bg-slate-100"
-            >
-              <Search className="w-4 h-4 text-[#1677FF]" />
-              Track Order
-            </button>
-            <a
-              href={BRAND_INFO.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#16A34A] text-white text-sm font-semibold"
-            >
-              <Image
-                src="/whatsapp.png"
-                alt="WhatsApp"
-                width={18}
-                height={18}
-                className="w-4 h-4 object-contain shrink-0"
-              />
-              WhatsApp {BRAND_INFO.whatsappDisplay}
-            </a>
+            );
+          })}
 
-            {/* Already Joined Channel Toggle */}
-            <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between gap-3 px-3 py-2">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setTrackOpen(true);
+            }}
+            className="w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-bold text-[#071B3A] hover:bg-[#F3F6FA] transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-xl bg-[#F3F6FA] text-[#1677FF] flex items-center justify-center">
+                <Search className="w-4 h-4" />
+              </span>
+              Track Order
+            </span>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </button>
+        </div>
+
+        {/* Grouped Preferences Card */}
+        <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/70 divide-y divide-slate-200/70">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+            <div className="flex items-center gap-2.5">
+              <Bell className="w-4 h-4 text-[#16A34A] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-[#071B3A]">Already Joined Channel</p>
                 <p className="text-[11px] text-slate-500">Stop join-channel alerts</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={alreadyJoined}
-                aria-label="Already Joined Channel"
-                onClick={toggleAlreadyJoined}
-                className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
-                  alreadyJoined ? 'bg-[#16A34A]' : 'bg-slate-300'
-                }`}
-              >
-                <span
-                  className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                    alreadyJoined ? 'translate-x-5.5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
             </div>
-
-            {/* Festive Snow Toggle */}
-            <div className="flex items-center justify-between gap-3 px-3 py-2">
-              <div className="flex items-center gap-2">
-                <Snowflake className="w-4 h-4 text-[#1677FF] shrink-0" />
-                <div>
-                  <p className="text-xs font-bold text-[#071B3A]">Festive Snow</p>
-                  <p className="text-[11px] text-slate-500">Christmas snowfall effect</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={snowEnabled}
-                aria-label="Festive Snow"
-                onClick={toggleSnow}
-                className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
-                  snowEnabled ? 'bg-[#1677FF]' : 'bg-slate-300'
+            <button
+              type="button"
+              role="switch"
+              aria-checked={alreadyJoined}
+              aria-label="Already Joined Channel"
+              onClick={toggleAlreadyJoined}
+              className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
+                alreadyJoined ? 'bg-[#16A34A]' : 'bg-slate-300'
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                  alreadyJoined ? 'translate-x-5.5' : 'translate-x-0.5'
                 }`}
-              >
-                <span
-                  className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                    snowEnabled ? 'translate-x-5.5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </div>
+              />
+            </button>
           </div>
-        )}
-      </header>
+
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+            <div className="flex items-center gap-2.5">
+              <Snowflake className="w-4 h-4 text-[#1677FF] shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-[#071B3A]">Festive Snow</p>
+                <p className="text-[11px] text-slate-500">Christmas snowfall effect</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={snowEnabled}
+              aria-label="Festive Snow"
+              onClick={toggleSnow}
+              className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
+                snowEnabled ? 'bg-[#1677FF]' : 'bg-slate-300'
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                  snowEnabled ? 'translate-x-5.5' : 'translate-x-0.5'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* WhatsApp Support CTA */}
+        <a
+          href={BRAND_INFO.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setOpen(false)}
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold whitespace-nowrap shadow-md shadow-[#16A34A]/20 transition-all active:scale-[0.98]"
+        >
+          <Image
+            src="/whatsapp.png"
+            alt="WhatsApp"
+            width={18}
+            height={18}
+            className="w-4 h-4 object-contain shrink-0"
+          />
+          WhatsApp {BRAND_INFO.whatsappDisplay}
+        </a>
+      </div>
 
       <TrackOrderModal open={trackOpen} onClose={() => setTrackOpen(false)} />
     </>
