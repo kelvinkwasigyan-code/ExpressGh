@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   Check,
   Gift,
@@ -163,24 +162,13 @@ export function BuyPageClient() {
     <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] overflow-x-hidden">
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         {/* Top Header */}
-        <div className="space-y-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
-              Buy Data &amp; Digital Services
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Tap any package below to enter your recipient number and checkout.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <Link
-              href="/agent"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border border-[#1677FF]/25 bg-[#1677FF]/10 text-[#1677FF] hover:bg-[#1677FF] hover:text-white transition-all duration-200 active:scale-[0.98]"
-            >
-              Agent Portal
-            </Link>
-          </div>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
+            Buy Data &amp; Digital Services
+          </h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Tap any package below to enter your recipient number and checkout.
+          </p>
         </div>
 
         {/* Stylish Floating Pill Dock (Centered) */}
