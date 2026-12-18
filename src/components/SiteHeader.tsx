@@ -135,7 +135,7 @@ export function SiteHeader() {
                 href="/buy"
                 aria-label="Store"
                 title="Store"
-                className="p-2 rounded-full bg-[#1677FF] text-white hover:bg-[#145DA0] transition-colors"
+                className="p-2 rounded-full bg-[#F3F6FA] text-[#071B3A] hover:bg-slate-200/70 transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
               </Link>
