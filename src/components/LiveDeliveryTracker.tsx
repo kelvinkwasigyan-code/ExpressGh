@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Clock, RefreshCw, Radio } from 'lucide-react';
+import { Activity, Clock, Radio } from 'lucide-react';
 
 export type TrackerNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
 
@@ -44,7 +44,6 @@ const STATUS_STYLES: Record<
 
 export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork }) {
   const [data, setData] = useState<DeliveryStatusPayload | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   const loadSnapshot = useCallback(async () => {
     const res = await fetch(`/api/delivery-status?network=${networkKey}`, {
@@ -53,18 +52,6 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
     if (!res.ok) return null;
     return (await res.json()) as DeliveryStatusPayload;
   }, [networkKey]);
-
-  const handleManualRefresh = async () => {
-    setRefreshing(true);
-    try {
-      const json = await loadSnapshot();
-      if (json) setData(json);
-    } catch {
-      // Keep last known snapshot on transient network errors
-    } finally {
-      setRefreshing(false);
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -81,11 +68,22 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
     void run();
     const timer = window.setInterval(() => {
       void run();
-    }, 30000);
+    }, 15000);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void run();
+      }
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     return () => {
       active = false;
       window.clearInterval(timer);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [loadSnapshot]);
 
@@ -124,15 +122,6 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
                 : 'Live API Sync'
               : 'Standby Feed'}
           </span>
-          <button
-            type="button"
-            onClick={() => void handleManualRefresh()}
-            disabled={refreshing}
-            aria-label="Refresh live delivery status"
-            className="w-7 h-7 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition-colors disabled:opacity-60"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-          </button>
         </div>
       </div>
 
