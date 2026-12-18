@@ -76,7 +76,7 @@ export function SiteHeader() {
               alt="XpressDataGH - Buy Sell Exchange"
               width={180}
               height={49}
-              className="h-9 sm:h-11 w-auto object-contain"
+              className="h-8 sm:h-11 w-auto object-contain"
               priority
             />
           </Link>

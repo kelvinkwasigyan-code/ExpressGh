@@ -294,7 +294,7 @@ export function OrderDropUpSheet({
                 <Download className="w-4 h-4" />
                 Download Receipt
               </button>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -317,7 +317,7 @@ export function OrderDropUpSheet({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 sm:p-7 overflow-y-auto space-y-4">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-7 overflow-y-auto space-y-4">
             {/* Centered Summary Header */}
             <div className="flex items-center justify-center gap-2.5 flex-wrap pt-1 pr-6">
               <span
@@ -437,7 +437,7 @@ export function OrderDropUpSheet({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setMethod('momo')}

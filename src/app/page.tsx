@@ -30,17 +30,17 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
           <Link
             href="/buy"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
           >
             Buy Data Now
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/agent"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
           >
             <ShieldCheck className="w-4 h-4 text-[#00D9FF]" />
             Become an Agent

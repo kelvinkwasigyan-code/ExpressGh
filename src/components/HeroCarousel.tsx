@@ -75,7 +75,7 @@ export function HeroCarousel() {
     <section
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative rounded-[28px] bg-[#071B3A] text-white px-6 py-7 sm:px-9 sm:py-8 shadow-[0_18px_48px_rgba(7,27,58,0.18)] border border-[#145DA0]/35 overflow-hidden"
+      className="relative rounded-[24px] sm:rounded-[28px] bg-[#071B3A] text-white px-5 py-6 sm:px-9 sm:py-8 shadow-[0_18px_48px_rgba(7,27,58,0.18)] border border-[#145DA0]/35 overflow-hidden"
     >
       {/* Background Image + Eased Gradient Scrim */}
       <Image
@@ -84,11 +84,11 @@ export function HeroCarousel() {
         alt={active.title}
         fill
         priority
-        className={`${active.imagePosition} opacity-70 transition-opacity duration-500`}
+        className={`${active.imagePosition} opacity-65 sm:opacity-70 transition-opacity duration-500`}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(95deg,rgba(7,27,58,0.94)_0%,rgba(7,27,58,0.82)_48%,rgba(7,27,58,0.38)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,27,58,0.82)_0%,rgba(7,27,58,0.92)_100%)] sm:bg-[linear-gradient(95deg,rgba(7,27,58,0.94)_0%,rgba(7,27,58,0.82)_48%,rgba(7,27,58,0.38)_100%)]"
       />
 
       {/* Foreground Content */}
