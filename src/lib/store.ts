@@ -54,6 +54,7 @@ export const BRAND_INFO = {
   domain: 'Xpressdatagh.com',
   whatsappDisplay: '0553579668',
   whatsappUrl: 'https://wa.me/233553579668',
+  whatsappChannelUrl: 'https://whatsapp.com/channel/0029Vb8ecxEJ93wTqhDLCM1Q',
   supportEmail: 'ghertrhich@gmail.com',
   hours: '24/7',
   paystackFeeRate: 0.0195,

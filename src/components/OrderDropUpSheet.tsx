@@ -22,6 +22,7 @@ import {
   type DataOrder,
 } from '@/lib/store';
 import { downloadOrderReceipt } from '@/components/TrackOrderModal';
+import { pushAppNotification } from '@/components/NotificationBell';
 
 interface VerifyResult {
   eligible: boolean;
@@ -185,6 +186,14 @@ export function OrderDropUpSheet({
         window.localStorage.setItem('xdg_customer_name', trimmedName);
       } catch {
         // ignore storage errors
+      }
+      if (data.order) {
+        pushAppNotification({
+          title: `Order ${data.order.reference} Submitted`,
+          body: `${data.order.bundleTitle} for ${data.order.phone} (${data.order.status})`,
+          time: 'Just now',
+          type: 'order',
+        });
       }
       setCreatedOrder(data.order || null);
     } catch {

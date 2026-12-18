@@ -7,6 +7,7 @@ import { Menu, X, Search, Home } from 'lucide-react';
 import { useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
+import { NotificationBell } from '@/components/NotificationBell';
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -55,6 +56,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
+            <NotificationBell />
             <button
               type="button"
               onClick={() => setTrackOpen(true)}
@@ -81,6 +83,7 @@ export function SiteHeader() {
           </div>
 
           <div className="md:hidden flex items-center gap-1.5">
+            <NotificationBell />
             <Link
               href="/"
               aria-label="Home"
