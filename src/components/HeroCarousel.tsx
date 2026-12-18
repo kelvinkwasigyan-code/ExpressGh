@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Zap, TrendingUp, Wallet } from 'lucide-react';
 
 interface Slide {
   id: string;
   badge: string;
   icon: 'zap' | 'trending' | 'wallet';
+  image: string;
+  imagePosition: string;
   title: string;
   description: string;
   highlights: string[];
@@ -17,6 +20,8 @@ const SLIDES: Slide[] = [
     id: 'storefront',
     badge: 'Welcome to XpressDataGH • 24/7 Automated',
     icon: 'zap',
+    image: '/banner-1.jpg',
+    imagePosition: 'object-cover object-[center_22%]',
     title: 'Fast Data Bundles & Digital Services in Ghana.',
     description:
       'Buy Non-Expiry & 90-Day data for MTN, Telecel, and AirtelTigo, plus Airtime, Mashup, Bulk SMS, WAEC/BECE checkers, TV, and Gift Cards.',
@@ -26,6 +31,8 @@ const SLIDES: Slide[] = [
     id: 'agent-rates',
     badge: 'Agent Program • Wholesale Margins',
     icon: 'trending',
+    image: '/banner-2.jpg',
+    imagePosition: 'object-cover object-center',
     title: 'Unlock Discounted Agent Rates.',
     description:
       'Register as an XpressDataGH Agent to access lower wholesale pricing on every data bundle and digital service—built to maximize your daily profit.',
@@ -35,6 +42,8 @@ const SLIDES: Slide[] = [
     id: 'agent-wallet',
     badge: 'Agent Tools • 0% Fee Checkout',
     icon: 'wallet',
+    image: '/banner-2.jpg',
+    imagePosition: 'object-cover object-center',
     title: '0% Fee Agent Wallet & Customer Bulk SMS.',
     description:
       'Fund your Agent Wallet once and fulfill multiple customer orders with zero per-order gateway fees, plus discounted Bulk SMS to reach your buyers.',
@@ -66,72 +75,86 @@ export function HeroCarousel() {
     <section
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative rounded-[28px] bg-[#071B3A] text-white px-6 py-7 sm:px-9 sm:py-8 shadow-[0_18px_48px_rgba(7,27,58,0.16)] border border-[#145DA0]/35 overflow-hidden"
+      className="relative rounded-[28px] bg-[#071B3A] text-white px-6 py-7 sm:px-9 sm:py-8 shadow-[0_18px_48px_rgba(7,27,58,0.18)] border border-[#145DA0]/35 overflow-hidden"
     >
+      {/* Background Image + Eased Gradient Scrim */}
+      <Image
+        key={`bg-${active.id}`}
+        src={active.image}
+        alt={active.title}
+        fill
+        priority
+        className={`${active.imagePosition} opacity-70 transition-opacity duration-500`}
+      />
       <div
-        key={active.id}
-        className="max-w-2xl space-y-3.5 animate-tab-enter"
-      >
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#00D9FF] text-xs font-bold">
-          {renderIcon(active.icon)}
-          <span>{active.badge}</span>
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(95deg,rgba(7,27,58,0.94)_0%,rgba(7,27,58,0.82)_48%,rgba(7,27,58,0.38)_100%)]"
+      />
+
+      {/* Foreground Content */}
+      <div className="relative z-10">
+        <div key={active.id} className="max-w-xl space-y-3.5 animate-tab-enter">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[#00D9FF] text-xs font-bold">
+            {renderIcon(active.icon)}
+            <span>{active.badge}</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.15]">
+            {active.title}
+          </h1>
+
+          <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
+            {active.description}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            {active.highlights.map((item) => (
+              <span
+                key={item}
+                className="px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white whitespace-nowrap"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.15]">
-          {active.title}
-        </h1>
+        {/* Controls */}
+        <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Banner slides">
+            {SLIDES.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Slide ${i + 1}: ${s.title}`}
+                onClick={() => setIndex(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === index ? 'w-7 bg-[#00D9FF]' : 'w-2 bg-white/35 hover:bg-white/60'
+                }`}
+              />
+            ))}
+          </div>
 
-        <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-          {active.description}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          {active.highlights.map((item) => (
-            <span
-              key={item}
-              className="px-2.5 py-1 rounded-full bg-white/8 border border-white/10 text-[11px] font-semibold text-slate-200 whitespace-nowrap"
-            >
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Banner slides">
-          {SLIDES.map((s, i) => (
+          <div className="flex items-center gap-1.5">
             <button
-              key={s.id}
               type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-label={`Slide ${i + 1}: ${s.title}`}
-              onClick={() => setIndex(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === index ? 'w-7 bg-[#00D9FF]' : 'w-2 bg-white/30 hover:bg-white/50'
-              }`}
-            />
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={() => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+              aria-label="Previous slide"
+              onClick={() => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
+              className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
+              className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>
