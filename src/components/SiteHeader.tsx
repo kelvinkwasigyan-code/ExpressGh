@@ -21,15 +21,15 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#071B3A] text-white border-b border-white/10">
+      <header className="sticky top-0 z-40 bg-white text-[#071B3A] border-b border-slate-200 shadow-xs">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link href="/buy" className="flex items-center shrink-0">
             <Image
               src="/logo.png"
               alt="XpressDataGH - Buy Sell Exchange"
-              width={160}
-              height={43}
-              className="h-9 sm:h-10 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.85)]"
+              width={180}
+              height={49}
+              className="h-9 sm:h-11 w-auto object-contain"
               priority
             />
           </Link>
@@ -43,8 +43,8 @@ export function SiteHeader() {
                   href={item.href}
                   className={`px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-white/12 text-[#00D9FF]'
-                      : 'text-slate-200 hover:bg-white/8 hover:text-white'
+                      ? 'bg-[#071B3A] text-white'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-[#071B3A]'
                   }`}
                 >
                   {item.label}
@@ -57,9 +57,9 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setTrackOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm font-semibold text-white whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-[#F3F6FA] hover:bg-slate-200/70 text-sm font-semibold text-[#071B3A] whitespace-nowrap transition-colors"
             >
-              <Search className="w-4 h-4 text-[#00D9FF]" />
+              <Search className="w-4 h-4 text-[#1677FF]" />
               Track Order
             </button>
             <a
@@ -77,14 +77,14 @@ export function SiteHeader() {
             type="button"
             onClick={() => setOpen(!open)}
             aria-label="Toggle Menu"
-            className="md:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10"
+            className="md:hidden p-2 rounded-lg text-[#071B3A] hover:bg-slate-100"
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
         {open && (
-          <div className="md:hidden border-t border-white/10 bg-[#071B3A] px-4 py-3 space-y-1.5">
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5">
             {links.map((item) => (
               <Link
                 key={item.href}
@@ -92,8 +92,8 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className={`block px-3 py-2 rounded-lg text-sm font-semibold ${
                   pathname === item.href
-                    ? 'bg-[#1677FF] text-white'
-                    : 'text-slate-200 hover:bg-white/10'
+                    ? 'bg-[#071B3A] text-white'
+                    : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 {item.label}
@@ -105,9 +105,9 @@ export function SiteHeader() {
                 setOpen(false);
                 setTrackOpen(true);
               }}
-              className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10"
+              className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#071B3A] hover:bg-slate-100"
             >
-              <Search className="w-4 h-4 text-[#00D9FF]" />
+              <Search className="w-4 h-4 text-[#1677FF]" />
               Track Order
             </button>
             <a
