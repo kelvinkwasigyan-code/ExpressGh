@@ -47,6 +47,56 @@ const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string 
   { key: 'gift_card', label: 'Gift Cards' },
 ];
 
+const NETWORK_CARD_THEME: Record<
+  NetworkId,
+  {
+    card: string;
+    selectedRing: string;
+    label: string;
+    subtext: string;
+    price: string;
+    divider: string;
+    checkBg: string;
+  }
+> = {
+  YELLO: {
+    card: 'bg-[#FFCC00] text-[#071B3A] border-[#E6B800] hover:bg-[#F5C400]',
+    selectedRing: 'ring-2 ring-[#071B3A] ring-offset-2 ring-offset-[#F3F6FA] shadow-lg shadow-amber-500/25',
+    label: 'text-[#071B3A]/80',
+    subtext: 'text-[#071B3A]/75',
+    price: 'text-[#071B3A]',
+    divider: 'border-[#071B3A]/15',
+    checkBg: 'bg-[#071B3A] text-[#FFCC00]',
+  },
+  TELECEL: {
+    card: 'bg-[#D91E2A] text-white border-[#B81620] hover:bg-[#C81924]',
+    selectedRing: 'ring-2 ring-[#071B3A] ring-offset-2 ring-offset-[#F3F6FA] shadow-lg shadow-red-600/25',
+    label: 'text-white/85',
+    subtext: 'text-white/80',
+    price: 'text-white',
+    divider: 'border-white/20',
+    checkBg: 'bg-white text-[#D91E2A]',
+  },
+  AIRTELTIGO: {
+    card: 'bg-[#145DA0] text-white border-[#0F4980] hover:bg-[#11508B]',
+    selectedRing: 'ring-2 ring-[#071B3A] ring-offset-2 ring-offset-[#F3F6FA] shadow-lg shadow-[#145DA0]/30',
+    label: 'text-[#00D9FF]',
+    subtext: 'text-white/80',
+    price: 'text-white',
+    divider: 'border-white/20',
+    checkBg: 'bg-[#00D9FF] text-[#071B3A]',
+  },
+  OTHER: {
+    card: 'bg-[#071B3A] text-white border-[#145DA0]/60 hover:bg-[#0B254D]',
+    selectedRing: 'ring-2 ring-[#1677FF] ring-offset-2 ring-offset-[#F3F6FA] shadow-lg shadow-[#071B3A]/25',
+    label: 'text-[#00D9FF]',
+    subtext: 'text-slate-300',
+    price: 'text-[#00D9FF]',
+    divider: 'border-white/15',
+    checkBg: 'bg-[#1677FF] text-white',
+  },
+};
+
 export function BuyPageClient() {
   const [tier, setTier] = useState<'retail' | 'agent'>('retail');
   const [section, setSection] = useState<StoreSection>('YELLO');
@@ -239,6 +289,7 @@ export function BuyPageClient() {
               {visibleBundles.map((bundle) => {
                 const isSelected = selectedBundle.id === bundle.id;
                 const price = getPrice(bundle);
+                const theme = NETWORK_CARD_THEME[bundle.network];
                 return (
                   <button
                     key={bundle.id}
@@ -248,42 +299,40 @@ export function BuyPageClient() {
                       setCreatedOrder(null);
                       setError(null);
                     }}
-                    className={`relative p-4 rounded-2xl border text-left transition-colors flex flex-col justify-between gap-3 ${
-                      isSelected
-                        ? 'bg-white border-2 border-[#1677FF] shadow-md shadow-[#1677FF]/10'
-                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    className={`relative p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-3 ${theme.card} ${
+                      isSelected ? theme.selectedRing : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                      <span className={`text-[11px] font-extrabold uppercase tracking-wide ${theme.label}`}>
                         {bundle.networkLabel}
                       </span>
                       {isSelected ? (
-                        <span className="w-5 h-5 rounded-full bg-[#1677FF] text-white flex items-center justify-center">
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center ${theme.checkBg}`}>
                           <Check className="w-3 h-3" />
                         </span>
                       ) : (
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className={`text-[11px] font-medium ${theme.subtext}`}>
                           {bundle.validity}
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <p className="text-xl sm:text-2xl font-extrabold text-[#071B3A] tabular-nums slashed-zero">
+                      <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">
                         {bundle.volumeLabel}
                       </p>
-                      <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
+                      <p className={`text-xs font-medium truncate mt-0.5 ${theme.subtext}`}>
                         {bundle.title}
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-baseline justify-between gap-2">
-                      <span className="text-sm sm:text-base font-extrabold text-[#1677FF] tabular-nums slashed-zero">
+                    <div className={`pt-2 border-t flex items-baseline justify-between gap-2 ${theme.divider}`}>
+                      <span className={`text-sm sm:text-base font-extrabold tabular-nums slashed-zero ${theme.price}`}>
                         {formatGHS(price)}
                       </span>
                       {bundle.promoPrice !== null && tier === 'retail' && (
-                        <span className="text-[11px] font-medium text-slate-400 line-through tabular-nums slashed-zero">
+                        <span className={`text-[11px] font-medium line-through tabular-nums slashed-zero opacity-70`}>
                           {formatGHS(bundle.retailPrice)}
                         </span>
                       )}

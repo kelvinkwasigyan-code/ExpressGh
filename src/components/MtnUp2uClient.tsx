@@ -253,22 +253,22 @@ export function MtnUp2uClient() {
                     setCreatedOrder(null);
                     setOrderError(null);
                   }}
-                  className={`p-4 rounded-2xl border text-left transition-colors flex flex-col justify-between gap-3 ${
+                  className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-3 bg-[#FFCC00] text-[#071B3A] border-[#E6B800] hover:bg-[#F5C400] ${
                     isSelected
-                      ? 'bg-white border-2 border-[#1677FF] shadow-md shadow-[#1677FF]/10'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
+                      ? 'ring-2 ring-[#071B3A] ring-offset-2 ring-offset-[#F3F6FA] shadow-lg shadow-amber-500/25'
+                      : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wide text-amber-600">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#071B3A]/80">
                       MTN
                     </span>
                     {isSelected ? (
-                      <span className="w-5 h-5 rounded-full bg-[#1677FF] text-white flex items-center justify-center">
+                      <span className="w-5 h-5 rounded-full bg-[#071B3A] text-[#FFCC00] flex items-center justify-center">
                         <Check className="w-3 h-3" />
                       </span>
                     ) : (
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span className="text-[11px] font-medium text-[#071B3A]/75">
                         {bundle.validity}
                       </span>
                     )}
@@ -278,17 +278,17 @@ export function MtnUp2uClient() {
                     <p className="text-xl sm:text-2xl font-extrabold text-[#071B3A] tabular-nums slashed-zero">
                       {bundle.volumeLabel}
                     </p>
-                    <p className="text-xs font-medium text-slate-500 mt-0.5 truncate">
+                    <p className="text-xs font-medium text-[#071B3A]/75 mt-0.5 truncate">
                       {bundle.title}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-baseline justify-between gap-2">
-                    <span className="text-sm sm:text-base font-extrabold text-[#1677FF] tabular-nums slashed-zero">
+                  <div className="pt-2 border-t border-[#071B3A]/15 flex items-baseline justify-between gap-2">
+                    <span className="text-sm sm:text-base font-extrabold text-[#071B3A] tabular-nums slashed-zero">
                       {formatGHS(price)}
                     </span>
                     {bundle.promoPrice !== null && tier === 'retail' && (
-                      <span className="text-[11px] font-medium text-slate-400 line-through tabular-nums slashed-zero">
+                      <span className="text-[11px] font-medium text-[#071B3A]/65 line-through tabular-nums slashed-zero">
                         {formatGHS(bundle.retailPrice)}
                       </span>
                     )}
