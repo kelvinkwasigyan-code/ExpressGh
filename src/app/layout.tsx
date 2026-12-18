@@ -9,9 +9,10 @@ export const metadata: Metadata = {
   description:
     'Buy MTN, Telecel, and AirtelTigo non-expiry & 90-day data bundles, Mashup, Bulk SMS, Airtime, WAEC/BECE checkers, and TV subscriptions 24/7 in Ghana.',
   openGraph: {
-    title: 'Express DataGh | Automated Telecom & Digital Store',
+    title: 'XpressDataGH | Automated Telecom & Digital Store',
     description:
       'Instant guest checkout & discounted Agent rates with Paystack, MTN MoMo, and automated receipt download.',
+    images: ['/logo.jpg'],
   },
 };
 

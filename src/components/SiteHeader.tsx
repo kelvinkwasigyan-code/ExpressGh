@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Zap, Menu, X, Search, MessageCircle } from 'lucide-react';
+import { Menu, X, Search, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
@@ -22,17 +23,16 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 bg-[#071B3A] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link href="/buy" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-[#1677FF] flex items-center justify-center shadow-sm shadow-[#1677FF]/30">
-              <Zap className="w-5 h-5 text-[#00D9FF] fill-current" />
-            </div>
-            <div className="leading-tight">
-              <span className="font-extrabold text-base sm:text-lg tracking-tight">
-                Express <span className="text-[#00D9FF]">DataGh</span>
-              </span>
-              <span className="block text-[11px] font-medium text-slate-300">
-                {BRAND_INFO.domain}
-              </span>
+          <Link href="/buy" className="flex items-center shrink-0">
+            <div className="bg-white rounded-xl px-2.5 py-1 shadow-xs">
+              <Image
+                src="/logo.jpg"
+                alt="XpressDataGH - Buy Sell Exchange"
+                width={150}
+                height={42}
+                className="h-8 sm:h-9 w-auto object-contain"
+                priority
+              />
             </div>
           </Link>
 
