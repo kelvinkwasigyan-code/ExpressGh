@@ -21,7 +21,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white text-[#071B3A] border-b border-slate-200 shadow-xs">
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link href="/buy" className="flex items-center shrink-0">
             <Image
@@ -41,10 +41,10 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
+                  className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                     active
-                      ? 'bg-[#071B3A] text-white'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-[#071B3A]'
+                      ? 'bg-[#071B3A] text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-200/60 hover:text-[#071B3A]'
                   }`}
                 >
                   {item.label}
@@ -57,7 +57,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setTrackOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-[#F3F6FA] hover:bg-slate-200/70 text-sm font-semibold text-[#071B3A] whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200/80 bg-[#F3F6FA]/90 hover:bg-slate-200/70 text-sm font-semibold text-[#071B3A] whitespace-nowrap transition-all active:scale-[0.98]"
             >
               <Search className="w-4 h-4 text-[#1677FF]" />
               Track Order
@@ -66,7 +66,7 @@ export function SiteHeader() {
               href={BRAND_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-semibold whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-semibold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
             >
               <MessageCircle className="w-4 h-4" />
               24/7 Support

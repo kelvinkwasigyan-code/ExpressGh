@@ -219,13 +219,13 @@ export function BuyPageClient() {
             </p>
           </div>
 
-          <div className="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-xs self-start">
+          <div className="inline-flex p-1 rounded-full bg-slate-200/75 border border-slate-200/80 self-start">
             <button
               type="button"
               onClick={() => setTier('retail')}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
                 tier === 'retail'
-                  ? 'bg-[#071B3A] text-white'
+                  ? 'bg-white text-[#071B3A] shadow-xs'
                   : 'text-slate-600 hover:text-[#071B3A]'
               }`}
             >
@@ -234,9 +234,9 @@ export function BuyPageClient() {
             <button
               type="button"
               onClick={() => setTier('agent')}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
                 tier === 'agent'
-                  ? 'bg-[#1677FF] text-white'
+                  ? 'bg-white text-[#1677FF] shadow-xs'
                   : 'text-slate-600 hover:text-[#071B3A]'
               }`}
             >
@@ -250,12 +250,12 @@ export function BuyPageClient() {
           {/* Left Column: Floating Network Switcher & Bundle Selection */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-5">
             {/* Floating Animated Network Switcher */}
-            <div className="sticky top-20 z-30 rounded-2xl bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-lg shadow-[#071B3A]/10 p-1.5">
+            <div className="sticky top-20 z-30 rounded-[22px] bg-white/80 backdrop-blur-xl border border-white/80 shadow-[0_12px_32px_rgba(7,27,58,0.10)] ring-1 ring-slate-200/80 p-1.5">
               <div className="relative grid grid-cols-4">
                 {/* Sliding Active Indicator */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-xl bg-[#071B3A] shadow-md shadow-[#071B3A]/20 transition-transform duration-300 ease-out"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-2xl bg-[#071B3A] shadow-md shadow-[#071B3A]/20 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     transform: `translateX(${Math.max(0, SECTION_TABS.findIndex((t) => t.key === section)) * 100}%)`,
                   }}
@@ -334,7 +334,7 @@ export function BuyPageClient() {
                       setCreatedOrder(null);
                       setError(null);
                     }}
-                    className={`relative p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-3 ${theme.card} ${
+                    className={`relative p-4 rounded-[20px] border text-left transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-3 ${theme.card} ${
                       isSelected ? theme.selectedRing : ''
                     }`}
                   >
@@ -381,7 +381,7 @@ export function BuyPageClient() {
           </div>
 
           {/* Right Column: Integrated Checkout Panel */}
-          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white border border-slate-200 shadow-sm lg:sticky lg:top-20 overflow-hidden">
+          <div className="lg:col-span-5 xl:col-span-4 rounded-[24px] bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_12px_40px_rgba(7,27,58,0.08)] lg:sticky lg:top-20 overflow-hidden">
             <div className="px-5 py-4 bg-[#071B3A] text-white flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#00D9FF]">
@@ -544,7 +544,7 @@ export function BuyPageClient() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 px-4 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-sm shadow-[#1677FF]/25 transition-colors"
+                  className="w-full py-3.5 px-5 rounded-full bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
                 >
                   {submitting ? (
                     <>

@@ -23,14 +23,14 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/buy"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap shadow-lg shadow-[#1677FF]/25 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap shadow-lg shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
             >
               Open Data Store
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/mtnup2u"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-[#071B3A] text-sm font-bold whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-100 text-[#071B3A] text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
             >
               <ShieldCheck className="w-4 h-4 text-[#1677FF]" />
               MTN Up2U &amp; Line Check
@@ -40,7 +40,7 @@ export default function HomePage() {
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-2.5 shadow-xs">
+        <div className="rounded-[22px] bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 space-y-2.5 shadow-[0_8px_30px_rgba(7,27,58,0.05)]">
           <div className="w-10 h-10 rounded-xl bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
             <CheckCircle2 className="w-5 h-5" />
           </div>
@@ -50,7 +50,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-2.5 shadow-xs">
+        <div className="rounded-[22px] bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 space-y-2.5 shadow-[0_8px_30px_rgba(7,27,58,0.05)]">
           <div className="w-10 h-10 rounded-xl bg-[#1677FF]/10 text-[#1677FF] flex items-center justify-center">
             <Smartphone className="w-5 h-5" />
           </div>
@@ -60,7 +60,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-2.5 shadow-xs">
+        <div className="rounded-[22px] bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 space-y-2.5 shadow-[0_8px_30px_rgba(7,27,58,0.05)]">
           <div className="w-10 h-10 rounded-xl bg-[#071B3A]/8 text-[#071B3A] flex items-center justify-center">
             <FileText className="w-5 h-5" />
           </div>
