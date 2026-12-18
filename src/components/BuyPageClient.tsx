@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Check,
-  LayoutGrid,
+  Gift,
   ChevronDown,
 } from 'lucide-react';
 import {
@@ -251,12 +251,12 @@ export function BuyPageClient() {
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
-                <LayoutGrid
+                <Gift
                   className={`w-4 h-4 shrink-0 ${
                     activeTab === 'DIGITAL' ? 'text-[#00D9FF]' : 'text-[#145DA0]'
                   }`}
                 />
-                <span>Services</span>
+                <span>More Offers</span>
               </button>
             </div>
           </div>
