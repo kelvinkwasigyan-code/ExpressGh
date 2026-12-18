@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+:root {
+  --xdg-navy: #071B3A;
+  --xdg-royal: #145DA0;
+  --xdg-electric: #1677FF;
+  --xdg-cyan: #00D9FF;
+  --xdg-white: #FFFFFF;
+  --xdg-bg: #F3F6FA;
+  --xdg-green: #16A34A;
+}
+
+body {
+  background-color: var(--xdg-bg);
+  color: var(--xdg-navy);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Subtle digital telecom circuit grid */
+.circuit-bg {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(0, 217, 255, 0.14) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@keyframes vmSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-vm-slide {
+  animation: vmSlide 1.15s ease-in-out infinite;
+}
