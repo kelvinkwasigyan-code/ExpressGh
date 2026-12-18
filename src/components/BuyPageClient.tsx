@@ -1,25 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
-  Search,
-  Sparkles,
   Wallet,
   Smartphone,
   CheckCircle2,
   AlertTriangle,
-  X,
-  ArrowRight,
   Loader2,
-  Package,
   Download,
-  UserCheck,
+  Search,
+  Check,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   BUNDLES,
-  CATEGORY_TABS,
-  PROMO_UNTIL,
   calculateCustomerFeeCheckout,
   detectNetworkFromPhone,
   formatGHS,
@@ -33,94 +27,90 @@ import {
 } from '@/lib/store';
 import { TrackOrderModal, downloadOrderReceipt } from '@/components/TrackOrderModal';
 
-const NETWORK_TABS: { key: 'ALL' | NetworkId; label: string }[] = [
-  { key: 'ALL', label: 'All Networks' },
-  { key: 'YELLO', label: 'MTN' },
-  { key: 'TELECEL', label: 'Telecel' },
-  { key: 'AIRTELTIGO', label: 'AirtelTigo' },
+type StoreSection = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
+
+const SECTION_TABS: { key: StoreSection; label: string; dot: string }[] = [
+  { key: 'YELLO', label: 'MTN Data', dot: 'bg-amber-400' },
+  { key: 'TELECEL', label: 'Telecel Data', dot: 'bg-red-500' },
+  { key: 'AIRTELTIGO', label: 'AirtelTigo', dot: 'bg-[#1677FF]' },
+  { key: 'DIGITAL', label: 'Airtime, SMS & TV', dot: 'bg-[#00D9FF]' },
 ];
 
-const BADGE_STYLE: Record<NetworkId, string> = {
-  YELLO: 'bg-amber-400 text-[#071B3A]',
-  TELECEL: 'bg-red-600 text-white',
-  AIRTELTIGO: 'bg-[#145DA0] text-white',
-  OTHER: 'bg-[#071B3A] text-[#00D9FF]',
-};
+const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
+  { key: 'ALL_DIGITAL', label: 'All' },
+  { key: '90_day_data', label: '90-Day Data' },
+  { key: 'mashup', label: 'Mashup' },
+  { key: 'airtime', label: 'Airtime' },
+  { key: 'bulk_sms', label: 'Bulk SMS' },
+  { key: 'result_checker', label: 'WAEC / BECE' },
+  { key: 'tv_subscription', label: 'TV' },
+  { key: 'gift_card', label: 'Gift Cards' },
+];
 
 export function BuyPageClient() {
   const [tier, setTier] = useState<'retail' | 'agent'>('retail');
-  const [categoryTab, setCategoryTab] = useState<'ALL' | ProductCategory>('ALL');
-  const [networkTab, setNetworkTab] = useState<'ALL' | NetworkId>('ALL');
-  const [search, setSearch] = useState('');
-  const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
-  const [trackOpen, setTrackOpen] = useState(false);
-  const [trackRef, setTrackRef] = useState('');
+  const [section, setSection] = useState<StoreSection>('YELLO');
+  const [digitalFilter, setDigitalFilter] = useState<'ALL_DIGITAL' | ProductCategory>('ALL_DIGITAL');
 
-  const [selectedBundle, setSelectedBundle] = useState<DataBundle | null>(null);
+  const visibleBundles = useMemo(() => {
+    if (section === 'DIGITAL') {
+      return BUNDLES.filter((b) => {
+        const isDigital = b.category !== 'non_expiry_data';
+        if (!isDigital) return false;
+        if (digitalFilter === 'ALL_DIGITAL') return true;
+        return b.category === digitalFilter;
+      });
+    }
+    return BUNDLES.filter(
+      (b) => b.network === section && b.category === 'non_expiry_data'
+    );
+  }, [section, digitalFilter]);
+
+  const [selectedId, setSelectedId] = useState<string>(BUNDLES[0].id);
+  const selectedBundle: DataBundle = useMemo(
+    () => BUNDLES.find((b) => b.id === selectedId) || visibleBundles[0] || BUNDLES[0],
+    [selectedId, visibleBundles]
+  );
+
   const [phone, setPhone] = useState('');
   const [method, setMethod] = useState<'wallet' | 'momo'>('momo');
+  const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<DataOrder | null>(null);
 
-  const promoDateLabel = useMemo(() => {
-    try {
-      return new Date(PROMO_UNTIL).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        timeZone: 'Africa/Accra',
-      });
-    } catch {
-      return '31 December';
-    }
-  }, []);
+  const [trackOpen, setTrackOpen] = useState(false);
+  const [trackRef, setTrackRef] = useState('');
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return BUNDLES.filter((b) => {
-      if (categoryTab !== 'ALL' && b.category !== categoryTab) return false;
-      if (networkTab !== 'ALL' && b.network !== networkTab) return false;
-      if (!q) return true;
-      return (
-        b.title.toLowerCase().includes(q) ||
-        b.networkLabel.toLowerCase().includes(q) ||
-        b.volumeLabel.toLowerCase().includes(q)
-      );
-    });
-  }, [categoryTab, networkTab, search]);
-
-  const detectedNetwork = useMemo(() => detectNetworkFromPhone(phone), [phone]);
-
-  function getEffectivePrice(b: DataBundle): number {
+  function getPrice(b: DataBundle): number {
     return tier === 'agent'
       ? Math.min(b.agentPrice, b.promoPrice ?? b.agentPrice)
       : (b.promoPrice ?? b.retailPrice);
   }
 
-  const checkoutFeeBreakdown = useMemo(() => {
-    if (!selectedBundle) return { unitPrice: 0, gatewayFee: 0, totalPaid: 0 };
-    const base =
-      tier === 'agent'
-        ? Math.min(selectedBundle.agentPrice, selectedBundle.promoPrice ?? selectedBundle.agentPrice)
-        : (selectedBundle.promoPrice ?? selectedBundle.retailPrice);
-    return calculateCustomerFeeCheckout(base);
-  }, [selectedBundle, tier]);
+  const unitPrice = getPrice(selectedBundle);
+  const feeBreakdown = useMemo(() => calculateCustomerFeeCheckout(unitPrice), [unitPrice]);
+  const detectedNetwork = useMemo(() => detectNetworkFromPhone(phone), [phone]);
 
-  function openOrderModal(bundle: DataBundle) {
-    setSelectedBundle(bundle);
-    setError(null);
+  function handleSectionChange(next: StoreSection) {
+    setSection(next);
     setCreatedOrder(null);
-    setMethod(tier === 'agent' ? 'wallet' : 'momo');
+    setError(null);
+    const firstMatch =
+      next === 'DIGITAL'
+        ? BUNDLES.find((b) => b.category !== 'non_expiry_data')
+        : BUNDLES.find((b) => b.network === next && b.category === 'non_expiry_data');
+    if (firstMatch) setSelectedId(firstMatch.id);
   }
 
-  async function handleSubmitOrder(e: React.FormEvent) {
+  async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedBundle) return;
     setError(null);
+    setCreatedOrder(null);
 
     const normalized = normalizeGhanaPhone(phone);
     if (!isValidGhanaPhone(normalized)) {
-      setError('Enter a valid 10-digit Ghanaian mobile number (e.g. 0241234567).');
+      setError('Enter a valid 10-digit Ghana mobile number (e.g. 0241234567).');
       return;
     }
 
@@ -141,266 +131,245 @@ export function BuyPageClient() {
         setWalletBalance(data.walletBalance);
       }
       if (!res.ok) {
-        setError(data.error || 'Order failed. Please try again.');
+        setError(data.error || 'Could not complete order. Please try again.');
         return;
       }
       setCreatedOrder(data.order || null);
     } catch {
-      setError('Network error while processing your order. Please try again.');
+      setError('Network error while submitting order. Please try again.');
     } finally {
       setSubmitting(false);
     }
   }
 
+  const networkBadge = (net: NetworkId) => {
+    if (net === 'YELLO') return 'MTN';
+    if (net === 'TELECEL') return 'Telecel';
+    if (net === 'AIRTELTIGO') return 'AirtelTigo';
+    return 'Digital';
+  };
+
   return (
     <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] overflow-x-hidden">
-      <div className="bg-[#071B3A] text-white border-b border-[#145DA0]/40">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-sm">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00D9FF] text-[#071B3A] font-black text-xs whitespace-nowrap">
-              <Sparkles className="w-3.5 h-3.5" />
-              Promo
-            </span>
-            <p className="font-medium text-slate-100">
-              Promo rates active until <strong className="text-[#00D9FF]">{promoDateLabel}</strong>
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setTrackRef('');
-                setTrackOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#145DA0]/50 hover:bg-[#145DA0] text-xs font-semibold text-white whitespace-nowrap transition-colors"
-            >
-              <Search className="w-3.5 h-3.5 text-[#00D9FF]" />
-              Track Order
-            </button>
-            <Link
-              href="/mtnup2u"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1677FF] hover:bg-[#145DA0] text-xs font-bold text-white whitespace-nowrap transition-colors"
-            >
-              MTN Up2U
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </div>
-
       <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        {/* Clean Top Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
-              Express DataGh Storefront
+              Buy Data &amp; Digital Services
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Data Bundles, Mashup, Bulk SMS, Airtime, WAEC/BECE Checkers, TV &amp; Gift Cards.
+              Select a package, enter your recipient number, and pay securely.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-xs">
-              <button
-                type="button"
-                onClick={() => setTier('retail')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
-                  tier === 'retail'
-                    ? 'bg-[#071B3A] text-white'
-                    : 'text-slate-600 hover:text-[#071B3A]'
-                }`}
-              >
-                Retail Buyer
-              </button>
-              <button
-                type="button"
-                onClick={() => setTier('agent')}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
-                  tier === 'agent'
-                    ? 'bg-[#1677FF] text-white'
-                    : 'text-slate-600 hover:text-[#071B3A]'
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                Agent Tier
-              </button>
-            </div>
-
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search bundle or service..."
-                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 bg-white text-sm text-[#071B3A]"
-              />
-            </div>
+          <div className="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-xs self-start">
+            <button
+              type="button"
+              onClick={() => setTier('retail')}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                tier === 'retail'
+                  ? 'bg-[#071B3A] text-white'
+                  : 'text-slate-600 hover:text-[#071B3A]'
+              }`}
+            >
+              Retail Buyer
+            </button>
+            <button
+              type="button"
+              onClick={() => setTier('agent')}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                tier === 'agent'
+                  ? 'bg-[#1677FF] text-white'
+                  : 'text-slate-600 hover:text-[#071B3A]'
+              }`}
+            >
+              Agent Rates
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORY_TABS.map((cat) => (
-            <button
-              key={cat.key}
-              type="button"
-              onClick={() => setCategoryTab(cat.key)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors ${
-                categoryTab === cat.key
-                  ? 'bg-[#071B3A] text-white border-[#071B3A]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
+        {/* 2-Column Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Network & Bundle Selection */}
+          <div className="lg:col-span-7 xl:col-span-8 space-y-5">
+            {/* Primary Network Switcher */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+              {SECTION_TABS.map((tab) => {
+                const active = section === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => handleSectionChange(tab.key)}
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-[#071B3A] text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-[#071B3A]'
+                    }`}
+                  >
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${tab.dot}`} />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {NETWORK_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setNetworkTab(tab.key)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
-                networkTab === tab.key
-                  ? 'bg-[#1677FF] text-white border-[#1677FF]'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+            {section === 'DIGITAL' && (
+              <div className="flex flex-wrap gap-1.5">
+                {DIGITAL_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.key}
+                    type="button"
+                    onClick={() => setDigitalFilter(cat.key)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
+                      digitalFilter === cat.key
+                        ? 'bg-[#1677FF] text-white border-[#1677FF]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center rounded-2xl bg-white border border-slate-200">
-            <Package className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <p className="font-semibold text-[#071B3A]">No products match your filter</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((bundle) => {
-              const activePrice = getEffectivePrice(bundle);
-              return (
-                <div
-                  key={bundle.id}
-                  className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between gap-4 shadow-xs hover:border-[#1677FF] transition-colors"
-                >
-                  <div className="space-y-3">
+            {/* Bundle Selection Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {visibleBundles.map((bundle) => {
+                const isSelected = selectedBundle.id === bundle.id;
+                const price = getPrice(bundle);
+                return (
+                  <button
+                    key={bundle.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(bundle.id);
+                      setCreatedOrder(null);
+                      setError(null);
+                    }}
+                    className={`relative p-4 rounded-2xl border text-left transition-colors flex flex-col justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-white border-2 border-[#1677FF] shadow-md shadow-[#1677FF]/10'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`px-2.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap ${
-                          BADGE_STYLE[bundle.network]
-                        }`}
-                      >
+                      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                         {bundle.networkLabel}
                       </span>
-                      <span className="text-xs font-medium text-slate-600 bg-[#F3F6FA] px-2.5 py-1 rounded-lg whitespace-nowrap">
-                        {bundle.validity}
-                      </span>
+                      {isSelected ? (
+                        <span className="w-5 h-5 rounded-full bg-[#1677FF] text-white flex items-center justify-center">
+                          <Check className="w-3 h-3" />
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-medium text-slate-500">
+                          {bundle.validity}
+                        </span>
+                      )}
                     </div>
 
                     <div>
-                      <p className="text-2xl font-extrabold text-[#071B3A] tabular-nums slashed-zero">
+                      <p className="text-xl sm:text-2xl font-extrabold text-[#071B3A] tabular-nums slashed-zero">
                         {bundle.volumeLabel}
                       </p>
-                      <p className="text-sm font-medium text-slate-600 mt-0.5">{bundle.title}</p>
+                      <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
+                        {bundle.title}
+                      </p>
                     </div>
-                  </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        {tier === 'agent' ? 'Agent Rate' : 'Retail Rate'}
-                      </p>
-                      <p className="text-lg font-extrabold text-[#071B3A] tabular-nums slashed-zero">
-                        {formatGHS(activePrice)}
-                      </p>
+                    <div className="pt-2 border-t border-slate-100 flex items-baseline justify-between gap-2">
+                      <span className="text-sm sm:text-base font-extrabold text-[#1677FF] tabular-nums slashed-zero">
+                        {formatGHS(price)}
+                      </span>
+                      {bundle.promoPrice !== null && tier === 'retail' && (
+                        <span className="text-[11px] font-medium text-slate-400 line-through tabular-nums slashed-zero">
+                          {formatGHS(bundle.retailPrice)}
+                        </span>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => openOrderModal(bundle)}
-                      className="px-4 py-2.5 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-semibold whitespace-nowrap transition-colors"
-                    >
-                      Buy Now
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
-      </div>
 
-      {selectedBundle && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071B3A]/75 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="buy-modal-title"
-        >
-          <div className="w-full max-w-md max-h-[90svh] flex flex-col rounded-2xl bg-white text-[#071B3A] shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 bg-[#071B3A] text-white">
+          {/* Right Column: Integrated Checkout Panel */}
+          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white border border-slate-200 shadow-sm lg:sticky lg:top-20 overflow-hidden">
+            <div className="px-5 py-4 bg-[#071B3A] text-white flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 id="buy-modal-title" className="font-bold text-base truncate">
-                  {selectedBundle.title}
-                </h2>
-                <p className="text-xs font-medium text-[#00D9FF] tabular-nums slashed-zero uppercase">
-                  {tier} Tier &bull; {formatGHS(checkoutFeeBreakdown.unitPrice)}
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#00D9FF]">
+                  Order Summary
                 </p>
+                <h2 className="font-bold text-base truncate">{selectedBundle.title}</h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedBundle(null)}
-                aria-label="Close"
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <span className="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs font-extrabold tabular-nums slashed-zero whitespace-nowrap">
+                {formatGHS(unitPrice)}
+              </span>
             </div>
 
             {createdOrder ? (
               <div className="p-6 text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-[#16A34A]/15 text-[#16A34A] flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
+                <div className="w-12 h-12 rounded-full bg-[#16A34A]/15 text-[#16A34A] flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-extrabold">Order Queued ({createdOrder.status})</h3>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Reference:{' '}
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#16A34A]">
+                    {createdOrder.status}
+                  </p>
+                  <h3 className="text-lg font-extrabold text-[#071B3A] mt-0.5">
+                    Order Submitted
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Ref:{' '}
                     <span className="font-mono font-bold text-[#071B3A] slashed-zero">
                       {createdOrder.reference}
+                    </span>{' '}
+                    &bull; To:{' '}
+                    <span className="font-mono font-semibold slashed-zero">
+                      {createdOrder.phone}
                     </span>
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2 justify-center">
+
+                <div className="flex flex-col gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => downloadOrderReceipt(createdOrder)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-semibold whitespace-nowrap transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold whitespace-nowrap transition-colors"
                   >
                     <Download className="w-4 h-4" />
                     Download Receipt
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedBundle(null);
-                      setTrackRef(createdOrder.reference);
-                      setTrackOpen(true);
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-[#071B3A] text-white text-sm font-semibold whitespace-nowrap"
-                  >
-                    Track Order
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTrackRef(createdOrder.reference);
+                        setTrackOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#071B3A] text-white text-xs font-semibold whitespace-nowrap"
+                    >
+                      <Search className="w-3.5 h-3.5 text-[#00D9FF]" />
+                      Track Status
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreatedOrder(null);
+                        setPhone('');
+                      }}
+                      className="py-2.5 px-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#071B3A] hover:bg-slate-50 whitespace-nowrap"
+                    >
+                      New Order
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmitOrder} className="p-5 overflow-y-auto space-y-4">
+              <form onSubmit={handleCheckout} className="p-5 space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
                     Recipient Phone Number
                   </label>
                   <input
@@ -408,88 +377,76 @@ export function BuyPageClient() {
                     inputMode="numeric"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Enter phone number (e.g., 0241234567)"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono slashed-zero"
+                    placeholder="024 000 0000"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono slashed-zero bg-[#F3F6FA]/50"
                     required
                   />
-                  {phone.length >= 3 && (
-                    <p className="text-xs font-medium text-slate-500 mt-1">
-                      Detected line:{' '}
+                  <div className="flex items-center justify-between mt-1.5 text-xs text-slate-500">
+                    <span>
+                      Line:{' '}
                       <strong className="text-[#071B3A]">
-                        {detectedNetwork === 'YELLO'
-                          ? 'MTN'
-                          : detectedNetwork || 'Unknown prefix'}
+                        {phone.length >= 3
+                          ? detectedNetwork
+                            ? networkBadge(detectedNetwork)
+                            : 'Other prefix'
+                          : 'Waiting for number'}
                       </strong>
-                    </p>
-                  )}
+                    </span>
+                    <span className="uppercase font-semibold text-[#145DA0]">{tier} tier</span>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold">Select payment method</p>
-
-                  <button
-                    type="button"
-                    onClick={() => setMethod('wallet')}
-                    className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
-                      method === 'wallet'
-                        ? 'border-[#1677FF] bg-[#1677FF]/5'
-                        : 'border-slate-200 bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Wallet className="w-5 h-5 text-[#071B3A] shrink-0" />
-                      <div>
-                        <p className="text-sm font-bold">Agent Wallet</p>
-                        <p className="text-xs font-medium text-slate-500 tabular-nums slashed-zero">
-                          Balance: {formatGHS(walletBalance)} &bull; 0% Fee
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-bold text-[#16A34A] bg-[#16A34A]/15 px-2 py-0.5 rounded-md whitespace-nowrap">
-                      No fee
-                    </span>
-                  </button>
+                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+                    Payment Method
+                  </label>
 
                   <button
                     type="button"
                     onClick={() => setMethod('momo')}
-                    className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                    className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
                       method === 'momo'
                         ? 'border-[#1677FF] bg-[#1677FF]/5'
                         : 'border-slate-200 bg-white'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Smartphone className="w-5 h-5 text-[#1677FF] shrink-0" />
+                      <Smartphone className="w-4 h-4 text-[#1677FF] shrink-0" />
                       <div>
-                        <p className="text-sm font-bold">Paystack / MTN MoMo</p>
-                        <p className="text-xs font-medium text-slate-500 tabular-nums slashed-zero">
-                          Customer pays gateway fee ({formatGHS(checkoutFeeBreakdown.gatewayFee)})
+                        <p className="text-sm font-bold text-[#071B3A]">Paystack / MTN MoMo</p>
+                        <p className="text-xs text-slate-500 tabular-nums slashed-zero">
+                          Includes {formatGHS(feeBreakdown.gatewayFee)} gateway fee
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-white bg-[#1677FF] px-2 py-0.5 rounded-md whitespace-nowrap">
-                      Instant
+                    <span className="text-xs font-bold text-[#1677FF] whitespace-nowrap">
+                      {formatGHS(feeBreakdown.totalPaid)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setMethod('wallet')}
+                    className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                      method === 'wallet'
+                        ? 'border-[#1677FF] bg-[#1677FF]/5'
+                        : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Wallet className="w-4 h-4 text-[#071B3A] shrink-0" />
+                      <div>
+                        <p className="text-sm font-bold text-[#071B3A]">Agent Wallet</p>
+                        <p className="text-xs text-slate-500 tabular-nums slashed-zero">
+                          Bal: {formatGHS(walletBalance)} &bull; 0% fee
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-[#16A34A] whitespace-nowrap">
+                      {formatGHS(unitPrice)}
                     </span>
                   </button>
                 </div>
-
-                {method === 'momo' && (
-                  <div className="p-3 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs space-y-1 tabular-nums slashed-zero">
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Product Price</span>
-                      <span className="font-semibold">{formatGHS(checkoutFeeBreakdown.unitPrice)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Payment Gateway Fee</span>
-                      <span className="font-semibold">{formatGHS(checkoutFeeBreakdown.gatewayFee)}</span>
-                    </div>
-                    <div className="flex justify-between pt-1 border-t border-slate-200 font-bold text-[#071B3A]">
-                      <span>Total Payable</span>
-                      <span>{formatGHS(checkoutFeeBreakdown.totalPaid)}</span>
-                    </div>
-                  </div>
-                )}
 
                 {error && (
                   <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800">
@@ -501,24 +458,28 @@ export function BuyPageClient() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 px-4 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-3 px-4 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-sm shadow-[#1677FF]/25 transition-colors"
                 >
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Processing Your Order...
+                      Processing Order...
                     </>
-                  ) : method === 'wallet' ? (
-                    `Pay ${formatGHS(checkoutFeeBreakdown.unitPrice)} from Wallet`
                   ) : (
-                    `Pay ${formatGHS(checkoutFeeBreakdown.totalPaid)} with Paystack / MoMo`
+                    <>
+                      <ShieldCheck className="w-4 h-4" />
+                      Pay{' '}
+                      {formatGHS(
+                        method === 'momo' ? feeBreakdown.totalPaid : feeBreakdown.unitPrice
+                      )}
+                    </>
                   )}
                 </button>
               </form>
             )}
           </div>
         </div>
-      )}
+      </div>
 
       <TrackOrderModal
         key={trackRef || 'default'}

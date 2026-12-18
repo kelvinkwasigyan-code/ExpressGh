@@ -13,14 +13,11 @@
 body {
   background-color: var(--xdg-bg);
   color: var(--xdg-navy);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Subtle digital telecom circuit grid */
-.circuit-bg {
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(0, 217, 255, 0.14) 1px, transparent 0);
-  background-size: 24px 24px;
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @keyframes vmSlide {
