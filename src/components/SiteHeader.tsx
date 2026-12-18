@@ -177,13 +177,13 @@ export function SiteHeader() {
         }`}
       />
 
-      {/* Animated Floating Glass Mobile Sheet */}
+      {/* Animated Floating Glass Mobile Sheet (Right-Aligned Popover) */}
       <div
         aria-hidden={!open}
-        className={`md:hidden fixed inset-x-3 top-20 z-50 rounded-[26px] bg-white/95 backdrop-blur-2xl border border-slate-200/80 ring-1 ring-black/5 shadow-[0_24px_60px_rgba(7,27,58,0.22)] p-4 space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${
+        className={`md:hidden fixed right-3 top-20 z-50 w-[calc(100vw-1.5rem)] max-w-[330px] rounded-[26px] bg-white/95 backdrop-blur-2xl border border-slate-200/80 ring-1 ring-black/5 shadow-[0_24px_60px_rgba(7,27,58,0.22)] p-4 space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top-right ${
           open
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-            : 'opacity-0 -translate-y-3 scale-[0.97] pointer-events-none'
+            : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
         }`}
       >
         {/* Navigation Links */}
