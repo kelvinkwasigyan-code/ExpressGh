@@ -36,7 +36,7 @@ const DATA_NETWORKS: {
     key: 'YELLO',
     label: 'MTN Data',
     pillGradient:
-      'bg-[linear-gradient(135deg,#071B3A_0%,#0F2D5C_52%,#145DA0_100%)] ring-1 ring-[#FFCC00]/45 shadow-[inset_0_1px_0_rgba(255,235,130,0.45),0_-2px_10px_rgba(255,204,0,0.16),0_8px_20px_rgba(255,204,0,0.42)]',
+      'bg-[linear-gradient(135deg,#FFE66D_0%,#FFD60A_55%,#FFCC00_100%)] ring-1 ring-[#FFE875]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_-2px_10px_rgba(255,204,0,0.18),0_8px_22px_rgba(255,204,0,0.45)]',
   },
   {
     key: 'TELECEL',
@@ -248,7 +248,9 @@ export function BuyPageClient() {
                 }}
                 className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DATA'
-                    ? 'text-white'
+                    ? selectedNetwork === 'YELLO'
+                      ? 'text-[#071B3A]'
+                      : 'text-white'
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
@@ -257,7 +259,11 @@ export function BuyPageClient() {
                 </span>
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                    activeTab === 'DATA' ? 'bg-white/15' : 'bg-slate-200/70'
+                    activeTab === 'DATA'
+                      ? selectedNetwork === 'YELLO'
+                        ? 'bg-[#071B3A]/12'
+                        : 'bg-white/15'
+                      : 'bg-slate-200/70'
                   }`}
                 >
                   <ChevronDown
@@ -301,12 +307,16 @@ export function BuyPageClient() {
                     onClick={() => handleSelectNetwork(net.key)}
                     className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all whitespace-nowrap ${
                       isCurrent
-                        ? `${net.pillGradient} text-white`
+                        ? `${net.pillGradient} ${net.key === 'YELLO' ? 'text-[#071B3A]' : 'text-white'}`
                         : 'text-[#071B3A] hover:bg-slate-100/80'
                     }`}
                   >
                     <span>{net.label}</span>
-                    {isCurrent && <Check className="w-4 h-4 text-white" />}
+                    {isCurrent && (
+                      <Check
+                        className={`w-4 h-4 ${net.key === 'YELLO' ? 'text-[#071B3A]' : 'text-white'}`}
+                      />
+                    )}
                   </button>
                 );
               })}
