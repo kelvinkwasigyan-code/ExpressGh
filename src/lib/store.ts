@@ -351,6 +351,11 @@ export function findOrders(params: { phone?: string; reference?: string }): Data
   return [];
 }
 
+export function getRecentOrders(limit = 30): DataOrder[] {
+  const orders = globalForStore.__expressDataOrders || [];
+  return orders.slice(0, limit);
+}
+
 export function requestOrderRefund(reference: string): { order?: DataOrder; error?: string } {
   const orders = globalForStore.__expressDataOrders || [];
   const target = orders.find((o) => o.reference.toUpperCase() === reference.trim().toUpperCase());

@@ -22,6 +22,7 @@ import {
 } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
 import { OrderDropUpSheet } from '@/components/OrderDropUpSheet';
+import { LiveDeliveryTracker } from '@/components/LiveDeliveryTracker';
 
 type DataNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO';
 type StoreTab = 'DATA' | 'DIGITAL';
@@ -312,6 +313,11 @@ export function BuyPageClient() {
             </div>
           )}
         </div>
+
+        {/* Live Delivery Tracker synced with Bundle Server API & Webhooks */}
+        <LiveDeliveryTracker
+          networkKey={activeTab === 'DIGITAL' ? 'DIGITAL' : selectedNetwork}
+        />
 
         {activeTab === 'DIGITAL' && (
           <div className="flex flex-wrap justify-center gap-2 animate-tab-enter">
