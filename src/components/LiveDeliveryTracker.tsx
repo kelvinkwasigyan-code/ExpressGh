@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Clock, Radio } from 'lucide-react';
+import { Activity, Clock } from 'lucide-react';
 
 export type TrackerNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
 
@@ -119,25 +119,6 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
             <Activity className="w-3 h-3 text-[#00D9FF] shrink-0" />
             {data ? `${data.processingCount} queued` : '0 queued'}
           </span>
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-semibold whitespace-nowrap ${
-              data?.mode === 'live'
-                ? 'bg-[#00D9FF]/15 border-[#00D9FF]/40 text-[#00D9FF]'
-                : 'bg-white/10 border-white/15 text-slate-200'
-            }`}
-          >
-            <Radio className="w-3 h-3 shrink-0" />
-            {data?.mode === 'live'
-              ? data.webhookActive
-                ? 'Live + Webhook'
-                : 'Live Sync'
-              : 'Standby'}
-          </span>
-          {data?.checkedAt && (
-            <span className="text-[11px] font-medium text-slate-300 whitespace-nowrap slashed-zero pl-0.5">
-              {data.checkedAt}
-            </span>
-          )}
         </div>
       </div>
     </div>
