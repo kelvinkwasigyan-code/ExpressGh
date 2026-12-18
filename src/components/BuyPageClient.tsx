@@ -5,6 +5,12 @@ import {
   Check,
   Gift,
   ChevronDown,
+  Zap,
+  Smartphone,
+  MessageSquare,
+  GraduationCap,
+  Tv,
+  ArrowRight,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -94,6 +100,47 @@ const NETWORK_CARD_THEME: Record<
     divider: 'border-white/15',
   },
 };
+
+function getServiceVisual(category: ProductCategory) {
+  switch (category) {
+    case 'mashup':
+      return {
+        icon: <Zap className="w-5 h-5" />,
+        badge: 'bg-[#FFCC00]/25 text-[#071B3A]',
+        tag: 'Data + Voice',
+      };
+    case 'airtime':
+      return {
+        icon: <Smartphone className="w-5 h-5" />,
+        badge: 'bg-[#1677FF]/12 text-[#1677FF]',
+        tag: 'All Networks',
+      };
+    case 'bulk_sms':
+      return {
+        icon: <MessageSquare className="w-5 h-5" />,
+        badge: 'bg-[#16A34A]/12 text-[#16A34A]',
+        tag: 'Agent Tool',
+      };
+    case 'result_checker':
+      return {
+        icon: <GraduationCap className="w-5 h-5" />,
+        badge: 'bg-[#145DA0]/12 text-[#145DA0]',
+        tag: 'Exam PIN',
+      };
+    case 'tv_subscription':
+      return {
+        icon: <Tv className="w-5 h-5" />,
+        badge: 'bg-[#071B3A]/10 text-[#071B3A]',
+        tag: 'DStv • GOtv',
+      };
+    default:
+      return {
+        icon: <Gift className="w-5 h-5" />,
+        badge: 'bg-rose-500/12 text-rose-600',
+        tag: 'Digital Code',
+      };
+  }
+}
 
 export function BuyPageClient() {
   const [tier, setTier] = useState<'retail' | 'agent'>('retail');
@@ -267,16 +314,16 @@ export function BuyPageClient() {
         </div>
 
         {activeTab === 'DIGITAL' && (
-          <div className="flex flex-wrap gap-1.5 animate-tab-enter">
+          <div className="flex flex-wrap justify-center gap-2 animate-tab-enter">
             {DIGITAL_CATEGORIES.map((cat) => (
               <button
                 key={cat.key}
                 type="button"
                 onClick={() => setDigitalFilter(cat.key)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-200 active:scale-[0.98] ${
                   digitalFilter === cat.key
-                    ? 'bg-[#1677FF] text-white border-[#1677FF]'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    ? 'bg-[#071B3A] text-white border-[#071B3A] shadow-sm'
+                    : 'bg-white/90 text-slate-600 border-slate-200/80 hover:bg-white hover:text-[#071B3A]'
                 }`}
               >
                 {cat.label}
@@ -285,55 +332,103 @@ export function BuyPageClient() {
           </div>
         )}
 
-        {/* Full-Width Bundle Grid */}
-        <div
-          key={`${activeTab}-${selectedNetwork}`}
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 animate-tab-enter"
-        >
-          {visibleBundles.map((bundle) => {
-            const price = getPrice(bundle);
-            const theme = NETWORK_CARD_THEME[bundle.network];
-            return (
-              <button
-                key={bundle.id}
-                type="button"
-                onClick={() => setSheetBundle(bundle)}
-                className={`relative p-4 rounded-[20px] border text-left transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-3 ${theme.card}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[11px] font-extrabold uppercase tracking-wide ${theme.label}`}>
-                    {bundle.networkLabel}
-                  </span>
-                  <span className={`text-[11px] font-medium ${theme.subtext}`}>
-                    {bundle.validity}
-                  </span>
-                </div>
-
-                <div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">
-                    {bundle.volumeLabel}
-                  </p>
-                  {bundle.category !== 'non_expiry_data' && bundle.category !== '90_day_data' && (
-                    <p className={`text-xs font-medium truncate mt-0.5 ${theme.subtext}`}>
-                      {bundle.title}
-                    </p>
-                  )}
-                </div>
-
-                <div className={`pt-2 border-t flex items-baseline justify-between gap-2 ${theme.divider}`}>
-                  <span className={`text-sm sm:text-base font-extrabold tabular-nums slashed-zero ${theme.price}`}>
-                    {formatGHS(price)}
-                  </span>
-                  {bundle.promoPrice !== null && tier === 'retail' && (
-                    <span className="text-[11px] font-medium line-through tabular-nums slashed-zero opacity-70">
-                      {formatGHS(bundle.retailPrice)}
+        {/* Full-Width Bundle / Offer Grid */}
+        {activeTab === 'DIGITAL' ? (
+          <div
+            key={`digital-${digitalFilter}`}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-tab-enter"
+          >
+            {visibleBundles.map((bundle) => {
+              const price = getPrice(bundle);
+              const visual = getServiceVisual(bundle.category);
+              return (
+                <button
+                  key={bundle.id}
+                  type="button"
+                  onClick={() => setSheetBundle(bundle)}
+                  className="group p-5 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] hover:shadow-[0_14px_34px_rgba(7,27,58,0.10)] hover:border-[#1677FF]/40 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
+                      {visual.icon}
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#F3F6FA] text-slate-600 text-[11px] font-semibold whitespace-nowrap">
+                      {bundle.validity}
                     </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      {visual.tag}
+                    </p>
+                    <h3 className="text-base font-extrabold text-[#071B3A] leading-snug">
+                      {bundle.title}
+                    </h3>
+                    {bundle.category !== 'airtime' && (
+                      <p className="text-xs font-medium text-slate-500">
+                        Includes {bundle.volumeLabel}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <span className="text-lg font-extrabold text-[#071B3A] tabular-nums slashed-zero">
+                      {formatGHS(price)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F3F6FA] group-hover:bg-[#1677FF] text-[#071B3A] group-hover:text-white text-xs font-bold whitespace-nowrap transition-colors">
+                      Select
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            key={`${activeTab}-${selectedNetwork}`}
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 animate-tab-enter"
+          >
+            {visibleBundles.map((bundle) => {
+              const price = getPrice(bundle);
+              const theme = NETWORK_CARD_THEME[bundle.network];
+              return (
+                <button
+                  key={bundle.id}
+                  type="button"
+                  onClick={() => setSheetBundle(bundle)}
+                  className={`relative p-4 rounded-[20px] border text-left transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-3 ${theme.card}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-[11px] font-extrabold uppercase tracking-wide ${theme.label}`}>
+                      {bundle.networkLabel}
+                    </span>
+                    <span className={`text-[11px] font-medium ${theme.subtext}`}>
+                      {bundle.validity}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">
+                      {bundle.volumeLabel}
+                    </p>
+                  </div>
+
+                  <div className={`pt-2 border-t flex items-baseline justify-between gap-2 ${theme.divider}`}>
+                    <span className={`text-sm sm:text-base font-extrabold tabular-nums slashed-zero ${theme.price}`}>
+                      {formatGHS(price)}
+                    </span>
+                    {bundle.promoPrice !== null && tier === 'retail' && (
+                      <span className="text-[11px] font-medium line-through tabular-nums slashed-zero opacity-70">
+                        {formatGHS(bundle.retailPrice)}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Drop-Up Checkout Sheet */}
