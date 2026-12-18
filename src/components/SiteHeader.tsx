@@ -24,16 +24,14 @@ export function SiteHeader() {
       <header className="sticky top-0 z-40 bg-[#071B3A] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link href="/buy" className="flex items-center shrink-0">
-            <div className="bg-white rounded-xl px-2.5 py-1 shadow-xs">
-              <Image
-                src="/logo.jpg"
-                alt="XpressDataGH - Buy Sell Exchange"
-                width={150}
-                height={42}
-                className="h-8 sm:h-9 w-auto object-contain"
-                priority
-              />
-            </div>
+            <Image
+              src="/logo.png"
+              alt="XpressDataGH - Buy Sell Exchange"
+              width={160}
+              height={43}
+              className="h-9 sm:h-10 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.85)]"
+              priority
+            />
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">
