@@ -70,6 +70,12 @@ create policy "Users can read own profile"
   on public.profiles for select
   using (auth.uid() = id);
 
+-- Ensure Supabase API roles have table permissions
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products to anon, authenticated, service_role;
+grant select, insert, update on public.profiles to authenticated, service_role;
+grant all on public.orders to service_role;
+
 -- Seed Express DataGh catalog
 insert into public.products (id, network, network_label, category, volume_label, title, validity, retail_price, agent_price, promo_price, sort_order) values
   ('mtn-1gb', 'YELLO', 'MTN', 'non_expiry_data', '1GB', 'MTN 1GB Non-Expiry', 'Non-Expiry', 6.00, 5.20, 4.80, 10),
