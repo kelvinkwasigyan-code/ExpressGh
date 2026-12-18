@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
 import {
   Wallet,
   Smartphone,
@@ -34,12 +33,12 @@ type StoreSection = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
 const SECTION_TABS: {
   key: StoreSection;
   label: string;
-  image?: string;
+  dot: string;
 }[] = [
-  { key: 'YELLO', label: 'MTN Data', image: '/networks/mtn.jpg' },
-  { key: 'TELECEL', label: 'Telecel Data', image: '/networks/telecel.jpg' },
-  { key: 'AIRTELTIGO', label: 'AirtelTigo', image: '/networks/at.png' },
-  { key: 'DIGITAL', label: 'Airtime, SMS & TV' },
+  { key: 'YELLO', label: 'MTN', dot: 'bg-[#FFCC00]' },
+  { key: 'TELECEL', label: 'Telecel', dot: 'bg-[#D91E2A]' },
+  { key: 'AIRTELTIGO', label: 'AirtelTigo', dot: 'bg-[#1677FF]' },
+  { key: 'DIGITAL', label: 'Services', dot: 'bg-[#00D9FF]' },
 ];
 
 const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
@@ -267,33 +266,17 @@ export function BuyPageClient() {
                     <button
                       key={tab.key}
                       type="button"
-                      aria-label={tab.label}
-                      title={tab.label}
                       onClick={() => handleSectionChange(tab.key)}
-                      className={`relative z-10 flex items-center justify-center py-1.5 px-1.5 rounded-xl transition-transform duration-200 whitespace-nowrap ${
-                        active ? 'scale-105' : 'opacity-75 hover:opacity-100'
+                      className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap ${
+                        active ? 'text-white' : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                       }`}
                     >
-                      {tab.image ? (
-                        <div className="h-6 w-10 sm:h-7 sm:w-11 rounded-md overflow-hidden bg-white shadow-xs flex items-center justify-center">
-                          <Image
-                            src={tab.image}
-                            alt={tab.label}
-                            width={44}
-                            height={28}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
+                      {tab.key === 'DIGITAL' ? (
+                        <LayoutGrid className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#00D9FF]' : 'text-[#145DA0]'}`} />
                       ) : (
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-xs font-bold px-2 py-1 ${
-                            active ? 'text-[#00D9FF]' : 'text-[#071B3A]'
-                          }`}
-                        >
-                          <LayoutGrid className="w-4 h-4 shrink-0" />
-                          <span className="hidden sm:inline">Services</span>
-                        </span>
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${tab.dot}`} />
                       )}
+                      <span>{tab.label}</span>
                     </button>
                   );
                 })}
