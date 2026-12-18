@@ -16,7 +16,7 @@ export function SiteHeader() {
   const links = [
     { href: '/', label: 'Home' },
     { href: '/buy', label: 'Store' },
-    { href: '/agent', label: 'Become Agent' },
+    { href: '/agent', label: 'Agent Portal' },
   ];
 
   return (

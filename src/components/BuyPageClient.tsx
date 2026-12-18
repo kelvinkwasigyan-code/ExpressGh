@@ -178,7 +178,7 @@ export function BuyPageClient() {
               href="/agent"
               className="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 text-[#1677FF] hover:bg-white hover:shadow-xs"
             >
-              Become Agent
+              Agent Portal
             </Link>
           </div>
         </div>

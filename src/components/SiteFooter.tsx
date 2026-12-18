@@ -36,7 +36,7 @@ export function SiteFooter() {
                 Data Store
               </Link>
               <Link href="/agent" className="hover:text-[#00D9FF] transition-colors">
-                Become Agent
+                Agent Portal
               </Link>
             </div>
           </div>
