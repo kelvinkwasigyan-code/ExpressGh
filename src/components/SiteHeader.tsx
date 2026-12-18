@@ -23,7 +23,7 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center shrink-0" aria-label="Express DataGh Home">
+          <Link href="/buy" className="flex items-center shrink-0" aria-label="Express DataGh Store">
             <Image
               src="/logo.png"
               alt="XpressDataGH - Buy Sell Exchange"

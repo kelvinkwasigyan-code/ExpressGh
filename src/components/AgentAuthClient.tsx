@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, ArrowRight, Loader2, AlertTriangle, CheckCircle2, UserPlus, LogIn } from 'lucide-react';
+import { ShieldCheck, ArrowRight, ArrowLeft, Loader2, AlertTriangle, CheckCircle2, UserPlus, LogIn } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 export function AgentAuthClient() {
@@ -75,9 +75,18 @@ export function AgentAuthClient() {
     <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] px-4 py-10 flex items-center justify-center">
       <div className="w-full max-w-md rounded-[28px] bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_20px_50px_rgba(7,27,58,0.10)] overflow-hidden animate-sheet-up">
         <div className="px-6 py-6 bg-[#071B3A] text-white space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#00D9FF] text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Agent Portal
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#00D9FF] text-xs font-bold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Agent Portal
+            </div>
+            <Link
+              href="/buy"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Store
+            </Link>
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">
             {mode === 'login' ? 'Agent Sign In' : 'Become an Agent'}
