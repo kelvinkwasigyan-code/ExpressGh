@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import {
   Wallet,
   Smartphone,
@@ -11,6 +12,7 @@ import {
   Search,
   Check,
   ShieldCheck,
+  LayoutGrid,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -29,11 +31,15 @@ import { TrackOrderModal, downloadOrderReceipt } from '@/components/TrackOrderMo
 
 type StoreSection = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
 
-const SECTION_TABS: { key: StoreSection; label: string; dot: string }[] = [
-  { key: 'YELLO', label: 'MTN Data', dot: 'bg-amber-400' },
-  { key: 'TELECEL', label: 'Telecel Data', dot: 'bg-red-500' },
-  { key: 'AIRTELTIGO', label: 'AirtelTigo', dot: 'bg-[#1677FF]' },
-  { key: 'DIGITAL', label: 'Airtime, SMS & TV', dot: 'bg-[#00D9FF]' },
+const SECTION_TABS: {
+  key: StoreSection;
+  label: string;
+  image?: string;
+}[] = [
+  { key: 'YELLO', label: 'MTN Data', image: '/networks/mtn.jpg' },
+  { key: 'TELECEL', label: 'Telecel Data', image: '/networks/telecel.jpg' },
+  { key: 'AIRTELTIGO', label: 'AirtelTigo', image: '/networks/at.png' },
+  { key: 'DIGITAL', label: 'Airtime, SMS & TV' },
 ];
 
 const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
@@ -241,32 +247,61 @@ export function BuyPageClient() {
 
         {/* 2-Column Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Network & Bundle Selection */}
+          {/* Left Column: Floating Network Switcher & Bundle Selection */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-5">
-            {/* Primary Network Switcher */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              {SECTION_TABS.map((tab) => {
-                const active = section === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => handleSectionChange(tab.key)}
-                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
-                      active
-                        ? 'bg-[#071B3A] text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-[#071B3A]'
-                    }`}
-                  >
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${tab.dot}`} />
-                    {tab.label}
-                  </button>
-                );
-              })}
+            {/* Floating Animated Network Switcher */}
+            <div className="sticky top-20 z-30 rounded-2xl bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-lg shadow-[#071B3A]/10 p-1.5">
+              <div className="relative grid grid-cols-4">
+                {/* Sliding Active Indicator */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-xl bg-[#071B3A] shadow-md shadow-[#071B3A]/20 transition-transform duration-300 ease-out"
+                  style={{
+                    transform: `translateX(${Math.max(0, SECTION_TABS.findIndex((t) => t.key === section)) * 100}%)`,
+                  }}
+                />
+
+                {SECTION_TABS.map((tab) => {
+                  const active = section === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      aria-label={tab.label}
+                      title={tab.label}
+                      onClick={() => handleSectionChange(tab.key)}
+                      className={`relative z-10 flex items-center justify-center py-2 px-2 rounded-xl transition-transform duration-200 whitespace-nowrap ${
+                        active ? 'scale-105' : 'opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      {tab.image ? (
+                        <div className="h-9 w-14 sm:h-10 sm:w-16 rounded-lg overflow-hidden bg-white shadow-xs flex items-center justify-center">
+                          <Image
+                            src={tab.image}
+                            alt={tab.label}
+                            width={64}
+                            height={40}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-xs font-bold px-2 py-1 ${
+                            active ? 'text-[#00D9FF]' : 'text-[#071B3A]'
+                          }`}
+                        >
+                          <LayoutGrid className="w-4 h-4 shrink-0" />
+                          <span className="hidden sm:inline">Services</span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {section === 'DIGITAL' && (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 animate-tab-enter">
                 {DIGITAL_CATEGORIES.map((cat) => (
                   <button
                     key={cat.key}
@@ -285,7 +320,7 @@ export function BuyPageClient() {
             )}
 
             {/* Bundle Selection Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div key={section} className="grid grid-cols-2 sm:grid-cols-3 gap-3 animate-tab-enter">
               {visibleBundles.map((bundle) => {
                 const isSelected = selectedBundle.id === bundle.id;
                 const price = getPrice(bundle);
