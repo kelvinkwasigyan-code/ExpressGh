@@ -45,7 +45,6 @@ const DATA_NETWORKS: {
 
 const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
   { key: 'ALL_DIGITAL', label: 'All' },
-  { key: '90_day_data', label: '90-Day Data' },
   { key: 'mashup', label: 'Mashup' },
   { key: 'airtime', label: 'Airtime' },
   { key: 'bulk_sms', label: 'Bulk SMS' },
@@ -125,14 +124,16 @@ export function BuyPageClient() {
   const visibleBundles = useMemo(() => {
     if (activeTab === 'DIGITAL') {
       return BUNDLES.filter((b) => {
-        const isDigital = b.category !== 'non_expiry_data';
+        const isDigital = b.category !== 'non_expiry_data' && b.category !== '90_day_data';
         if (!isDigital) return false;
         if (digitalFilter === 'ALL_DIGITAL') return true;
         return b.category === digitalFilter;
       });
     }
     return BUNDLES.filter(
-      (b) => b.network === selectedNetwork && b.category === 'non_expiry_data'
+      (b) =>
+        b.network === selectedNetwork &&
+        (b.category === 'non_expiry_data' || b.category === '90_day_data')
     );
   }, [activeTab, selectedNetwork, digitalFilter]);
 
@@ -168,7 +169,9 @@ export function BuyPageClient() {
     setDropdownOpen(false);
     setCreatedOrder(null);
     setError(null);
-    const firstMatch = BUNDLES.find((b) => b.network === next && b.category === 'non_expiry_data');
+    const firstMatch = BUNDLES.find(
+      (b) => b.network === next && (b.category === 'non_expiry_data' || b.category === '90_day_data')
+    );
     if (firstMatch) setSelectedId(firstMatch.id);
   }
 
@@ -177,7 +180,9 @@ export function BuyPageClient() {
     setDropdownOpen(false);
     setCreatedOrder(null);
     setError(null);
-    const firstMatch = BUNDLES.find((b) => b.category !== 'non_expiry_data');
+    const firstMatch = BUNDLES.find(
+      (b) => b.category !== 'non_expiry_data' && b.category !== '90_day_data'
+    );
     if (firstMatch) setSelectedId(firstMatch.id);
   }
 
