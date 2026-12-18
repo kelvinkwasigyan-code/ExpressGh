@@ -151,7 +151,7 @@ export function BuyPageClient() {
     <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] overflow-x-hidden">
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-3">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
               Buy Data &amp; Digital Services
@@ -161,22 +161,22 @@ export function BuyPageClient() {
             </p>
           </div>
 
-          <div className="inline-flex p-1 rounded-full bg-slate-200/75 border border-slate-200/80 self-start">
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setVerifyOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all duration-200 active:scale-[0.98] ${
                 verifyOpen
-                  ? 'bg-[#071B3A] text-white shadow-xs'
-                  : 'bg-white text-[#071B3A] shadow-xs hover:bg-slate-50'
+                  ? 'bg-[#071B3A] text-white border-[#071B3A] shadow-sm'
+                  : 'bg-white text-[#071B3A] border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
               }`}
             >
-              <PhoneCall className="w-3.5 h-3.5 text-[#1677FF]" />
+              <PhoneCall className={`w-3.5 h-3.5 ${verifyOpen ? 'text-[#00D9FF]' : 'text-[#1677FF]'}`} />
               Check Number
             </button>
             <Link
               href="/agent"
-              className="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 text-[#1677FF] hover:bg-white hover:shadow-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border border-[#1677FF]/25 bg-[#1677FF]/10 text-[#1677FF] hover:bg-[#1677FF] hover:text-white transition-all duration-200 active:scale-[0.98]"
             >
               Agent Portal
             </Link>
