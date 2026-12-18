@@ -58,13 +58,11 @@ export function NotificationBell() {
   useEffect(() => {
     function syncFromStorage() {
       try {
+        const joined = window.localStorage.getItem('xdg_channel_joined') === '1';
         const raw = window.localStorage.getItem('xdg_notifications');
-        if (raw) {
-          const parsed = JSON.parse(raw) as AppNotification[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setItems(parsed);
-          }
-        }
+        const base: AppNotification[] = raw ? JSON.parse(raw) : DEFAULT_NOTIFICATIONS;
+        const filtered = joined ? base.filter((n) => n.type !== 'channel') : base;
+        setItems(filtered);
       } catch {
         // ignore
       }
@@ -72,9 +70,11 @@ export function NotificationBell() {
 
     const initTimer = setTimeout(syncFromStorage, 0);
     window.addEventListener('xdg:notify', syncFromStorage);
+    window.addEventListener('xdg:channel-joined-changed', syncFromStorage);
     return () => {
       clearTimeout(initTimer);
       window.removeEventListener('xdg:notify', syncFromStorage);
+      window.removeEventListener('xdg:channel-joined-changed', syncFromStorage);
     };
   }, []);
 

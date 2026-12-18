@@ -5,28 +5,47 @@ import Image from 'next/image';
 import { X } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
 
+function isChannelJoined(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem('xdg_channel_joined') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function ChannelJoinBanner() {
   const [bubbleOpen, setBubbleOpen] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const dismissed = window.localStorage.getItem('xdg_channel_dismissed');
-        if (!dismissed) setBubbleOpen(true);
-      } catch {
+    function maybeShow() {
+      if (isChannelJoined()) {
+        setBubbleOpen(false);
+      } else {
         setBubbleOpen(true);
       }
-    }, 1000);
-    return () => clearTimeout(timer);
+    }
+
+    const initialTimer = setTimeout(maybeShow, 1000);
+    // Re-display the conversation bubble every 2 minutes unless marked as joined
+    const interval = setInterval(maybeShow, 120_000);
+
+    function handleJoinedChange() {
+      if (isChannelJoined()) {
+        setBubbleOpen(false);
+      }
+    }
+
+    window.addEventListener('xdg:channel-joined-changed', handleJoinedChange);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+      window.removeEventListener('xdg:channel-joined-changed', handleJoinedChange);
+    };
   }, []);
 
   function dismissBubble() {
     setBubbleOpen(false);
-    try {
-      window.localStorage.setItem('xdg_channel_dismissed', '1');
-    } catch {
-      // ignore storage errors
-    }
   }
 
   return (
@@ -62,7 +81,6 @@ export function ChannelJoinBanner() {
             </p>
           </a>
 
-          {/* Speech Bubble Pointer Tail */}
           <span
             aria-hidden="true"
             className="absolute -right-1.5 bottom-3.5 w-3 h-3 rotate-45 bg-white border-r border-t border-slate-200/90"

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Search, Home } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -13,6 +13,29 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
+  const [alreadyJoined, setAlreadyJoined] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        setAlreadyJoined(window.localStorage.getItem('xdg_channel_joined') === '1');
+      } catch {
+        // ignore
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  function toggleAlreadyJoined() {
+    const next = !alreadyJoined;
+    setAlreadyJoined(next);
+    try {
+      window.localStorage.setItem('xdg_channel_joined', next ? '1' : '0');
+      window.dispatchEvent(new CustomEvent('xdg:channel-joined-changed'));
+    } catch {
+      // ignore
+    }
+  }
 
   const links = [
     { href: '/', label: 'Home' },
@@ -150,6 +173,30 @@ export function SiteHeader() {
               />
               WhatsApp {BRAND_INFO.whatsappDisplay}
             </a>
+
+            {/* Already Joined Channel Toggle */}
+            <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between gap-3 px-3 py-2">
+              <div>
+                <p className="text-xs font-bold text-[#071B3A]">Already Joined Channel</p>
+                <p className="text-[11px] text-slate-500">Stop join-channel alerts</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={alreadyJoined}
+                aria-label="Already Joined Channel"
+                onClick={toggleAlreadyJoined}
+                className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
+                  alreadyJoined ? 'bg-[#16A34A]' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                    alreadyJoined ? 'translate-x-5.5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+            </div>
           </div>
         )}
       </header>
