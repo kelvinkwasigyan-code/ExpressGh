@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   X,
   Wallet,
@@ -11,18 +11,15 @@ import {
   Download,
   Search,
   ShieldCheck,
-  PhoneCall,
   User,
 } from 'lucide-react';
 import {
   calculateCustomerFeeCheckout,
-  detectNetworkFromPhone,
   formatGHS,
   isValidGhanaPhone,
   normalizeGhanaPhone,
   type DataBundle,
   type DataOrder,
-  type NetworkId,
 } from '@/lib/store';
 import { downloadOrderReceipt } from '@/components/TrackOrderModal';
 
@@ -39,7 +36,6 @@ interface OrderDropUpSheetProps {
   bundle: DataBundle | null;
   tier: 'retail' | 'agent';
   walletBalance: number;
-  showLineVerify?: boolean;
   onClose: () => void;
   onWalletUpdate: (newBalance: number) => void;
   onTrackOrder: (reference: string) => void;
@@ -58,7 +54,6 @@ export function OrderDropUpSheet({
   bundle,
   tier,
   walletBalance,
-  showLineVerify = false,
   onClose,
   onWalletUpdate,
   onTrackOrder,
@@ -71,10 +66,10 @@ export function OrderDropUpSheet({
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<DataOrder | null>(null);
 
-  // Inline line verification (for MTN Up2U)
+  // Automatic inline number verification
   const [verifying, setVerifying] = useState(false);
-  const [verifyError, setVerifyError] = useState<string | null>(null);
   const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
+  const verifyAbortRef = useRef<AbortController | null>(null);
 
   const unitPrice = useMemo(() => {
     if (!bundle) return 0;
@@ -84,47 +79,63 @@ export function OrderDropUpSheet({
   }, [bundle, tier]);
 
   const feeBreakdown = useMemo(() => calculateCustomerFeeCheckout(unitPrice), [unitPrice]);
-  const detectedNetwork = useMemo(() => detectNetworkFromPhone(phone), [phone]);
 
   if (!bundle) return null;
 
-  const networkLabel = (net: NetworkId | null) => {
-    if (net === 'YELLO') return 'MTN';
-    if (net === 'TELECEL') return 'Telecel';
-    if (net === 'AIRTELTIGO') return 'AirtelTigo';
-    return 'Other prefix';
-  };
-
-  async function handleVerifyInline() {
-    setVerifyError(null);
-    setVerifyResult(null);
-    if (!phone.trim()) {
-      setVerifyError('Enter an MTN number above to verify.');
+  async function runAutoVerify(rawValue: string) {
+    const normalized = normalizeGhanaPhone(rawValue);
+    if (!isValidGhanaPhone(normalized)) {
+      setVerifyResult(null);
+      setVerifying(false);
       return;
     }
 
+    if (verifyAbortRef.current) {
+      verifyAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    verifyAbortRef.current = controller;
+
     setVerifying(true);
+    setVerifyResult(null);
+    setError(null);
+
     try {
       const res = await fetch('/api/verify-number', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: phone.trim() }),
+        body: JSON.stringify({ phone: normalized }),
+        signal: controller.signal,
       });
       const data = await res.json();
-      if (!res.ok) {
-        setVerifyError(data.error || 'Could not complete check.');
-      } else {
+      if (!controller.signal.aborted && res.ok) {
         setVerifyResult(data as VerifyResult);
-        if (data.eligible && data.normalized) {
-          setPhone(data.normalized);
-        }
       }
-    } catch {
-      setVerifyError('Could not complete check. Please try again.');
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setVerifyResult(null);
+      }
     } finally {
-      setVerifying(false);
+      if (!controller.signal.aborted) {
+        setVerifying(false);
+      }
     }
   }
+
+  function handlePhoneChange(val: string) {
+    setPhone(val);
+    setError(null);
+    const digits = val.replace(/\D/g, '');
+    if (digits.length >= 10) {
+      void runAutoVerify(val);
+    } else {
+      if (verifyAbortRef.current) verifyAbortRef.current.abort();
+      setVerifying(false);
+      setVerifyResult(null);
+    }
+  }
+
+  const isNumberVerified = Boolean(verifyResult?.eligible);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -140,6 +151,11 @@ export function OrderDropUpSheet({
     const normalized = normalizeGhanaPhone(phone);
     if (!isValidGhanaPhone(normalized)) {
       setError('Enter a valid 10-digit Ghana mobile number (e.g. 0241234567).');
+      return;
+    }
+
+    if (!isNumberVerified) {
+      setError('Please wait for the recipient number to verify before purchasing.');
       return;
     }
 
@@ -189,12 +205,10 @@ export function OrderDropUpSheet({
       }}
     >
       <div className="w-full sm:max-w-md max-h-[92svh] flex flex-col rounded-t-[28px] sm:rounded-[26px] bg-white/95 backdrop-blur-xl text-[#071B3A] shadow-[0_24px_60px_rgba(7,27,58,0.28)] border border-slate-200/80 overflow-hidden animate-sheet-up">
-        {/* Mobile Grabber Handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#071B3A]">
           <span className="w-10 h-1 rounded-full bg-white/30" />
         </div>
 
-        {/* Summary Header */}
         <div className="px-5 py-4 bg-[#071B3A] text-white flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#00D9FF]">
@@ -272,7 +286,7 @@ export function OrderDropUpSheet({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
-            {/* Customer Name (First-time / Saved) */}
+            {/* Customer Name */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold uppercase tracking-wide text-slate-600 flex items-center gap-1.5">
@@ -293,37 +307,21 @@ export function OrderDropUpSheet({
               />
             </div>
 
-            {/* Recipient Phone Number */}
+            {/* Recipient Phone Number with Auto-Verify */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
                   Recipient Number
                 </label>
-                {showLineVerify ? (
-                  <button
-                    type="button"
-                    onClick={handleVerifyInline}
-                    disabled={verifying}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#1677FF] hover:underline whitespace-nowrap"
-                  >
-                    <PhoneCall className="w-3 h-3" />
-                    {verifying ? 'Checking...' : 'Verify line'}
-                  </button>
-                ) : (
-                  <span className="text-[11px] font-medium text-slate-500">
-                    {phone.length >= 3 ? networkLabel(detectedNetwork) : '10-digit Ghana line'}
-                  </span>
-                )}
+                <span className="text-[11px] font-medium text-slate-400">
+                  Auto-verifies 10 digits
+                </span>
               </div>
               <input
                 type="tel"
                 inputMode="numeric"
                 value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  setVerifyResult(null);
-                  setVerifyError(null);
-                }}
+                onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="024 000 0000"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono slashed-zero bg-[#F3F6FA]/60"
                 required
@@ -333,29 +331,30 @@ export function OrderDropUpSheet({
             {verifying && (
               <div className="space-y-1.5">
                 <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full w-1/3 bg-[#00D9FF] rounded-full animate-vm-slide" />
+                  <div className="h-full w-1/3 bg-[#1677FF] rounded-full animate-vm-slide" />
                 </div>
                 <p className="text-xs text-slate-500 text-center">
-                  Confirming with delivery network...
+                  Verifying recipient number...
                 </p>
-              </div>
-            )}
-
-            {verifyError && (
-              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800">
-                {verifyError}
               </div>
             )}
 
             {verifyResult && (
               <div
-                className={`p-3 rounded-xl border text-xs space-y-1 ${
+                className={`p-3 rounded-2xl border text-xs space-y-1 animate-tab-enter ${
                   verifyResult.eligible
-                    ? 'bg-[#16A34A]/10 border-[#16A34A]/30 text-[#071B3A]'
+                    ? 'bg-[#16A34A]/10 border-[#16A34A]/25 text-[#071B3A]'
                     : 'bg-amber-50 border-amber-200 text-amber-900'
                 }`}
               >
-                <p className="font-bold">{verifyResult.headline}</p>
+                <div className="flex items-center gap-1.5 font-bold">
+                  {verifyResult.eligible ? (
+                    <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  )}
+                  <span>{verifyResult.headline}</span>
+                </div>
                 <p className="text-slate-600">{verifyResult.tip}</p>
               </div>
             )}
@@ -422,8 +421,8 @@ export function OrderDropUpSheet({
 
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full py-3.5 px-5 rounded-full bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+              disabled={submitting || verifying || !isNumberVerified}
+              className="w-full py-3.5 px-5 rounded-full bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
             >
               {submitting ? (
                 <>
@@ -433,7 +432,9 @@ export function OrderDropUpSheet({
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4" />
-                  Pay {formatGHS(method === 'momo' ? feeBreakdown.totalPaid : feeBreakdown.unitPrice)}
+                  {isNumberVerified
+                    ? `Pay ${formatGHS(method === 'momo' ? feeBreakdown.totalPaid : feeBreakdown.unitPrice)}`
+                    : 'Enter 10-Digit Number to Verify'}
                 </>
               )}
             </button>

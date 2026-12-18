@@ -6,7 +6,6 @@ import {
   Check,
   LayoutGrid,
   ChevronDown,
-  PhoneCall,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -18,7 +17,6 @@ import {
 } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
 import { OrderDropUpSheet } from '@/components/OrderDropUpSheet';
-import { VerifyNumberModal } from '@/components/VerifyNumberModal';
 
 type DataNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO';
 type StoreTab = 'DATA' | 'DIGITAL';
@@ -114,7 +112,6 @@ export function BuyPageClient() {
   const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
   const [trackOpen, setTrackOpen] = useState(false);
   const [trackRef, setTrackRef] = useState('');
-  const [verifyOpen, setVerifyOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -181,18 +178,6 @@ export function BuyPageClient() {
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => setVerifyOpen((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all duration-200 active:scale-[0.98] ${
-                verifyOpen
-                  ? 'bg-[#071B3A] text-white border-[#071B3A] shadow-sm'
-                  : 'bg-white text-[#071B3A] border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-xs'
-              }`}
-            >
-              <PhoneCall className={`w-3.5 h-3.5 ${verifyOpen ? 'text-[#00D9FF]' : 'text-[#1677FF]'}`} />
-              Check Number
-            </button>
             <Link
               href="/agent"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border border-[#1677FF]/25 bg-[#1677FF]/10 text-[#1677FF] hover:bg-[#1677FF] hover:text-white transition-all duration-200 active:scale-[0.98]"
@@ -397,11 +382,6 @@ export function BuyPageClient() {
         open={trackOpen}
         onClose={() => setTrackOpen(false)}
         initialReference={trackRef}
-      />
-
-      <VerifyNumberModal
-        open={verifyOpen}
-        onClose={() => setVerifyOpen(false)}
       />
     </div>
   );
