@@ -287,7 +287,7 @@ export function OrderDropUpSheet({
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Enter your full name"
+                placeholder="Kwesi Gyan"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#F3F6FA]/60"
                 required
               />

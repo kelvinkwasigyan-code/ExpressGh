@@ -143,7 +143,7 @@ export function AgentAuthClient() {
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Kwame Mensah"
+                  placeholder="Kwesi Gyan"
                   className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
                   required
                 />
