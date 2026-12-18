@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Wallet,
   Smartphone,
@@ -12,6 +12,8 @@ import {
   Check,
   ShieldCheck,
   LayoutGrid,
+  ChevronDown,
+  Wifi,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -28,17 +30,17 @@ import {
 } from '@/lib/store';
 import { TrackOrderModal, downloadOrderReceipt } from '@/components/TrackOrderModal';
 
-type StoreSection = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
+type DataNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO';
+type StoreTab = 'DATA' | 'DIGITAL';
 
-const SECTION_TABS: {
-  key: StoreSection;
+const DATA_NETWORKS: {
+  key: DataNetwork;
   label: string;
   dot: string;
 }[] = [
   { key: 'YELLO', label: 'MTN', dot: 'bg-[#FFCC00]' },
   { key: 'TELECEL', label: 'Telecel', dot: 'bg-[#D91E2A]' },
   { key: 'AIRTELTIGO', label: 'AirtelTigo', dot: 'bg-[#1677FF]' },
-  { key: 'DIGITAL', label: 'Services', dot: 'bg-[#00D9FF]' },
 ];
 
 const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
@@ -104,11 +106,24 @@ const NETWORK_CARD_THEME: Record<
 
 export function BuyPageClient() {
   const [tier, setTier] = useState<'retail' | 'agent'>('retail');
-  const [section, setSection] = useState<StoreSection>('YELLO');
+  const [activeTab, setActiveTab] = useState<StoreTab>('DATA');
+  const [selectedNetwork, setSelectedNetwork] = useState<DataNetwork>('YELLO');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [digitalFilter, setDigitalFilter] = useState<'ALL_DIGITAL' | ProductCategory>('ALL_DIGITAL');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   const visibleBundles = useMemo(() => {
-    if (section === 'DIGITAL') {
+    if (activeTab === 'DIGITAL') {
       return BUNDLES.filter((b) => {
         const isDigital = b.category !== 'non_expiry_data';
         if (!isDigital) return false;
@@ -117,9 +132,9 @@ export function BuyPageClient() {
       });
     }
     return BUNDLES.filter(
-      (b) => b.network === section && b.category === 'non_expiry_data'
+      (b) => b.network === selectedNetwork && b.category === 'non_expiry_data'
     );
-  }, [section, digitalFilter]);
+  }, [activeTab, selectedNetwork, digitalFilter]);
 
   const [selectedId, setSelectedId] = useState<string>(BUNDLES[0].id);
   const selectedBundle: DataBundle = useMemo(
@@ -147,14 +162,22 @@ export function BuyPageClient() {
   const feeBreakdown = useMemo(() => calculateCustomerFeeCheckout(unitPrice), [unitPrice]);
   const detectedNetwork = useMemo(() => detectNetworkFromPhone(phone), [phone]);
 
-  function handleSectionChange(next: StoreSection) {
-    setSection(next);
+  function handleSelectNetwork(next: DataNetwork) {
+    setActiveTab('DATA');
+    setSelectedNetwork(next);
+    setDropdownOpen(false);
     setCreatedOrder(null);
     setError(null);
-    const firstMatch =
-      next === 'DIGITAL'
-        ? BUNDLES.find((b) => b.category !== 'non_expiry_data')
-        : BUNDLES.find((b) => b.network === next && b.category === 'non_expiry_data');
+    const firstMatch = BUNDLES.find((b) => b.network === next && b.category === 'non_expiry_data');
+    if (firstMatch) setSelectedId(firstMatch.id);
+  }
+
+  function handleSelectDigital() {
+    setActiveTab('DIGITAL');
+    setDropdownOpen(false);
+    setCreatedOrder(null);
+    setError(null);
+    const firstMatch = BUNDLES.find((b) => b.category !== 'non_expiry_data');
     if (firstMatch) setSelectedId(firstMatch.id);
   }
 
@@ -246,44 +269,117 @@ export function BuyPageClient() {
 
         {/* 2-Column Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Floating Network Switcher & Bundle Selection */}
+          {/* Left Column: Floating Tab Bar (Data Bundles Dropdown + Services) */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-5">
-            {/* Floating Animated Network Switcher */}
-            <div className="sticky top-20 z-30 rounded-[22px] bg-white/80 backdrop-blur-xl border border-white/80 shadow-[0_12px_32px_rgba(7,27,58,0.10)] ring-1 ring-slate-200/80 p-1.5">
-              <div className="relative grid grid-cols-4">
-                {/* Sliding Active Indicator */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-2xl bg-[#071B3A] shadow-md shadow-[#071B3A]/20 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={{
-                    transform: `translateX(${Math.max(0, SECTION_TABS.findIndex((t) => t.key === section)) * 100}%)`,
-                  }}
-                />
+            <div ref={dropdownRef} className="sticky top-20 z-30">
+              <div className="rounded-[22px] bg-white/80 backdrop-blur-xl border border-white/80 shadow-[0_12px_32px_rgba(7,27,58,0.10)] ring-1 ring-slate-200/80 p-1.5">
+                <div className="relative grid grid-cols-2">
+                  {/* Sliding Active Indicator */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-2xl bg-[#071B3A] shadow-md shadow-[#071B3A]/20 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      transform: `translateX(${activeTab === 'DATA' ? '0%' : '100%'})`,
+                    }}
+                  />
 
-                {SECTION_TABS.map((tab) => {
-                  const active = section === tab.key;
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => handleSectionChange(tab.key)}
-                      className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap ${
-                        active ? 'text-white' : 'text-[#071B3A]/75 hover:text-[#071B3A]'
+                  {/* Tab 1: Data Bundles Dropdown Trigger */}
+                  <button
+                    type="button"
+                    aria-expanded={dropdownOpen}
+                    onClick={() => {
+                      if (activeTab !== 'DATA') {
+                        handleSelectNetwork(selectedNetwork);
+                        setDropdownOpen(true);
+                      } else {
+                        setDropdownOpen((prev) => !prev);
+                      }
+                    }}
+                    className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap ${
+                      activeTab === 'DATA'
+                        ? 'text-white'
+                        : 'text-[#071B3A]/75 hover:text-[#071B3A]'
+                    }`}
+                  >
+                    <Wifi
+                      className={`w-4 h-4 shrink-0 ${
+                        activeTab === 'DATA' ? 'text-[#00D9FF]' : 'text-[#145DA0]'
+                      }`}
+                    />
+                    <span>Data Bundles</span>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        activeTab === 'DATA'
+                          ? 'bg-white/15 text-white'
+                          : 'bg-slate-200/80 text-[#071B3A]'
                       }`}
                     >
-                      {tab.key === 'DIGITAL' ? (
-                        <LayoutGrid className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#00D9FF]' : 'text-[#145DA0]'}`} />
-                      ) : (
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${tab.dot}`} />
-                      )}
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.dot || 'bg-[#FFCC00]'
+                        }`}
+                      />
+                      {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                        dropdownOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {/* Tab 2: Services */}
+                  <button
+                    type="button"
+                    onClick={handleSelectDigital}
+                    className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap ${
+                      activeTab === 'DIGITAL'
+                        ? 'text-white'
+                        : 'text-[#071B3A]/75 hover:text-[#071B3A]'
+                    }`}
+                  >
+                    <LayoutGrid
+                      className={`w-4 h-4 shrink-0 ${
+                        activeTab === 'DIGITAL' ? 'text-[#00D9FF]' : 'text-[#145DA0]'
+                      }`}
+                    />
+                    <span>Services</span>
+                  </button>
+                </div>
               </div>
+
+              {/* Frosted Network Dropdown Menu */}
+              {dropdownOpen && (
+                <div className="mt-2 w-full sm:w-64 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-[0_16px_40px_rgba(7,27,58,0.14)] p-1.5 animate-tab-enter">
+                  <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Select Network
+                  </p>
+                  {DATA_NETWORKS.map((net) => {
+                    const isCurrent = activeTab === 'DATA' && selectedNetwork === net.key;
+                    return (
+                      <button
+                        key={net.key}
+                        type="button"
+                        onClick={() => handleSelectNetwork(net.key)}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
+                          isCurrent
+                            ? 'bg-[#071B3A] text-white'
+                            : 'text-[#071B3A] hover:bg-slate-100'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span className={`w-2.5 h-2.5 rounded-full ${net.dot}`} />
+                          {net.label}
+                        </span>
+                        {isCurrent && <Check className="w-4 h-4 text-[#00D9FF]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            {section === 'DIGITAL' && (
+            {activeTab === 'DIGITAL' && (
               <div className="flex flex-wrap gap-1.5 animate-tab-enter">
                 {DIGITAL_CATEGORIES.map((cat) => (
                   <button
@@ -303,7 +399,10 @@ export function BuyPageClient() {
             )}
 
             {/* Bundle Selection Grid */}
-            <div key={section} className="grid grid-cols-2 sm:grid-cols-3 gap-3 animate-tab-enter">
+            <div
+              key={`${activeTab}-${selectedNetwork}`}
+              className="grid grid-cols-2 sm:grid-cols-3 gap-3 animate-tab-enter"
+            >
               {visibleBundles.map((bundle) => {
                 const isSelected = selectedBundle.id === bundle.id;
                 const price = getPrice(bundle);
