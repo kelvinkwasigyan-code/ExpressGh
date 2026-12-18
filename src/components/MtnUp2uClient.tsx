@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { RotateCcw } from 'lucide-react';
 import {
   BUNDLES,
@@ -37,6 +38,13 @@ export function MtnUp2uClient() {
 
   const [trackOpen, setTrackOpen] = useState(false);
   const [trackRef, setTrackRef] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tier') === 'agent') {
+      queueMicrotask(() => setTier('agent'));
+    }
+  }, []);
 
   const refreshDelivery = useCallback(async () => {
     setLoadingDelivery(true);
@@ -121,17 +129,12 @@ export function MtnUp2uClient() {
             >
               Retail Buyer
             </button>
-            <button
-              type="button"
-              onClick={() => setTier('agent')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
-                tier === 'agent'
-                  ? 'bg-white text-[#1677FF] shadow-xs'
-                  : 'text-slate-600 hover:text-[#071B3A]'
-              }`}
+            <Link
+              href="/agent"
+              className="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 text-[#1677FF] hover:bg-white hover:shadow-xs"
             >
-              Agent Rates
-            </button>
+              Become Agent
+            </Link>
           </div>
         </div>
 

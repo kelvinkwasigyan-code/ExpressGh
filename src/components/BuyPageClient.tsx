@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   Check,
   LayoutGrid,
@@ -95,6 +96,13 @@ export function BuyPageClient() {
   const [trackRef, setTrackRef] = useState('');
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tier') === 'agent') {
+      queueMicrotask(() => setTier('agent'));
+    }
+  }, []);
+
+  useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
@@ -163,17 +171,12 @@ export function BuyPageClient() {
             >
               Retail Buyer
             </button>
-            <button
-              type="button"
-              onClick={() => setTier('agent')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
-                tier === 'agent'
-                  ? 'bg-white text-[#1677FF] shadow-xs'
-                  : 'text-slate-600 hover:text-[#071B3A]'
-              }`}
+            <Link
+              href="/agent"
+              className="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 text-[#1677FF] hover:bg-white hover:shadow-xs"
             >
-              Agent Rates
-            </button>
+              Become Agent
+            </Link>
           </div>
         </div>
 
