@@ -74,14 +74,28 @@ export function SiteHeader() {
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle Menu"
-            className="md:hidden p-2 rounded-lg text-[#071B3A] hover:bg-slate-100"
-          >
-            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="md:hidden flex items-center gap-1.5">
+            <Link
+              href="/"
+              aria-label="Home"
+              title="Home"
+              className={`p-2 rounded-full transition-colors ${
+                pathname === '/'
+                  ? 'bg-[#071B3A] text-white'
+                  : 'bg-[#F3F6FA] text-[#071B3A] hover:bg-slate-200/70'
+              }`}
+            >
+              <Home className="w-4 h-4" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle Menu"
+              className="p-2 rounded-lg text-[#071B3A] hover:bg-slate-100"
+            >
+              {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {open && (
