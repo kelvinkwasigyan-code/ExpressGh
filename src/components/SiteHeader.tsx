@@ -283,23 +283,41 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* WhatsApp Support CTA */}
-        <a
-          href={BRAND_INFO.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => setOpen(false)}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold whitespace-nowrap shadow-md shadow-[#16A34A]/20 transition-all active:scale-[0.98]"
-        >
-          <Image
-            src="/whatsapp.png"
-            alt="WhatsApp"
-            width={18}
-            height={18}
-            className="w-4 h-4 object-contain shrink-0"
-          />
-          WhatsApp {BRAND_INFO.whatsappDisplay}
-        </a>
+        {/* Compact Join Channel (Left) & Contact Support (Right) */}
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={BRAND_INFO.whatsappChannelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap shadow-sm transition-all active:scale-[0.98]"
+          >
+            <Image
+              src="/whatsapp.png"
+              alt="WhatsApp Channel"
+              width={16}
+              height={16}
+              className="w-4 h-4 object-contain shrink-0"
+            />
+            Join Channel
+          </a>
+          <a
+            href={BRAND_INFO.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold whitespace-nowrap shadow-sm shadow-[#16A34A]/20 transition-all active:scale-[0.98]"
+          >
+            <Image
+              src="/whatsapp.png"
+              alt="WhatsApp Support"
+              width={16}
+              height={16}
+              className="w-4 h-4 object-contain shrink-0"
+            />
+            Contact Support
+          </a>
+        </div>
       </div>
 
       <TrackOrderModal open={trackOpen} onClose={() => setTrackOpen(false)} />
