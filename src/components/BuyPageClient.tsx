@@ -322,9 +322,11 @@ export function BuyPageClient() {
                       <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">
                         {bundle.volumeLabel}
                       </p>
-                      <p className={`text-xs font-medium truncate mt-0.5 ${theme.subtext}`}>
-                        {bundle.title}
-                      </p>
+                      {bundle.category !== 'non_expiry_data' && bundle.category !== '90_day_data' && (
+                        <p className={`text-xs font-medium truncate mt-0.5 ${theme.subtext}`}>
+                          {bundle.title}
+                        </p>
+                      )}
                     </div>
 
                     <div className={`pt-2 border-t flex items-baseline justify-between gap-2 ${theme.divider}`}>

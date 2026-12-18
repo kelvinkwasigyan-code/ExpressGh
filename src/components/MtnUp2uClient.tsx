@@ -278,9 +278,6 @@ export function MtnUp2uClient() {
                     <p className="text-xl sm:text-2xl font-extrabold text-[#071B3A] tabular-nums slashed-zero">
                       {bundle.volumeLabel}
                     </p>
-                    <p className="text-xs font-medium text-[#071B3A]/75 mt-0.5 truncate">
-                      {bundle.title}
-                    </p>
                   </div>
 
                   <div className="pt-2 border-t border-[#071B3A]/15 flex items-baseline justify-between gap-2">
