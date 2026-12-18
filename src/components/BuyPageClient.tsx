@@ -35,7 +35,7 @@ const DATA_NETWORKS: {
     key: 'YELLO',
     label: 'MTN Data',
     pillGradient:
-      'bg-[linear-gradient(135deg,#071B3A_0%,#0F2D5C_52%,#145DA0_100%)] ring-1 ring-[#FFCC00]/50 shadow-[0_8px_24px_rgba(255,204,0,0.22)]',
+      'bg-[linear-gradient(135deg,#071B3A_0%,#0F2D5C_52%,#145DA0_100%)] ring-2 ring-[#FFCC00] shadow-[0_0_22px_rgba(255,204,0,0.65),0_8px_24px_rgba(255,204,0,0.35)]',
   },
   {
     key: 'TELECEL',
