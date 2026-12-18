@@ -6,6 +6,7 @@ import {
   Check,
   LayoutGrid,
   ChevronDown,
+  PhoneCall,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -17,6 +18,7 @@ import {
 } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
 import { OrderDropUpSheet } from '@/components/OrderDropUpSheet';
+import { VerifyNumberModal } from '@/components/VerifyNumberModal';
 
 type DataNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO';
 type StoreTab = 'DATA' | 'DIGITAL';
@@ -93,6 +95,7 @@ export function BuyPageClient() {
   const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
   const [trackOpen, setTrackOpen] = useState(false);
   const [trackRef, setTrackRef] = useState('');
+  const [verifyOpen, setVerifyOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -161,14 +164,15 @@ export function BuyPageClient() {
           <div className="inline-flex p-1 rounded-full bg-slate-200/75 border border-slate-200/80 self-start">
             <button
               type="button"
-              onClick={() => setTier('retail')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
-                tier === 'retail'
-                  ? 'bg-white text-[#071B3A] shadow-xs'
-                  : 'text-slate-600 hover:text-[#071B3A]'
+              onClick={() => setVerifyOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 ${
+                verifyOpen
+                  ? 'bg-[#071B3A] text-white shadow-xs'
+                  : 'bg-white text-[#071B3A] shadow-xs hover:bg-slate-50'
               }`}
             >
-              Retail Buyer
+              <PhoneCall className="w-3.5 h-3.5 text-[#1677FF]" />
+              Check Number
             </button>
             <Link
               href="/agent"
@@ -363,6 +367,11 @@ export function BuyPageClient() {
         open={trackOpen}
         onClose={() => setTrackOpen(false)}
         initialReference={trackRef}
+      />
+
+      <VerifyNumberModal
+        open={verifyOpen}
+        onClose={() => setVerifyOpen(false)}
       />
     </div>
   );

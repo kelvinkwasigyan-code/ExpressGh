@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const raw = String(body?.phone || '').trim();
     if (!raw) {
       return NextResponse.json(
-        { error: 'Please enter an MTN phone number.' },
+        { error: 'Please enter a phone number to verify.' },
         { status: 400 }
       );
     }
@@ -24,31 +24,35 @@ export async function POST(request: Request) {
         network: null,
         headline: 'Invalid Ghana number',
         message: 'Enter a valid 10-digit Ghana mobile number (e.g. 0241234567).',
-        tip: 'Check the digits and try again.',
+        tip: 'Check the digits and remove any extra characters.',
       });
     }
 
     const detected = detectNetworkFromPhone(normalized);
-    if (detected !== 'YELLO') {
+    if (!detected) {
       return NextResponse.json({
         eligible: false,
         normalized,
-        network: detected,
-        headline: detected ? `Non-MTN prefix (${detected})` : 'Unrecognized prefix',
-        message: detected
-          ? `${normalized} appears to be a ${detected} number. MTN Up2U delivers only to MTN lines.`
-          : `Prefix ${normalized.slice(0, 3)} is not a standard MTN prefix.`,
-        tip: 'Standard MTN prefixes are 024, 054, 055, 059, and 053.',
+        network: null,
+        headline: 'Unrecognized prefix',
+        message: `Prefix ${normalized.slice(0, 3)} is not a standard MTN, Telecel, or AirtelTigo prefix.`,
+        tip: 'Standard prefixes: MTN (024, 054, 055, 059, 053), Telecel (020, 050), AirtelTigo (027, 057, 026, 056).',
       });
     }
+
+    const networkName =
+      detected === 'YELLO' ? 'MTN' : detected === 'TELECEL' ? 'Telecel' : 'AirtelTigo';
 
     return NextResponse.json({
       eligible: true,
       normalized,
-      network: 'YELLO',
-      headline: 'Ready to deliver',
-      message: `${normalized} is confirmed for MTN Up2U delivery.`,
-      tip: 'First-time line? Buy a 1GB bundle first. After that, buy any amount and it delivers instantly.',
+      network: networkName,
+      headline: `Ready to deliver (${networkName})`,
+      message: `${normalized} is a valid ${networkName} Ghana line and is ready for automated delivery.`,
+      tip:
+        detected === 'YELLO'
+          ? 'First-time MTN line? Starting with 1GB ensures instant activation.'
+          : `${networkName} bundles deliver automatically 24/7.`,
     });
   } catch {
     return NextResponse.json(
