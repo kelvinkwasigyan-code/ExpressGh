@@ -26,18 +26,18 @@ const STATUS_STYLES: Record<
   { dot: string; badge: string; label: string }
 > = {
   fast: {
-    dot: 'bg-[#16A34A]',
-    badge: 'bg-[#16A34A]/10 text-[#15803D] border-[#16A34A]/25',
-    label: 'Fast Delivery',
+    dot: 'bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.85)]',
+    badge: 'bg-[#22C55E]/15 text-[#86EFAC] border-[#22C55E]/30',
+    label: 'Fast',
   },
   moderate: {
-    dot: 'bg-[#D97706]',
-    badge: 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/25',
-    label: 'Busy Queue',
+    dot: 'bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.85)]',
+    badge: 'bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/30',
+    label: 'Busy',
   },
   delayed: {
-    dot: 'bg-[#DC2626]',
-    badge: 'bg-[#DC2626]/10 text-[#B91C1C] border-[#DC2626]/25',
+    dot: 'bg-[#EF4444] shadow-[0_0_8px_rgba(239,68,68,0.85)]',
+    badge: 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/30',
     label: 'Delayed',
   },
 };
@@ -90,62 +90,51 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
   const tone = STATUS_STYLES[data?.status || 'fast'];
 
   return (
-    <div className="max-w-3xl mx-auto rounded-[22px] bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_26px_rgba(7,27,58,0.05)] p-3.5 sm:p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="max-w-2xl mx-auto rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#0E3468_55%,#145DA0_100%)] border border-[#00D9FF]/30 shadow-[0_10px_28px_rgba(7,27,58,0.22)] px-4 py-2.5 text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${tone.dot}`} />
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#071B3A] whitespace-nowrap">
-            Live Delivery Tracker
-          </span>
-          <span className="text-xs font-medium text-slate-500 truncate">
-            &bull; {data?.portalName || 'Checking portal...'}
-          </span>
+          <span className={`w-2 h-2 rounded-full shrink-0 ${tone.dot}`} />
+          <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#00D9FF] whitespace-nowrap">
+              Live Tracker
+            </span>
+            <span className="text-white/40">&bull;</span>
+            <span className="text-xs font-semibold text-white truncate">
+              {data?.portalName || 'Checking portal...'}
+            </span>
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold whitespace-nowrap ${tone.badge}`}
+            >
+              {tone.label}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold whitespace-nowrap ${tone.badge}`}
-          >
-            {tone.label}
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white font-semibold whitespace-nowrap slashed-zero">
+            <Clock className="w-3 h-3 text-[#00D9FF] shrink-0" />
+            {data?.avgDeliveryText || '1–4 mins'}
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white font-semibold whitespace-nowrap slashed-zero">
+            <Activity className="w-3 h-3 text-[#00D9FF] shrink-0" />
+            {data ? `${data.processingCount} queued` : '0 queued'}
           </span>
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-semibold whitespace-nowrap ${
               data?.mode === 'live'
-                ? 'bg-[#071B3A] text-[#00D9FF]'
-                : 'bg-slate-100 text-slate-600'
+                ? 'bg-[#00D9FF]/15 border-[#00D9FF]/40 text-[#00D9FF]'
+                : 'bg-white/10 border-white/15 text-slate-200'
             }`}
           >
             <Radio className="w-3 h-3 shrink-0" />
             {data?.mode === 'live'
               ? data.webhookActive
-                ? 'Live API + Webhook'
-                : 'Live API Sync'
-              : 'Standby Feed'}
+                ? 'Live + Webhook'
+                : 'Live Sync'
+              : 'Standby'}
           </span>
-        </div>
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="min-w-0">
-          <p className="text-xs sm:text-sm font-bold text-[#071B3A]">
-            {data?.headline || 'Checking live portal delivery speed...'}
-          </p>
-          <p className="text-xs text-slate-600 mt-0.5">
-            {data?.detail || 'Syncing queue and fulfillment status.'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3F6FA] border border-slate-200/80 text-[#071B3A] font-semibold whitespace-nowrap slashed-zero">
-            <Clock className="w-3.5 h-3.5 text-[#1677FF] shrink-0" />
-            <span>{data?.avgDeliveryText || '1–4 mins'}</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3F6FA] border border-slate-200/80 text-[#071B3A] font-semibold whitespace-nowrap slashed-zero">
-            <Activity className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
-            <span>{data ? `${data.processingCount} queued` : '0 queued'}</span>
-          </div>
           {data?.checkedAt && (
-            <span className="text-[11px] font-medium text-slate-500 whitespace-nowrap slashed-zero">
+            <span className="text-[11px] font-medium text-slate-300 whitespace-nowrap slashed-zero pl-0.5">
               {data.checkedAt}
             </span>
           )}
