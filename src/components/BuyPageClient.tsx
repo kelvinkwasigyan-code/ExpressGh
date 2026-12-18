@@ -179,8 +179,8 @@ export function BuyPageClient() {
           </div>
         </div>
 
-        {/* Floating Tab Bar (Data Bundles Dropdown + Services) */}
-        <div ref={dropdownRef} className="sticky top-20 z-30 max-w-xl">
+        {/* Floating Tab Bar (Centered) */}
+        <div ref={dropdownRef} className="sticky top-20 z-30 w-full max-w-md mx-auto">
           <div className="rounded-[22px] bg-white/80 backdrop-blur-xl border border-white/80 shadow-[0_12px_32px_rgba(7,27,58,0.10)] ring-1 ring-slate-200/80 p-1.5">
             <div className="relative grid grid-cols-2">
               <div
