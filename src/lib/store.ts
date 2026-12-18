@@ -29,6 +29,7 @@ export interface DataBundle {
 export interface DataOrder {
   id: string;
   reference: string;
+  customerName?: string;
   phone: string;
   network: NetworkId;
   bundleId: string;
@@ -184,6 +185,7 @@ export function generateReceiptHtml(order: DataOrder): string {
     </div>
     <div class="body">
       <div class="row"><span>Order Reference</span><strong>${order.reference}</strong></div>
+      ${order.customerName ? `<div class="row"><span>Customer Name</span><strong>${order.customerName}</strong></div>` : ''}
       <div class="row"><span>Delivery State</span><span class="status">${order.status}</span></div>
       <div class="row"><span>Recipient</span><strong>${order.phone}</strong></div>
       <div class="row"><span>Product</span><strong>${order.bundleTitle}</strong></div>
@@ -262,6 +264,7 @@ export function getWalletBalance(): number {
 }
 
 export function createDataOrder(params: {
+  customerName?: string;
   phone: string;
   bundleId: string;
   method: 'wallet' | 'momo';
@@ -310,6 +313,7 @@ export function createDataOrder(params: {
   const order: DataOrder = {
     id: `ord-${Date.now()}-${rand}`,
     reference: `XDG-${ymd}-${rand}`,
+    customerName: params.customerName?.trim() || undefined,
     phone: normalized,
     network: bundle.network,
     bundleId: bundle.id,

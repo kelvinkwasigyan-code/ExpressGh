@@ -5,12 +5,13 @@ import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/ser
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
+    const customerName = String(body?.customerName || '').trim();
     const phone = String(body?.phone || '').trim();
     const bundleId = String(body?.bundleId || '').trim();
     const method = body?.method === 'wallet' ? 'wallet' : 'momo';
     const tier = body?.tier === 'agent' ? 'agent' : 'retail';
 
-    const result = createDataOrder({ phone, bundleId, method, tier });
+    const result = createDataOrder({ customerName, phone, bundleId, method, tier });
     if (result.error || !result.order) {
       return NextResponse.json(
         { error: result.error, walletBalance: result.walletBalance },

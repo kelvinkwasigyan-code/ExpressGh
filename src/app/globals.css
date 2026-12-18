@@ -54,3 +54,18 @@ h1, h2, h3, h4 {
 .animate-tab-enter {
   animation: tabFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
