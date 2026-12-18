@@ -32,21 +32,21 @@ const DATA_NETWORKS: {
     label: 'MTN Data',
     dot: 'bg-[#FFCC00] shadow-[0_0_10px_rgba(255,204,0,0.85)]',
     pillGradient:
-      'bg-[linear-gradient(135deg,rgba(7,27,58,0.82)_0%,rgba(15,45,92,0.80)_52%,rgba(20,93,160,0.78)_100%)] backdrop-blur-xl ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_8px_24px_rgba(7,27,58,0.28)]',
+      'bg-[linear-gradient(135deg,#071B3A_0%,#0F2D5C_52%,#145DA0_100%)] ring-1 ring-[#FFCC00]/50 shadow-[0_8px_24px_rgba(255,204,0,0.22)]',
   },
   {
     key: 'TELECEL',
     label: 'Telecel Data',
     dot: 'bg-[#FF6B76] shadow-[0_0_10px_rgba(255,107,118,0.85)]',
     pillGradient:
-      'bg-[linear-gradient(135deg,rgba(122,14,23,0.84)_0%,rgba(184,22,32,0.82)_52%,rgba(217,30,42,0.80)_100%)] backdrop-blur-xl ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(217,30,42,0.30)]',
+      'bg-[linear-gradient(135deg,#7A0E17_0%,#B81620_52%,#D91E2A_100%)] ring-1 ring-white/25 shadow-[0_8px_24px_rgba(217,30,42,0.32)]',
   },
   {
     key: 'AIRTELTIGO',
     label: 'AirtelTigo Data',
     dot: 'bg-[#00D9FF] shadow-[0_0_10px_rgba(0,217,255,0.85)]',
     pillGradient:
-      'bg-[linear-gradient(135deg,rgba(9,40,82,0.84)_0%,rgba(20,93,160,0.82)_52%,rgba(22,119,255,0.80)_100%)] backdrop-blur-xl ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.30),0_8px_24px_rgba(22,119,255,0.30)]',
+      'bg-[linear-gradient(135deg,#092852_0%,#145DA0_52%,#1677FF_100%)] ring-1 ring-[#00D9FF]/40 shadow-[0_8px_24px_rgba(22,119,255,0.34)]',
   },
 ];
 
@@ -197,7 +197,7 @@ export function BuyPageClient() {
                   activeTab === 'DATA'
                     ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.pillGradient ||
                       DATA_NETWORKS[0].pillGradient
-                    : 'bg-[linear-gradient(135deg,rgba(7,27,58,0.82)_0%,rgba(14,52,104,0.80)_52%,rgba(20,93,160,0.78)_100%)] backdrop-blur-xl ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_8px_24px_rgba(7,27,58,0.28)]'
+                    : 'bg-[linear-gradient(135deg,#071B3A_0%,#0E3468_52%,#145DA0_100%)] ring-1 ring-[#00D9FF]/40 shadow-[0_8px_24px_rgba(0,217,255,0.22)]'
                 }`}
                 style={{
                   transform: `translateX(${activeTab === 'DATA' ? '0%' : '100%'})`,
