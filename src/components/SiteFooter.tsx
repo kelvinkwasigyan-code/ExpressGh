@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mail, ArrowUpRight, Zap, ShieldCheck } from 'lucide-react';
+import { Mail, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
 
 export function SiteFooter() {
@@ -10,14 +10,17 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Brand */}
           <div className="md:col-span-5 space-y-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#1677FF] flex items-center justify-center shrink-0">
-                <Zap className="w-4 h-4 text-[#00D9FF] fill-current" />
+            <Link href="/buy" className="inline-flex items-center">
+              <div className="bg-white rounded-xl px-3 py-1.5 shadow-xs">
+                <Image
+                  src="/logo.png"
+                  alt="XpressDataGH - Buy Sell Exchange"
+                  width={150}
+                  height={40}
+                  className="h-8 w-auto object-contain"
+                />
               </div>
-              <p className="font-extrabold text-sm tracking-tight">
-                {BRAND_INFO.name} <span className="text-[#00D9FF] font-semibold">&bull; {BRAND_INFO.domain}</span>
-              </p>
-            </div>
+            </Link>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
               Automated Ghanaian telecom bundles, Bulk SMS, WAEC/BECE checkers &amp; TV
               subscriptions with instant receipts.
