@@ -210,7 +210,6 @@ export function BuyPageClient() {
                 onClick={() => {
                   if (activeTab !== 'DATA') {
                     handleSelectNetwork(selectedNetwork);
-                    setDropdownOpen(true);
                   } else {
                     setDropdownOpen((prev) => !prev);
                   }
