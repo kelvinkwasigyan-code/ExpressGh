@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Search, MessageCircle, Home } from 'lucide-react';
+import { Menu, X, Search, Home } from 'lucide-react';
 import { useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
@@ -69,7 +69,13 @@ export function SiteHeader() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-semibold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
             >
-              <MessageCircle className="w-4 h-4" />
+              <Image
+                src="/whatsapp.png"
+                alt="WhatsApp"
+                width={18}
+                height={18}
+                className="w-4 h-4 object-contain shrink-0"
+              />
               24/7 Support
             </a>
           </div>
@@ -132,7 +138,13 @@ export function SiteHeader() {
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#16A34A] text-white text-sm font-semibold"
             >
-              <MessageCircle className="w-4 h-4" />
+              <Image
+                src="/whatsapp.png"
+                alt="WhatsApp"
+                width={18}
+                height={18}
+                className="w-4 h-4 object-contain shrink-0"
+              />
               WhatsApp {BRAND_INFO.whatsappDisplay}
             </a>
           </div>

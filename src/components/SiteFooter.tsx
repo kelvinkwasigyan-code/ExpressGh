@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { MessageCircle, Mail, ArrowUpRight, Zap, ShieldCheck } from 'lucide-react';
+import Image from 'next/image';
+import { Mail, ArrowUpRight, Zap, ShieldCheck } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
 
 export function SiteFooter() {
@@ -60,7 +61,13 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#16A34A] hover:bg-green-700 text-xs font-bold text-white whitespace-nowrap transition-colors"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <Image
+                  src="/whatsapp.png"
+                  alt="WhatsApp"
+                  width={16}
+                  height={16}
+                  className="w-4 h-4 object-contain shrink-0"
+                />
                 WhatsApp {BRAND_INFO.whatsappDisplay}
                 <ArrowUpRight className="w-3 h-3" />
               </a>
