@@ -270,17 +270,17 @@ export function BuyPageClient() {
                       aria-label={tab.label}
                       title={tab.label}
                       onClick={() => handleSectionChange(tab.key)}
-                      className={`relative z-10 flex items-center justify-center py-2 px-2 rounded-xl transition-transform duration-200 whitespace-nowrap ${
+                      className={`relative z-10 flex items-center justify-center py-1.5 px-1.5 rounded-xl transition-transform duration-200 whitespace-nowrap ${
                         active ? 'scale-105' : 'opacity-75 hover:opacity-100'
                       }`}
                     >
                       {tab.image ? (
-                        <div className="h-9 w-14 sm:h-10 sm:w-16 rounded-lg overflow-hidden bg-white shadow-xs flex items-center justify-center">
+                        <div className="h-6 w-10 sm:h-7 sm:w-11 rounded-md overflow-hidden bg-white shadow-xs flex items-center justify-center">
                           <Image
                             src={tab.image}
                             alt={tab.label}
-                            width={64}
-                            height={40}
+                            width={44}
+                            height={28}
                             className="h-full w-full object-cover"
                           />
                         </div>
