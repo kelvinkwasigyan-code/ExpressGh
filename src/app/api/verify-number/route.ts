@@ -4,6 +4,7 @@ import {
   isValidGhanaPhone,
   normalizeGhanaPhone,
 } from '@/lib/store';
+import { bsVerifyNumber, isBundleServerConfigured } from '@/lib/bundle-server';
 
 export async function POST(request: Request) {
   try {
@@ -42,6 +43,52 @@ export async function POST(request: Request) {
 
     const networkName =
       detected === 'YELLO' ? 'MTN' : detected === 'TELECEL' ? 'Telecel' : 'AirtelTigo';
+
+    if (isBundleServerConfigured()) {
+      try {
+        const live = await bsVerifyNumber(normalized, networkName);
+        if (live.ok && live.data) {
+          const payload = live.data?.data ?? live.data;
+          if (payload?.eligible === false || payload?.valid === false) {
+            return NextResponse.json({
+              eligible: false,
+              normalized,
+              network: networkName,
+              headline: String(payload.headline || `Ineligible (${networkName})`),
+              message: String(
+                payload.message ||
+                  `${normalized} cannot receive ${networkName} bundle right now.`
+              ),
+              tip: String(
+                payload.tip ||
+                  'Try another active number or verify SIM registration.'
+              ),
+              verifiedBy: 'bundle-server',
+            });
+          }
+
+          return NextResponse.json({
+            eligible: true,
+            normalized,
+            network: networkName,
+            headline: String(payload?.headline || `Ready to deliver (${networkName})`),
+            message: String(
+              payload?.message ||
+                `${normalized} is verified on ${networkName} and ready for automated delivery.`
+            ),
+            tip: String(
+              payload?.tip ||
+                (detected === 'YELLO'
+                  ? 'First-time MTN line? Starting with 1GB ensures instant activation.'
+                  : `${networkName} bundles deliver automatically 24/7.`)
+            ),
+            verifiedBy: 'bundle-server',
+          });
+        }
+      } catch (err) {
+        console.error('Bundle Server verify warning:', err);
+      }
+    }
 
     return NextResponse.json({
       eligible: true,

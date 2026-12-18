@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
-import { createDataOrder, type DataOrder } from '@/lib/store';
+import { BUNDLES, createDataOrder, type DataOrder } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
+import {
+  bsPlaceCheckerOrder,
+  bsPlaceDataOrder,
+  isBundleServerConfigured,
+} from '@/lib/bundle-server';
 
 export async function POST(request: Request) {
   try {
@@ -20,6 +25,59 @@ export async function POST(request: Request) {
     }
 
     const order: DataOrder = result.order;
+    const bundle = BUNDLES.find((b) => b.id === bundleId);
+
+    if (isBundleServerConfigured() && bundle) {
+      try {
+        if (
+          (bundle.category === 'non_expiry_data' || bundle.category === '90_day_data') &&
+          (order.network === 'YELLO' ||
+            order.network === 'TELECEL' ||
+            order.network === 'AIRTELTIGO')
+        ) {
+          const res = await bsPlaceDataOrder({
+            network: order.network,
+            bundleCode: bundle.bundleCode,
+            recipientPhone: order.phone,
+            reference: order.reference,
+          });
+
+          if (!res.ok) {
+            order.status =
+              res.status === 400 || res.status === 422 ? 'REFUNDED' : 'ON HOLD';
+          } else {
+            const remoteStatus = String(
+              res.data?.data?.status || res.data?.status || ''
+            ).toUpperCase();
+            if (remoteStatus === 'DELIVERED' || remoteStatus === 'COMPLETED') {
+              order.status = 'DELIVERED';
+            }
+          }
+        } else if (bundle.category === 'result_checker') {
+          const checkerType = bundle.bundleCode === 'BECE' ? 'BECE' : 'WAEC';
+          const res = await bsPlaceCheckerOrder({
+            checkerType,
+            recipientPhone: order.phone,
+            reference: order.reference,
+          });
+
+          if (!res.ok) {
+            order.status =
+              res.status === 400 || res.status === 422 ? 'REFUNDED' : 'ON HOLD';
+          } else {
+            const remoteStatus = String(
+              res.data?.data?.status || res.data?.status || ''
+            ).toUpperCase();
+            if (remoteStatus === 'DELIVERED' || remoteStatus === 'COMPLETED') {
+              order.status = 'DELIVERED';
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Bundle Server dispatch warning:', err);
+        order.status = 'ON HOLD';
+      }
+    }
 
     if (isSupabaseAdminConfigured()) {
       try {

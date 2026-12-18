@@ -1,6 +1,50 @@
 import { NextResponse } from 'next/server';
 import { findOrders, normalizeGhanaPhone, type DataOrder } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
+import { bsPollOrderStatus, isBundleServerConfigured } from '@/lib/bundle-server';
+
+async function syncOrdersWithBundleServer(orders: DataOrder[]): Promise<DataOrder[]> {
+  if (!isBundleServerConfigured() || orders.length === 0) {
+    return orders;
+  }
+
+  const admin = isSupabaseAdminConfigured() ? createAdminClient() : null;
+
+  await Promise.all(
+    orders.map(async (order) => {
+      if (order.status !== 'PROCESSING') return;
+      try {
+        const res = await bsPollOrderStatus(order.reference);
+        if (!res.ok || !res.data) return;
+
+        const remoteStatus = String(
+          res.data?.data?.status || res.data?.status || ''
+        ).toUpperCase();
+
+        let nextStatus: DataOrder['status'] | null = null;
+        if (remoteStatus === 'DELIVERED' || remoteStatus === 'COMPLETED') {
+          nextStatus = 'DELIVERED';
+        } else if (remoteStatus === 'FAILED' || remoteStatus === 'REFUNDED') {
+          nextStatus = 'REFUNDED';
+        }
+
+        if (nextStatus) {
+          order.status = nextStatus;
+          if (admin) {
+            await admin
+              .from('orders')
+              .update({ status: nextStatus })
+              .eq('reference', order.reference);
+          }
+        }
+      } catch (err) {
+        console.error('Bundle Server poll warning:', err);
+      }
+    })
+  );
+
+  return orders;
+}
 
 export async function GET(request: Request) {
   try {
@@ -52,14 +96,15 @@ export async function GET(request: Request) {
             portal: String(row.portal || 'Group Share API'),
             createdAt: String(row.created_at),
           }));
-          return NextResponse.json({ orders: mapped });
+          const synced = await syncOrdersWithBundleServer(mapped);
+          return NextResponse.json({ orders: synced });
         }
       } catch (err) {
         console.error('Supabase track query warning:', err);
       }
     }
 
-    const orders = findOrders({ phone, reference });
+    const orders = await syncOrdersWithBundleServer(findOrders({ phone, reference }));
     return NextResponse.json({ orders });
   } catch {
     return NextResponse.json(

@@ -14,6 +14,7 @@ export type DeliveryState = 'PROCESSING' | 'ON HOLD' | 'DELIVERED' | 'REFUNDED';
 
 export interface DataBundle {
   id: string;
+  bundleCode: string;
   network: NetworkId;
   networkLabel: string;
   category: ProductCategory;
@@ -76,39 +77,39 @@ export const CATEGORY_TABS: { key: 'ALL' | ProductCategory; label: string }[] = 
 
 export const BUNDLES: DataBundle[] = [
   // MTN Non-Expiry
-  { id: 'mtn-1gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '1GB', title: 'MTN 1GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 6.0, agentPrice: 5.2, promoPrice: 4.8 },
-  { id: 'mtn-2gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '2GB', title: 'MTN 2GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 11.5, agentPrice: 10.2, promoPrice: 9.5 },
-  { id: 'mtn-3gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '3GB', title: 'MTN 3GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 16.5, agentPrice: 14.8, promoPrice: 14.0 },
-  { id: 'mtn-5gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '5GB', title: 'MTN 5GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 26.5, agentPrice: 24.0, promoPrice: 23.0 },
-  { id: 'mtn-10gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '10GB', title: 'MTN 10GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 49.0, agentPrice: 45.0, promoPrice: 44.0 },
-  { id: 'mtn-20gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '20GB', title: 'MTN 20GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 94.0, agentPrice: 87.0, promoPrice: 85.0 },
-  { id: 'mtn-50gb', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '50GB', title: 'MTN 50GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 220.0, agentPrice: 208.0, promoPrice: 204.0 },
+  { id: 'mtn-1gb', bundleCode: 'MTN-1GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '1GB', title: 'MTN 1GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 6.0, agentPrice: 5.2, promoPrice: 4.8 },
+  { id: 'mtn-2gb', bundleCode: 'MTN-2GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '2GB', title: 'MTN 2GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 11.5, agentPrice: 10.2, promoPrice: 9.5 },
+  { id: 'mtn-3gb', bundleCode: 'MTN-3GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '3GB', title: 'MTN 3GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 16.5, agentPrice: 14.8, promoPrice: 14.0 },
+  { id: 'mtn-5gb', bundleCode: 'MTN-5GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '5GB', title: 'MTN 5GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 26.5, agentPrice: 24.0, promoPrice: 23.0 },
+  { id: 'mtn-10gb', bundleCode: 'MTN-10GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '10GB', title: 'MTN 10GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 49.0, agentPrice: 45.0, promoPrice: 44.0 },
+  { id: 'mtn-20gb', bundleCode: 'MTN-20GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '20GB', title: 'MTN 20GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 94.0, agentPrice: 87.0, promoPrice: 85.0 },
+  { id: 'mtn-50gb', bundleCode: 'MTN-50GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '50GB', title: 'MTN 50GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 220.0, agentPrice: 208.0, promoPrice: 204.0 },
 
   // Telecel Non-Expiry
-  { id: 'tel-5gb', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '5GB', title: 'Telecel 5GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 24.0, agentPrice: 21.5, promoPrice: 20.5 },
-  { id: 'tel-10gb', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '10GB', title: 'Telecel 10GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 44.0, agentPrice: 40.0, promoPrice: 39.0 },
-  { id: 'tel-20gb', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '20GB', title: 'Telecel 20GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 85.0, agentPrice: 78.0, promoPrice: 76.0 },
+  { id: 'tel-5gb', bundleCode: 'TEL-5GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '5GB', title: 'Telecel 5GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 24.0, agentPrice: 21.5, promoPrice: 20.5 },
+  { id: 'tel-10gb', bundleCode: 'TEL-10GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '10GB', title: 'Telecel 10GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 44.0, agentPrice: 40.0, promoPrice: 39.0 },
+  { id: 'tel-20gb', bundleCode: 'TEL-20GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '20GB', title: 'Telecel 20GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 85.0, agentPrice: 78.0, promoPrice: 76.0 },
 
   // AirtelTigo Non-Expiry
-  { id: 'at-2gb', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '2GB', title: 'AirtelTigo 2GB BigTime', validity: 'Non-Expiry', retailPrice: 10.0, agentPrice: 8.8, promoPrice: 8.5 },
-  { id: 'at-5gb', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '5GB', title: 'AirtelTigo 5GB BigTime', validity: 'Non-Expiry', retailPrice: 22.0, agentPrice: 19.5, promoPrice: 19.0 },
-  { id: 'at-10gb', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '10GB', title: 'AirtelTigo 10GB BigTime', validity: 'Non-Expiry', retailPrice: 41.0, agentPrice: 37.0, promoPrice: 36.0 },
+  { id: 'at-2gb', bundleCode: 'AT-2GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '2GB', title: 'AirtelTigo 2GB BigTime', validity: 'Non-Expiry', retailPrice: 10.0, agentPrice: 8.8, promoPrice: 8.5 },
+  { id: 'at-5gb', bundleCode: 'AT-5GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '5GB', title: 'AirtelTigo 5GB BigTime', validity: 'Non-Expiry', retailPrice: 22.0, agentPrice: 19.5, promoPrice: 19.0 },
+  { id: 'at-10gb', bundleCode: 'AT-10GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '10GB', title: 'AirtelTigo 10GB BigTime', validity: 'Non-Expiry', retailPrice: 41.0, agentPrice: 37.0, promoPrice: 36.0 },
 
   // 90 Day Validity
-  { id: 'mtn-90d-15gb', network: 'YELLO', networkLabel: 'MTN', category: '90_day_data', volumeLabel: '15GB', title: 'MTN 15GB (90-Day)', validity: '90 Days', retailPrice: 68.0, agentPrice: 62.0, promoPrice: null },
-  { id: 'tel-90d-25gb', network: 'TELECEL', networkLabel: 'Telecel', category: '90_day_data', volumeLabel: '25GB', title: 'Telecel 25GB (90-Day)', validity: '90 Days', retailPrice: 98.0, agentPrice: 90.0, promoPrice: null },
+  { id: 'mtn-90d-15gb', bundleCode: 'MTN-90D-15GB', network: 'YELLO', networkLabel: 'MTN', category: '90_day_data', volumeLabel: '15GB', title: 'MTN 15GB (90-Day)', validity: '90 Days', retailPrice: 68.0, agentPrice: 62.0, promoPrice: null },
+  { id: 'tel-90d-25gb', bundleCode: 'TEL-90D-25GB', network: 'TELECEL', networkLabel: 'Telecel', category: '90_day_data', volumeLabel: '25GB', title: 'Telecel 25GB (90-Day)', validity: '90 Days', retailPrice: 98.0, agentPrice: 90.0, promoPrice: null },
 
   // Mashup
-  { id: 'mashup-mtn-1', network: 'YELLO', networkLabel: 'MTN', category: 'mashup', volumeLabel: 'Mashup', title: 'MTN Mashup Data + Voice', validity: '30 Days', retailPrice: 15.0, agentPrice: 13.5, promoPrice: null },
+  { id: 'mashup-mtn-1', bundleCode: 'MTN-MASHUP-1', network: 'YELLO', networkLabel: 'MTN', category: 'mashup', volumeLabel: 'Mashup', title: 'MTN Mashup Data + Voice', validity: '30 Days', retailPrice: 15.0, agentPrice: 13.5, promoPrice: null },
 
   // Airtime & Bulk SMS
-  { id: 'airtime-10', network: 'OTHER', networkLabel: 'All Networks', category: 'airtime', volumeLabel: 'GHS 10', title: 'Instant Airtime Top-Up', validity: 'Instant', retailPrice: 10.0, agentPrice: 9.6, promoPrice: null },
-  { id: 'bulksms-500', network: 'OTHER', networkLabel: 'Bulk SMS', category: 'bulk_sms', volumeLabel: '500 SMS', title: 'Agent SMS to Customers (500)', validity: 'No Expiry', retailPrice: 35.0, agentPrice: 28.0, promoPrice: null },
+  { id: 'airtime-10', bundleCode: 'AIRTIME-10', network: 'OTHER', networkLabel: 'All Networks', category: 'airtime', volumeLabel: 'GHS 10', title: 'Instant Airtime Top-Up', validity: 'Instant', retailPrice: 10.0, agentPrice: 9.6, promoPrice: null },
+  { id: 'bulksms-500', bundleCode: 'BULKSMS-500', network: 'OTHER', networkLabel: 'Bulk SMS', category: 'bulk_sms', volumeLabel: '500 SMS', title: 'Agent SMS to Customers (500)', validity: 'No Expiry', retailPrice: 35.0, agentPrice: 28.0, promoPrice: null },
 
   // WAEC / BECE, TV & Gift Cards
-  { id: 'waec-checker', network: 'OTHER', networkLabel: 'WAEC / BECE', category: 'result_checker', volumeLabel: '1 PIN', title: 'WAEC / BECE Result Checker', validity: 'Instant PIN', retailPrice: 20.0, agentPrice: 17.5, promoPrice: null },
-  { id: 'dstv-compact', network: 'OTHER', networkLabel: 'DStv / GOtv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'DStv Compact Monthly', validity: '30 Days', retailPrice: 275.0, agentPrice: 268.0, promoPrice: null, requiresSmartcard: true },
-  { id: 'giftcard-25', network: 'OTHER', networkLabel: 'Digital Apps', category: 'gift_card', volumeLabel: '$10 Code', title: 'App Store / Gift Card', validity: 'Instant', retailPrice: 165.0, agentPrice: 158.0, promoPrice: null },
+  { id: 'waec-checker', bundleCode: 'WAEC', network: 'OTHER', networkLabel: 'WAEC / BECE', category: 'result_checker', volumeLabel: '1 PIN', title: 'WAEC / BECE Result Checker', validity: 'Instant PIN', retailPrice: 20.0, agentPrice: 17.5, promoPrice: null },
+  { id: 'dstv-compact', bundleCode: 'DSTV-COMPACT', network: 'OTHER', networkLabel: 'DStv / GOtv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'DStv Compact Monthly', validity: '30 Days', retailPrice: 275.0, agentPrice: 268.0, promoPrice: null, requiresSmartcard: true },
+  { id: 'giftcard-25', bundleCode: 'GIFTCARD-10', network: 'OTHER', networkLabel: 'Digital Apps', category: 'gift_card', volumeLabel: '$10 Code', title: 'App Store / Gift Card', validity: 'Instant', retailPrice: 165.0, agentPrice: 158.0, promoPrice: null },
 ];
 
 const MTN_PREFIXES = ['024', '054', '055', '059', '053'];
