@@ -12,6 +12,7 @@ import {
   Search,
   ShieldCheck,
   User,
+  Check,
 } from 'lucide-react';
 import {
   calculateCustomerFeeCheckout,
@@ -20,9 +21,9 @@ import {
   normalizeGhanaPhone,
   type DataBundle,
   type DataOrder,
+  type NetworkId,
 } from '@/lib/store';
 import { downloadOrderReceipt } from '@/components/TrackOrderModal';
-import { pushAppNotification } from '@/components/NotificationBell';
 
 interface VerifyResult {
   eligible: boolean;
@@ -51,6 +52,13 @@ function getStoredCustomerName(): string {
   }
 }
 
+const NETWORK_PILL_STYLE: Record<NetworkId, string> = {
+  YELLO: 'bg-[#FFCC00]/25 text-[#071B3A]',
+  TELECEL: 'bg-[#D91E2A]/12 text-[#D91E2A]',
+  AIRTELTIGO: 'bg-[#1677FF]/12 text-[#1677FF]',
+  OTHER: 'bg-[#071B3A]/10 text-[#071B3A]',
+};
+
 export function OrderDropUpSheet({
   bundle,
   tier,
@@ -67,7 +75,6 @@ export function OrderDropUpSheet({
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<DataOrder | null>(null);
 
-  // Automatic inline number verification
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
   const verifyAbortRef = useRef<AbortController | null>(null);
@@ -187,14 +194,6 @@ export function OrderDropUpSheet({
       } catch {
         // ignore storage errors
       }
-      if (data.order) {
-        pushAppNotification({
-          title: `Order ${data.order.reference} Submitted`,
-          body: `${data.order.bundleTitle} for ${data.order.phone} (${data.order.status})`,
-          time: 'Just now',
-          type: 'order',
-        });
-      }
       setCreatedOrder(data.order || null);
     } catch {
       setError('Network error while submitting order. Please try again.');
@@ -205,7 +204,7 @@ export function OrderDropUpSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#071B3A]/60 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#071B3A]/45 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dropup-sheet-title"
@@ -213,60 +212,93 @@ export function OrderDropUpSheet({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-md max-h-[92svh] flex flex-col rounded-t-[28px] sm:rounded-[26px] bg-white/95 backdrop-blur-xl text-[#071B3A] shadow-[0_24px_60px_rgba(7,27,58,0.28)] border border-slate-200/80 overflow-hidden animate-sheet-up">
-        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#071B3A]">
-          <span className="w-10 h-1 rounded-full bg-white/30" />
+      <div className="relative w-full sm:max-w-md max-h-[92svh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-white/95 backdrop-blur-2xl text-[#071B3A] shadow-[0_32px_80px_rgba(7,27,58,0.24)] ring-1 ring-black/5 overflow-hidden animate-sheet-up">
+        {/* Mobile Grabber */}
+        <div className="sm:hidden flex justify-center pt-3 pb-1">
+          <span className="w-10 h-1 rounded-full bg-slate-300" />
         </div>
 
-        <div className="px-5 py-4 bg-[#071B3A] text-white flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#00D9FF]">
-              {bundle.networkLabel} &bull; {bundle.validity} &bull; {tier}
-            </p>
-            <h2 id="dropup-sheet-title" className="font-extrabold text-lg truncate">
-              {bundle.volumeLabel} &mdash; {formatGHS(unitPrice)}
-            </h2>
+        {/* Clean Frosted Header (No Dark Slab) */}
+        <div className="px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${
+                NETWORK_PILL_STYLE[bundle.network]
+              }`}
+            >
+              {bundle.networkLabel} &bull; {bundle.validity}
+            </span>
+            <div className="flex items-baseline gap-2.5 flex-wrap">
+              <h2 id="dropup-sheet-title" className="font-extrabold text-2xl tracking-tight text-[#071B3A]">
+                {bundle.volumeLabel}
+              </h2>
+              <span className="text-base font-extrabold text-[#1677FF] tabular-nums slashed-zero">
+                {formatGHS(unitPrice)}
+              </span>
+            </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-[#071B3A] transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {createdOrder ? (
-          <div className="p-6 text-center space-y-4 overflow-y-auto">
-            <div className="w-14 h-14 rounded-full bg-[#16A34A]/15 text-[#16A34A] flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8" />
+          <div className="p-6 text-center space-y-5 overflow-y-auto animate-tab-enter">
+            {/* Animated Payment Success Badge */}
+            <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-[#16A34A]/25 animate-success-ring"
+              />
+              <div className="relative w-16 h-16 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-lg shadow-[#16A34A]/30 animate-success-pop">
+                <Check className="w-8 h-8 stroke-[3]" />
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#16A34A]">
-                {createdOrder.status}
+
+            <div className="space-y-1 animate-tab-enter">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#16A34A]">
+                Payment Successful &bull; {createdOrder.status}
               </p>
-              <h3 className="text-xl font-extrabold text-[#071B3A] mt-0.5">
-                Order Submitted
+              <h3 className="text-xl font-extrabold text-[#071B3A]">
+                Order Confirmed
               </h3>
-              <p className="text-xs text-slate-600 mt-1">
-                {createdOrder.customerName ? `${createdOrder.customerName} • ` : ''}
-                Ref:{' '}
-                <span className="font-mono font-bold text-[#071B3A] slashed-zero">
-                  {createdOrder.reference}
-                </span>{' '}
-                &bull; To:{' '}
-                <span className="font-mono font-semibold slashed-zero">
-                  {createdOrder.phone}
-                </span>
+              <p className="text-xs text-slate-500">
+                Your bundle is being delivered automatically.
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5 pt-1">
+            <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 text-left text-xs space-y-2 tabular-nums slashed-zero animate-tab-enter">
+              {createdOrder.customerName && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Customer</span>
+                  <span className="font-bold text-[#071B3A]">{createdOrder.customerName}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-slate-500">Reference</span>
+                <span className="font-mono font-bold text-[#071B3A]">{createdOrder.reference}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Recipient</span>
+                <span className="font-mono font-semibold text-[#071B3A]">{createdOrder.phone}</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-slate-200/80">
+                <span className="text-slate-500 font-semibold">Total Paid</span>
+                <span className="font-extrabold text-[#16A34A]">{formatGHS(createdOrder.totalPaid)}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => downloadOrderReceipt(createdOrder)}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold whitespace-nowrap shadow-md shadow-[#16A34A]/25 transition-all active:scale-[0.98]"
               >
                 <Download className="w-4 h-4" />
                 Download Receipt
@@ -294,16 +326,16 @@ export function OrderDropUpSheet({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
+          <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
             {/* Customer Name */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-600 flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-[#1677FF]" />
                   Your Name
                 </label>
                 <span className="text-[11px] font-medium text-slate-400">
-                  {isReturningBuyer ? 'Saved for receipts' : 'First-time purchase'}
+                  {isReturningBuyer ? 'Saved' : 'First-time purchase'}
                 </span>
               </div>
               <input
@@ -311,7 +343,7 @@ export function OrderDropUpSheet({
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Kwesi Gyan"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#F3F6FA]/60"
+                className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
                 required
               />
             </div>
@@ -319,7 +351,7 @@ export function OrderDropUpSheet({
             {/* Recipient Phone Number with Auto-Verify */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                <label className="text-xs font-semibold text-slate-600">
                   Recipient Number
                 </label>
                 <span className="text-[11px] font-medium text-slate-400">
@@ -332,7 +364,7 @@ export function OrderDropUpSheet({
                 value={phone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="024 000 0000"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono slashed-zero bg-[#F3F6FA]/60"
+                className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm font-mono font-semibold text-[#071B3A] placeholder:text-slate-400 slashed-zero"
                 required
               />
             </div>
@@ -370,21 +402,23 @@ export function OrderDropUpSheet({
 
             {/* Payment Method */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+              <label className="block text-xs font-semibold text-slate-600">
                 Payment Method
               </label>
 
               <button
                 type="button"
                 onClick={() => setMethod('momo')}
-                className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all ${
                   method === 'momo'
-                    ? 'border-[#1677FF] bg-[#1677FF]/5'
-                    : 'border-slate-200 bg-white'
+                    ? 'border-[#1677FF] bg-[#1677FF]/[0.05] shadow-xs'
+                    : 'border-slate-200/90 bg-white hover:bg-slate-50'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Smartphone className="w-4 h-4 text-[#1677FF] shrink-0" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#1677FF]/10 text-[#1677FF] flex items-center justify-center shrink-0">
+                    <Smartphone className="w-4 h-4" />
+                  </div>
                   <div>
                     <p className="text-sm font-bold text-[#071B3A]">Paystack / MTN MoMo</p>
                     <p className="text-xs text-slate-500 tabular-nums slashed-zero">
@@ -392,7 +426,7 @@ export function OrderDropUpSheet({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#1677FF] whitespace-nowrap">
+                <span className="text-xs font-extrabold text-[#1677FF] whitespace-nowrap tabular-nums slashed-zero">
                   {formatGHS(feeBreakdown.totalPaid)}
                 </span>
               </button>
@@ -400,14 +434,16 @@ export function OrderDropUpSheet({
               <button
                 type="button"
                 onClick={() => setMethod('wallet')}
-                className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all ${
                   method === 'wallet'
-                    ? 'border-[#1677FF] bg-[#1677FF]/5'
-                    : 'border-slate-200 bg-white'
+                    ? 'border-[#1677FF] bg-[#1677FF]/[0.05] shadow-xs'
+                    : 'border-slate-200/90 bg-white hover:bg-slate-50'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Wallet className="w-4 h-4 text-[#071B3A] shrink-0" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#071B3A]/8 text-[#071B3A] flex items-center justify-center shrink-0">
+                    <Wallet className="w-4 h-4" />
+                  </div>
                   <div>
                     <p className="text-sm font-bold text-[#071B3A]">Agent Wallet</p>
                     <p className="text-xs text-slate-500 tabular-nums slashed-zero">
@@ -415,14 +451,14 @@ export function OrderDropUpSheet({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#16A34A] whitespace-nowrap">
+                <span className="text-xs font-extrabold text-[#16A34A] whitespace-nowrap tabular-nums slashed-zero">
                   {formatGHS(unitPrice)}
                 </span>
               </button>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+              <div className="flex items-start gap-2 p-3 rounded-2xl bg-red-50 border border-red-200/80 text-xs font-medium text-red-800">
                 <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -431,12 +467,12 @@ export function OrderDropUpSheet({
             <button
               type="submit"
               disabled={submitting || verifying || !isNumberVerified}
-              className="w-full py-3.5 px-5 rounded-full bg-[#1677FF] hover:bg-[#145DA0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+              className="w-full py-3.5 px-5 rounded-full bg-[#071B3A] hover:bg-[#145DA0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-[#071B3A]/20 transition-all active:scale-[0.98]"
             >
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Processing Order...
+                  Processing Payment...
                 </>
               ) : (
                 <>
