@@ -1,7 +1,7 @@
+import { HeroCarousel } from '@/components/HeroCarousel';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Zap,
   Wifi,
   Smartphone,
   Tv,
@@ -15,40 +15,36 @@ import {
 
 export default function HomePage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-12">
-      {/* Welcoming Hero */}
-      <section className="rounded-[32px] bg-[#071B3A] text-white p-8 sm:p-12 shadow-[0_20px_54px_rgba(7,27,58,0.18)] border border-[#145DA0]/35">
-        <div className="max-w-2xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-[#00D9FF] text-xs font-bold">
-            <Zap className="w-3.5 h-3.5 fill-current" />
-            Welcome to XpressDataGH &bull; 24/7 Automated
-          </div>
+    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-10">
+      {/* Compact Carousel Banner */}
+      <HeroCarousel />
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
-            Fast, Reliable Data Bundles &amp; Digital Services in Ghana.
-          </h1>
-
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Buy Non-Expiry &amp; 90-Day data for MTN, Telecel, and AirtelTigo, plus Airtime,
-            Mashup, Bulk SMS, WAEC/BECE checkers, TV subscriptions, and Gift Cards—delivered
-            automatically in minutes.
+      {/* Dedicated Quick Action Bar (Moved out of Banner) */}
+      <section className="rounded-[24px] bg-white/90 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base sm:text-lg font-extrabold text-[#071B3A]">
+            Ready to get started?
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600">
+            Buy data instantly as a guest or sign in as an agent for wholesale rates.
           </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              href="/buy"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap shadow-lg shadow-[#1677FF]/30 transition-all active:scale-[0.98]"
-            >
-              Buy Data Now
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a
-              href="#become-agent"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
-            >
-              Explore Agent Benefits
-            </a>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Link
+            href="/buy"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+          >
+            Buy Data Now
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/agent"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
+          >
+            <ShieldCheck className="w-4 h-4 text-[#00D9FF]" />
+            Become an Agent
+          </Link>
         </div>
       </section>
 
