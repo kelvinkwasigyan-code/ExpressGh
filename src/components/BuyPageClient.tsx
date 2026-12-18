@@ -27,10 +27,29 @@ const DATA_NETWORKS: {
   key: DataNetwork;
   label: string;
   dot: string;
+  pillGradient: string;
 }[] = [
-  { key: 'YELLO', label: 'MTN Data', dot: 'bg-[#FFCC00]' },
-  { key: 'TELECEL', label: 'Telecel Data', dot: 'bg-[#D91E2A]' },
-  { key: 'AIRTELTIGO', label: 'AirtelTigo Data', dot: 'bg-[#1677FF]' },
+  {
+    key: 'YELLO',
+    label: 'MTN Data',
+    dot: 'bg-[#FFCC00] shadow-[0_0_10px_rgba(255,204,0,0.85)]',
+    pillGradient:
+      'bg-[linear-gradient(135deg,#071B3A_0%,#0F2D5C_52%,#145DA0_100%)] ring-1 ring-[#FFCC00]/50 shadow-[0_8px_24px_rgba(255,204,0,0.22)]',
+  },
+  {
+    key: 'TELECEL',
+    label: 'Telecel Data',
+    dot: 'bg-[#FF6B76] shadow-[0_0_10px_rgba(255,107,118,0.85)]',
+    pillGradient:
+      'bg-[linear-gradient(135deg,#7A0E17_0%,#B81620_52%,#D91E2A_100%)] ring-1 ring-white/25 shadow-[0_8px_24px_rgba(217,30,42,0.32)]',
+  },
+  {
+    key: 'AIRTELTIGO',
+    label: 'AirtelTigo Data',
+    dot: 'bg-[#00D9FF] shadow-[0_0_10px_rgba(0,217,255,0.85)]',
+    pillGradient:
+      'bg-[linear-gradient(135deg,#092852_0%,#145DA0_52%,#1677FF_100%)] ring-1 ring-[#00D9FF]/40 shadow-[0_8px_24px_rgba(22,119,255,0.34)]',
+  },
 ];
 
 const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string }[] = [
@@ -183,13 +202,18 @@ export function BuyPageClient() {
           </div>
         </div>
 
-        {/* Floating Tab Bar (Centered) */}
+        {/* Stylish Floating Pill Dock (Centered) */}
         <div ref={dropdownRef} className="sticky top-20 z-30 w-full max-w-md mx-auto">
-          <div className="rounded-[22px] bg-white/80 backdrop-blur-xl border border-white/80 shadow-[0_12px_32px_rgba(7,27,58,0.10)] ring-1 ring-slate-200/80 p-1.5">
+          <div className="rounded-full bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_14px_38px_rgba(7,27,58,0.12)] ring-1 ring-slate-200/70 p-1.5">
             <div className="relative grid grid-cols-2">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-2xl bg-[#071B3A] shadow-md shadow-[#071B3A]/20 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  activeTab === 'DATA'
+                    ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.pillGradient ||
+                      DATA_NETWORKS[0].pillGradient
+                    : 'bg-[linear-gradient(135deg,#071B3A_0%,#0E3468_52%,#145DA0_100%)] ring-1 ring-[#00D9FF]/40 shadow-[0_8px_24px_rgba(0,217,255,0.22)]'
+                }`}
                 style={{
                   transform: `translateX(${activeTab === 'DATA' ? '0%' : '100%'})`,
                 }}
@@ -206,31 +230,37 @@ export function BuyPageClient() {
                     setDropdownOpen((prev) => !prev);
                   }
                 }}
-                className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap ${
+                className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DATA'
                     ? 'text-white'
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
                 <span
-                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                  className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 ${
                     DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.dot || 'bg-[#FFCC00]'
-                  }`}
+                  } ${activeTab === 'DATA' ? 'scale-110' : ''}`}
                 />
                 <span>
                   {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label || 'MTN Data'}
                 </span>
-                <ChevronDown
-                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                    dropdownOpen ? 'rotate-180' : ''
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+                    activeTab === 'DATA' ? 'bg-white/15' : 'bg-slate-200/70'
                   }`}
-                />
+                >
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      dropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSelectDigital}
-                className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap ${
+                className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DIGITAL'
                     ? 'text-white'
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
@@ -247,9 +277,9 @@ export function BuyPageClient() {
           </div>
 
           {dropdownOpen && (
-            <div className="mt-2 w-full sm:w-64 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-[0_16px_40px_rgba(7,27,58,0.14)] p-1.5 animate-tab-enter">
+            <div className="mt-2.5 mx-auto w-full sm:w-64 rounded-[22px] bg-white/95 backdrop-blur-2xl border border-slate-200/80 ring-1 ring-black/5 shadow-[0_20px_48px_rgba(7,27,58,0.16)] p-1.5 animate-tab-enter">
               <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Select Network
+                Choose Network
               </p>
               {DATA_NETWORKS.map((net) => {
                 const isCurrent = activeTab === 'DATA' && selectedNetwork === net.key;
@@ -258,17 +288,17 @@ export function BuyPageClient() {
                     key={net.key}
                     type="button"
                     onClick={() => handleSelectNetwork(net.key)}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all whitespace-nowrap ${
                       isCurrent
-                        ? 'bg-[#071B3A] text-white'
-                        : 'text-[#071B3A] hover:bg-slate-100'
+                        ? `${net.pillGradient} text-white`
+                        : 'text-[#071B3A] hover:bg-slate-100/80'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <span className={`w-2.5 h-2.5 rounded-full ${net.dot}`} />
                       {net.label}
                     </span>
-                    {isCurrent && <Check className="w-4 h-4 text-[#00D9FF]" />}
+                    {isCurrent && <Check className="w-4 h-4 text-white" />}
                   </button>
                 );
               })}
