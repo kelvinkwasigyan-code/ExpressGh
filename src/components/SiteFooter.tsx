@@ -72,9 +72,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
           <p>&copy; 2026 {BRAND_INFO.name}. All rights reserved.</p>
-          <p>PROCESSING &bull; ON HOLD &bull; DELIVERED</p>
+          <p>24/7 Automated Delivery &bull; Ghana</p>
         </div>
       </div>
     </footer>
