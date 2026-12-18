@@ -130,18 +130,25 @@ export function SiteHeader() {
 
           <div className="md:hidden flex items-center gap-1.5">
             <NotificationBell />
-            <Link
-              href="/"
-              aria-label="Home"
-              title="Home"
-              className={`p-2 rounded-full transition-colors ${
-                pathname === '/'
-                  ? 'bg-[#071B3A] text-white'
-                  : 'bg-[#F3F6FA] text-[#071B3A] hover:bg-slate-200/70'
-              }`}
-            >
-              <Home className="w-4 h-4" />
-            </Link>
+            {pathname === '/' ? (
+              <Link
+                href="/buy"
+                aria-label="Store"
+                title="Store"
+                className="p-2 rounded-full bg-[#1677FF] text-white hover:bg-[#145DA0] transition-colors"
+              >
+                <ShoppingBag className="w-4 h-4" />
+              </Link>
+            ) : (
+              <Link
+                href="/"
+                aria-label="Home"
+                title="Home"
+                className="p-2 rounded-full bg-[#F3F6FA] text-[#071B3A] hover:bg-slate-200/70 transition-colors"
+              >
+                <Home className="w-4 h-4" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setOpen((prev) => !prev)}
