@@ -36,21 +36,21 @@ const DATA_NETWORKS: {
 }[] = [
   {
     key: 'YELLO',
-    label: 'MTN Data',
+    label: 'MTN Data Bundles',
     pillGradient:
       'bg-white/20 backdrop-blur-xl ring-2 ring-[#FFCC00]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(255,204,0,0.45),0_8px_24px_rgba(255,204,0,0.35)]',
     activeText: 'text-[#071B3A]',
   },
   {
     key: 'TELECEL',
-    label: 'Telecel Data',
+    label: 'Telecel Data Bundles',
     pillGradient:
       'bg-white/20 backdrop-blur-xl ring-2 ring-[#E11D48]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(225,29,72,0.42),0_8px_24px_rgba(225,29,72,0.30)]',
     activeText: 'text-[#9F1239]',
   },
   {
     key: 'AIRTELTIGO',
-    label: 'AirtelTigo Data',
+    label: 'AirtelTigo Data Bundles',
     pillGradient:
       'bg-white/20 backdrop-blur-xl ring-2 ring-[#1677FF]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(22,119,255,0.42),0_8px_24px_rgba(0,217,255,0.32)]',
     activeText: 'text-[#071B3A]',
@@ -225,7 +225,7 @@ export function BuyPageClient() {
         </div>
 
         {/* Stylish Floating Glass Pill Dock (Centered) */}
-        <div ref={dropdownRef} className="sticky top-20 z-30 w-full max-w-md mx-auto">
+        <div ref={dropdownRef} className="sticky top-20 z-30 w-full max-w-lg mx-auto">
           <div className="rounded-full bg-white/15 backdrop-blur-2xl border border-white/50 shadow-[0_12px_36px_rgba(7,27,58,0.08)] ring-1 ring-white/30 p-1.5">
             <div className="relative grid grid-cols-2">
               <div
@@ -251,7 +251,7 @@ export function BuyPageClient() {
                     setDropdownOpen((prev) => !prev);
                   }
                 }}
-                className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
+                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-full text-[11px] sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DATA'
                     ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.activeText ||
                       'text-[#071B3A]'
@@ -259,7 +259,7 @@ export function BuyPageClient() {
                 }`}
               >
                 <span>
-                  {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label || 'MTN Data'}
+                  {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label || 'MTN Data Bundles'}
                 </span>
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
