@@ -8,7 +8,6 @@ import {
   X,
   Search,
   Home,
-  Snowflake,
   ShoppingBag,
   ShieldCheck,
   Bell,
@@ -24,13 +23,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
-  const [snowEnabled, setSnowEnabled] = useState(true);
 
   useEffect(() => {
     const t = setTimeout(() => {
       try {
         setAlreadyJoined(window.localStorage.getItem('xdg_channel_joined') === '1');
-        setSnowEnabled(window.localStorage.getItem('xdg_snow_enabled') !== '0');
       } catch {
         // ignore
       }
@@ -49,17 +46,6 @@ export function SiteHeader() {
     }
   }
 
-  function toggleSnow() {
-    const next = !snowEnabled;
-    setSnowEnabled(next);
-    try {
-      window.localStorage.setItem('xdg_snow_enabled', next ? '1' : '0');
-      window.dispatchEvent(new CustomEvent('xdg:snow-changed'));
-    } catch {
-      // ignore
-    }
-  }
-
   const links = [
     { href: '/', label: 'Home', icon: Home },
     { href: '/buy', label: 'Store', icon: ShoppingBag },
@@ -71,28 +57,26 @@ export function SiteHeader() {
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link
-            href="/buy"
+            href="/"
             className="relative flex items-center shrink-0"
-            aria-label="Express DataGh Store"
+            aria-label="Express DataGh Home"
           >
-            {snowEnabled && (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 36 30"
-                className="pointer-events-none absolute -top-2 -left-2 w-6 h-5 sm:w-7 sm:h-6 -rotate-12 drop-shadow-[0_2px_4px_rgba(220,38,38,0.28)] z-10"
-              >
-                <path
-                  d="M7 22 C9 10, 19 4, 30 8 C26 11, 25 16, 26 22 Z"
-                  fill="#DC2626"
-                />
-                <path
-                  d="M7 22 C13 19, 20 19, 26 22 C24 25, 9 25, 7 22 Z"
-                  fill="#FFFFFF"
-                />
-                <rect x="6" y="20" width="21" height="4.5" rx="2.25" fill="#FFFFFF" />
-                <circle cx="31" cy="8.5" r="3.2" fill="#FFFFFF" />
-              </svg>
-            )}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 36 30"
+              className="pointer-events-none absolute -top-2 -left-2 w-6 h-5 sm:w-7 sm:h-6 -rotate-12 drop-shadow-[0_2px_4px_rgba(220,38,38,0.28)] z-10"
+            >
+              <path
+                d="M7 22 C9 10, 19 4, 30 8 C26 11, 25 16, 26 22 Z"
+                fill="#DC2626"
+              />
+              <path
+                d="M7 22 C13 19, 20 19, 26 22 C24 25, 9 25, 7 22 Z"
+                fill="#FFFFFF"
+              />
+              <rect x="6" y="20" width="21" height="4.5" rx="2.25" fill="#FFFFFF" />
+              <circle cx="31" cy="8.5" r="3.2" fill="#FFFFFF" />
+            </svg>
             <Image
               src="/logo.png"
               alt="XpressDataGH - Buy Sell Exchange"
@@ -190,39 +174,37 @@ export function SiteHeader() {
         </div>
 
         {/* Subtle Christmas Fairy Lights Garland along bottom of navbar */}
-        {snowEnabled && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2 flex items-end justify-between px-3 sm:px-6 overflow-hidden"
-          >
-            <span className="absolute inset-x-0 bottom-[3px] h-[1px] bg-gradient-to-r from-[#16A34A]/30 via-[#DC2626]/35 to-[#16A34A]/30" />
-            {[
-              '#DC2626',
-              '#16A34A',
-              '#FFCC00',
-              '#00D9FF',
-              '#DC2626',
-              '#16A34A',
-              '#FFCC00',
-              '#00D9FF',
-              '#DC2626',
-              '#16A34A',
-              '#FFCC00',
-              '#DC2626',
-              '#16A34A',
-              '#FFCC00',
-            ].map((color, idx) => (
-              <span
-                key={idx}
-                className="relative w-1.5 h-1.5 rounded-full shrink-0"
-                style={{
-                  backgroundColor: color,
-                  boxShadow: `0 0 6px ${color}`,
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-2 flex items-end justify-between px-3 sm:px-6 overflow-hidden"
+        >
+          <span className="absolute inset-x-0 bottom-[3px] h-[1px] bg-gradient-to-r from-[#16A34A]/30 via-[#DC2626]/35 to-[#16A34A]/30" />
+          {[
+            '#DC2626',
+            '#16A34A',
+            '#FFCC00',
+            '#00D9FF',
+            '#DC2626',
+            '#16A34A',
+            '#FFCC00',
+            '#00D9FF',
+            '#DC2626',
+            '#16A34A',
+            '#FFCC00',
+            '#DC2626',
+            '#16A34A',
+            '#FFCC00',
+          ].map((color, idx) => (
+            <span
+              key={idx}
+              className="relative w-1.5 h-1.5 rounded-full shrink-0"
+              style={{
+                backgroundColor: color,
+                boxShadow: `0 0 6px ${color}`,
+              }}
+            />
+          ))}
+        </div>
       </header>
 
       {/* Animated Backdrop */}
@@ -315,32 +297,6 @@ export function SiteHeader() {
               <span
                 className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
                   alreadyJoined ? 'translate-x-5.5' : 'translate-x-0.5'
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 px-3.5 py-3">
-            <div className="flex items-center gap-2.5">
-              <Snowflake className="w-4 h-4 text-[#1677FF] shrink-0" />
-              <div>
-                <p className="text-xs font-bold text-[#071B3A]">Festive Snow</p>
-                <p className="text-[11px] text-slate-500">Christmas snowfall effect</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={snowEnabled}
-              aria-label="Festive Snow"
-              onClick={toggleSnow}
-              className={`relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 ${
-                snowEnabled ? 'bg-[#1677FF]' : 'bg-slate-300'
-              }`}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                  snowEnabled ? 'translate-x-5.5' : 'translate-x-0.5'
                 }`}
               />
             </button>
