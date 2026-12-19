@@ -47,7 +47,7 @@ export default function HomePage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-8">
       {/* Homepage Hero Image */}
-      <section className="rounded-[24px] sm:rounded-[28px] overflow-hidden border border-slate-200/80 bg-white shadow-[0_18px_48px_rgba(7,27,58,0.14)]">
+      <section className="w-full md:max-w-[680px] mx-auto rounded-[24px] sm:rounded-[28px] overflow-hidden border border-slate-200/80 bg-white shadow-[0_18px_48px_rgba(7,27,58,0.14)]">
         <Image
           src="/home-hero.jpg"
           alt="XpressDataGH - Buy Data & Airtime Instantly! Fast. Secure. Affordable."
