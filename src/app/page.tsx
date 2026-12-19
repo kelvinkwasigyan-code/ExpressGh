@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { HomeHeroCarousel } from '@/components/HomeHeroCarousel';
 import {
   ArrowRight,
   Wifi,
@@ -46,17 +47,8 @@ const HOME_NETWORK_PACKAGES = [
 export default function HomePage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-8">
-      {/* Homepage Hero Image */}
-      <section className="w-full md:max-w-[680px] mx-auto rounded-[24px] sm:rounded-[28px] overflow-hidden border border-slate-200/80 bg-white shadow-[0_18px_48px_rgba(7,27,58,0.14)]">
-        <Image
-          src="/home-hero.jpg"
-          alt="XpressDataGH - Buy Data & Airtime Instantly! Fast. Secure. Affordable."
-          width={1280}
-          height={853}
-          priority
-          className="w-full h-auto object-cover"
-        />
-      </section>
+      {/* Homepage Hero Carousel */}
+      <HomeHeroCarousel />
 
       {/* Our Data Bundles + Why Choose Us */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

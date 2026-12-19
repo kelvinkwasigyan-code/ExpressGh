@@ -172,6 +172,8 @@ export function BuyPageClient() {
         setActiveTab('DATA');
         setSelectedNetwork(net);
       });
+    } else if (params.get('tab') === 'digital') {
+      queueMicrotask(() => setActiveTab('DIGITAL'));
     }
   }, []);
 
