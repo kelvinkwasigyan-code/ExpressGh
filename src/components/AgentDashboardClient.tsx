@@ -339,7 +339,7 @@ export function AgentDashboardClient() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
                 <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_100%)] text-white p-4 shadow-sm">
                   <p className="text-[11px] font-semibold text-slate-300 uppercase">Agent Wallet</p>
                   <p className="text-2xl font-extrabold mt-1 tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>

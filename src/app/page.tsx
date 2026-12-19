@@ -128,7 +128,7 @@ export default function HomePage() {
             <h2 className="text-lg font-extrabold text-[#071B3A] text-center lg:text-left">
               Why Choose Us?
             </h2>
-            <ul className="space-y-2.5 text-sm font-semibold text-[#071B3A]">
+            <ul className="grid grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs sm:text-sm font-semibold text-[#071B3A]">
               {[
                 'Instant Delivery',
                 'Best Prices',

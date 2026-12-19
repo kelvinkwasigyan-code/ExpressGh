@@ -258,14 +258,14 @@ export function BuyPageClient() {
                     setDropdownOpen((prev) => !prev);
                   }
                 }}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-full text-[11px] sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
+                className={`relative z-10 min-w-0 flex items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-full text-[11px] sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DATA'
                     ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.activeText ||
                       'text-[#071B3A]'
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
-                <span>
+                <span className="truncate">
                   {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label || 'MTN Data Bundles'}
                 </span>
                 <span

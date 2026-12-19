@@ -234,7 +234,7 @@ export function AgentAuthClient() {
           {mode === 'register' && (
             <div className="space-y-4">
               {/* Store Logo Upload (Optional) */}
-              <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/90 p-3.5 flex items-center justify-between gap-3">
+              <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center overflow-hidden shrink-0">
                     {storeLogo ? (
@@ -333,7 +333,7 @@ export function AgentAuthClient() {
                 <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                   Estimated Orders You Can Sell Per Day
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {DAILY_ORDER_TIERS.map((tierOpt) => {
                     const active = dailyOrdersTarget === tierOpt;
                     return (
