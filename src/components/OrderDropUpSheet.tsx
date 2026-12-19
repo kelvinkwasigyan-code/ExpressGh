@@ -467,9 +467,11 @@ export function OrderDropUpSheet({
                 >
                   <Wallet className="w-4 h-4 text-[#071B3A] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#071B3A] truncate">Agent Wallet</p>
-                    <p className="text-[11px] text-slate-500 tabular-nums slashed-zero">
-                      {formatGHS(walletBalance)}
+                    <p className="text-xs font-bold text-[#071B3A] truncate">Stock API Wallet</p>
+                    <p className="text-[11px] text-slate-500 tabular-nums slashed-zero truncate">
+                      {tier === 'agent'
+                        ? `${formatGHS(walletBalance)} • No deposit needed`
+                        : formatGHS(walletBalance)}
                     </p>
                   </div>
                 </button>

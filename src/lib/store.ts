@@ -274,6 +274,7 @@ export function createDataOrder(params: {
   bundleId: string;
   method: 'wallet' | 'momo';
   tier?: 'retail' | 'agent';
+  useStockApiWallet?: boolean;
 }): { order?: DataOrder; error?: string; walletBalance: number } {
   const bundle = BUNDLES.find((b) => b.id === params.bundleId);
   if (!bundle) {
@@ -301,11 +302,15 @@ export function createDataOrder(params: {
     const breakdown = calculateCustomerFeeCheckout(basePrice);
     gatewayFee = breakdown.gatewayFee;
     totalPaid = breakdown.totalPaid;
+  } else if (params.useStockApiWallet) {
+    // Agents can sell directly from the platform's Stock API Wallet deposit without self-depositing
+    gatewayFee = 0;
+    totalPaid = basePrice;
   } else {
     const balance = getWalletBalance();
     if (balance < basePrice) {
       return {
-        error: `Insufficient agent wallet balance (${formatGHS(balance)}). Top up or pay with Mobile Money / Paystack.`,
+        error: `Insufficient stock wallet balance (${formatGHS(balance)}). Pay with Mobile Money / Paystack or contact admin to top up Stock API Wallet.`,
         walletBalance: balance,
       };
     }

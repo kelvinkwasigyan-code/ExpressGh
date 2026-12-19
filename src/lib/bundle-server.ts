@@ -20,6 +20,27 @@ function getHeaders(): Record<string, string> {
   };
 }
 
+export async function bsFetchWalletBalance() {
+  const res = await fetch(`${getBaseUrl()}/wallet`, {
+    headers: getHeaders(),
+    cache: 'no-store',
+  });
+  const data = await res.json().catch(() => ({}));
+  const rawBalance = data?.data?.balance ?? data?.balance ?? null;
+  const parsedBalance =
+    typeof rawBalance === 'number'
+      ? rawBalance
+      : typeof rawBalance === 'string' && rawBalance.trim() !== ''
+        ? Number(rawBalance)
+        : null;
+
+  return {
+    ok: res.ok,
+    balance: Number.isFinite(parsedBalance) ? parsedBalance : null,
+    data,
+  };
+}
+
 export async function bsFetchBundles() {
   const res = await fetch(`${getBaseUrl()}/bundles`, {
     headers: getHeaders(),

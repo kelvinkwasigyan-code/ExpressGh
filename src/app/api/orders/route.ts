@@ -15,8 +15,16 @@ export async function POST(request: Request) {
     const bundleId = String(body?.bundleId || '').trim();
     const method = body?.method === 'wallet' ? 'wallet' : 'momo';
     const tier = body?.tier === 'agent' ? 'agent' : 'retail';
+    const useStockApiWallet = method === 'wallet' && (tier === 'agent' || isBundleServerConfigured());
 
-    const result = createDataOrder({ customerName, phone, bundleId, method, tier });
+    const result = createDataOrder({
+      customerName,
+      phone,
+      bundleId,
+      method,
+      tier,
+      useStockApiWallet,
+    });
     if (result.error || !result.order) {
       return NextResponse.json(
         { error: result.error, walletBalance: result.walletBalance },

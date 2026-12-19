@@ -1,15 +1,27 @@
 import { NextResponse } from 'next/server';
 import { BUNDLES, PROMO_UNTIL, getWalletBalance } from '@/lib/store';
-import { bsFetchBundles, isBundleServerConfigured } from '@/lib/bundle-server';
+import {
+  bsFetchBundles,
+  bsFetchWalletBalance,
+  isBundleServerConfigured,
+} from '@/lib/bundle-server';
 
 export async function GET() {
   let wholesaleBundles: unknown = null;
+  let stockWalletBalance: number | null = null;
+  const stockApiWalletActive = isBundleServerConfigured();
 
-  if (isBundleServerConfigured()) {
+  if (stockApiWalletActive) {
     try {
-      const res = await bsFetchBundles();
-      if (res.ok) {
-        wholesaleBundles = res.data;
+      const [bundlesRes, walletRes] = await Promise.all([
+        bsFetchBundles().catch(() => null),
+        bsFetchWalletBalance().catch(() => null),
+      ]);
+      if (bundlesRes?.ok) {
+        wholesaleBundles = bundlesRes.data;
+      }
+      if (walletRes?.ok && typeof walletRes.balance === 'number') {
+        stockWalletBalance = walletRes.balance;
       }
     } catch (err) {
       console.error('Bundle Server pricing fetch warning:', err);
@@ -18,7 +30,9 @@ export async function GET() {
 
   return NextResponse.json({
     promoUntil: PROMO_UNTIL,
-    walletBalance: getWalletBalance(),
+    walletBalance: stockWalletBalance ?? getWalletBalance(),
+    stockApiWalletActive,
+    stockWalletBalance,
     bundles: BUNDLES,
     wholesaleBundles,
   });

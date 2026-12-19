@@ -179,7 +179,25 @@ export function AgentDashboardClient() {
     return `/${clean || 'kwesi-gyan'}-store`;
   }, [storeName, agentName]);
 
-  const walletBalance = getWalletBalance();
+  const [walletBalance, setWalletBalance] = useState<number>(() => getWalletBalance());
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/pricing', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (typeof data.walletBalance === 'number') {
+          setWalletBalance(data.walletBalance);
+        }
+      })
+      .catch(() => {
+        // Keep initial fallback wallet balance
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const dataProducts = useMemo(
     () => BUNDLES.filter((b) => b.category === 'non_expiry_data' || b.category === '90_day_data'),
     []
@@ -341,9 +359,9 @@ export function AgentDashboardClient() {
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
                 <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_100%)] text-white p-4 shadow-sm">
-                  <p className="text-[11px] font-semibold text-slate-300 uppercase">Agent Wallet</p>
+                  <p className="text-[11px] font-semibold text-slate-300 uppercase">Stock API Wallet</p>
                   <p className="text-2xl font-extrabold mt-1 tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>
-                  <p className="text-[11px] text-[#00D9FF] mt-1 font-semibold">0% gateway fee</p>
+                  <p className="text-[11px] text-[#00D9FF] mt-1 font-semibold">Shared stock &bull; 0 deposit</p>
                 </div>
                 <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
                   <p className="text-[11px] font-semibold text-slate-500 uppercase">Total Sales</p>
