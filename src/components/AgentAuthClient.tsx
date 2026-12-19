@@ -40,8 +40,8 @@ export function AgentAuthClient() {
           setError(signInErr.message);
           return;
         }
-        setSuccess('Welcome back! Opening store...');
-        router.push('/buy?tier=agent');
+        setSuccess('Welcome back! Opening Seller Dashboard...');
+        router.push('/agent/dashboard');
       } else {
         if (!fullName.trim() || !phone.trim()) {
           setError('Please enter your full name and phone number.');
@@ -226,6 +226,17 @@ export function AgentAuthClient() {
             )}
           </button>
         </form>
+
+        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Already signed in?</span>
+          <Link
+            href="/agent/dashboard"
+            className="font-bold text-[#1677FF] hover:text-[#145DA0] inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            Open Seller Dashboard
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,752 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  LayoutDashboard,
+  Store,
+  Package,
+  GraduationCap,
+  DollarSign,
+  Wallet,
+  Tag,
+  Sparkles,
+  MessageCircle,
+  Smartphone,
+  Users,
+  Send,
+  FileBarChart,
+  BarChart3,
+  UserCheck,
+  ChevronDown,
+  Copy,
+  Check,
+  Plus,
+  ArrowUpRight,
+  LogOut,
+  Menu,
+  X,
+  ExternalLink,
+} from 'lucide-react';
+import { BUNDLES, BRAND_INFO, formatGHS, getWalletBalance } from '@/lib/store';
+import { createClient } from '@/lib/supabase/client';
+
+type NavSectionId =
+  | 'dashboard'
+  | 'my-stores'
+  | 'products'
+  | 'result-checkers'
+  | 'transactions'
+  | 'withdrawals'
+  | 'promo-codes'
+  | 'spin-promo'
+  | 'whatsapp-bot'
+  | 'shopline-sms'
+  | 'customers'
+  | 'message-customers'
+  | 'reports'
+  | 'performance'
+  | 'my-agents';
+
+interface NavItem {
+  id: NavSectionId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const MAIN_NAV: NavItem[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'my-stores', label: 'My Stores', icon: Store },
+  { id: 'products', label: 'Products', icon: Package },
+  { id: 'result-checkers', label: 'Result Checkers', icon: GraduationCap },
+  { id: 'transactions', label: 'Transactions', icon: DollarSign },
+  { id: 'withdrawals', label: 'Withdrawals', icon: Wallet },
+];
+
+const GROW_NAV: NavItem[] = [
+  { id: 'promo-codes', label: 'Promo Codes', icon: Tag },
+  { id: 'spin-promo', label: 'Spin Promo', icon: Sparkles },
+  { id: 'whatsapp-bot', label: 'WhatsApp Bot', icon: MessageCircle },
+  { id: 'shopline-sms', label: 'ShopLine (SMS)', icon: Smartphone },
+  { id: 'customers', label: 'Customers', icon: Users },
+  { id: 'message-customers', label: 'Message Customers', icon: Send },
+];
+
+const INSIGHTS_NAV: NavItem[] = [
+  { id: 'reports', label: 'Reports', icon: FileBarChart },
+  { id: 'performance', label: 'Performance', icon: BarChart3 },
+];
+
+const TEAM_NAV: NavItem[] = [{ id: 'my-agents', label: 'My Agents', icon: UserCheck }];
+
+const SAMPLE_TRANSACTIONS = [
+  { ref: 'XDG-88412', customer: '024 812 3409', item: 'MTN 5GB Non-Expiry', amount: 21.0, profit: 3.0, status: 'DELIVERED' },
+  { ref: 'XDG-88407', customer: '050 319 7721', item: 'Telecel 10GB', amount: 36.0, profit: 3.0, status: 'DELIVERED' },
+  { ref: 'XDG-88399', customer: '027 540 1190', item: 'AT 5GB iShare', amount: 18.0, profit: 2.0, status: 'PROCESSING' },
+  { ref: 'XDG-88391', customer: '054 221 8903', item: 'WAEC Result Checker', amount: 17.5, profit: 2.5, status: 'DELIVERED' },
+];
+
+const SAMPLE_CUSTOMERS = [
+  { name: 'Ama Mensah', phone: '024 812 3409', orders: 14, totalSpent: 312.0, lastOrder: '2h ago' },
+  { name: 'Kojo Boateng', phone: '050 319 7721', orders: 9, totalSpent: 218.5, lastOrder: '5h ago' },
+  { name: 'Esi Darko', phone: '054 221 8903', orders: 6, totalSpent: 145.0, lastOrder: '1d ago' },
+  { name: 'Yaw Osei', phone: '027 540 1190', orders: 4, totalSpent: 84.0, lastOrder: '2d ago' },
+];
+
+export function AgentDashboardClient() {
+  const router = useRouter();
+  const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [agentName, setAgentName] = useState('Kwesi Gyan');
+  const [agentEmail, setAgentEmail] = useState('agent@xpressdatagh.com');
+  const [copiedSlug, setCopiedSlug] = useState(false);
+
+  const [promoCodeInput, setPromoCodeInput] = useState('XPRESS5');
+  const [promoDiscountInput, setPromoDiscountInput] = useState('5');
+  const [promoCodes, setPromoCodes] = useState([
+    { code: 'KWESI10', discount: '10%', uses: 18 },
+    { code: 'FESTIVE5', discount: '5%', uses: 9 },
+  ]);
+  const [spinEnabled, setSpinEnabled] = useState(true);
+  const [botEnabled, setBotEnabled] = useState(true);
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawPhone, setWithdrawPhone] = useState('0240000000');
+  const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
+  const [smsText, setSmsText] = useState(
+    'Flash Promo! Grab MTN 5GB Non-Expiry today at discounted rates on our XpressDataGH store.'
+  );
+  const [smsSentNotice, setSmsSentNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function loadUser() {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.auth.getUser();
+        if (!mounted || !data.user) return;
+        const metaName = String(data.user.user_metadata?.full_name || '').trim();
+        if (metaName) setAgentName(metaName);
+        if (data.user.email) setAgentEmail(data.user.email);
+      } catch {
+        // Fallback when Supabase session is not active
+      }
+    }
+    void loadUser();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const storeSlug = useMemo(() => {
+    const clean = agentName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return `/${clean || 'kwesi-gyan'}-store`;
+  }, [agentName]);
+
+  const walletBalance = getWalletBalance();
+  const dataProducts = useMemo(
+    () => BUNDLES.filter((b) => b.category === 'non_expiry_data' || b.category === '90_day_data'),
+    []
+  );
+  const checkerProducts = useMemo(
+    () => BUNDLES.filter((b) => b.category === 'result_checker'),
+    []
+  );
+
+  async function handleSignOut() {
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    } catch {
+      // ignore
+    }
+    router.push('/agent');
+  }
+
+  function handleCopyStoreLink() {
+    const url = `https://${BRAND_INFO.domain}${storeSlug}`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(url);
+    }
+    setCopiedSlug(true);
+    setTimeout(() => setCopiedSlug(false), 2000);
+  }
+
+  function renderNavGroup(title: string | null, items: NavItem[]) {
+    return (
+      <div className="space-y-1">
+        {title && (
+          <p className="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+            {title}
+          </p>
+        )}
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setActiveSection(item.id);
+                setMobileNavOpen(false);
+              }}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                active
+                  ? 'bg-[#071B3A] text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#071B3A]'
+              }`}
+            >
+              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#00D9FF]' : 'text-slate-400'}`} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+  return (
+    <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] overflow-x-hidden">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col md:flex-row gap-5 items-start">
+        <div className="w-full md:hidden flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-[#071B3A] truncate">Agent Store</p>
+            <p className="text-[11px] font-medium text-slate-500 truncate">{agentName} &bull; {storeSlug}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+          >
+            {mobileNavOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
+            Menu
+          </button>
+        </div>
+
+        <aside
+          className={`${
+            mobileNavOpen ? 'block' : 'hidden'
+          } md:block w-full md:w-64 shrink-0 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_32px_rgba(7,27,58,0.06)] p-4 space-y-4 md:sticky md:top-20`}
+        >
+          <div className="px-1">
+            <p className="text-sm font-extrabold text-[#071B3A]">Agent Store</p>
+            <p className="text-[11px] font-medium text-slate-500">Seller Dashboard</p>
+          </div>
+
+          <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#071B3A] truncate">{agentName}</p>
+              <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">{storeSlug}</p>
+            </div>
+            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+          </div>
+
+          <nav className="space-y-1 max-h-[60vh] md:max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
+            {renderNavGroup(null, MAIN_NAV)}
+            {renderNavGroup('GROW', GROW_NAV)}
+            {renderNavGroup('INSIGHTS', INSIGHTS_NAV)}
+            {renderNavGroup('TEAM', TEAM_NAV)}
+          </nav>
+
+          <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <Link
+              href="/buy?tier=agent"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
+            >
+              Quick Buy
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-rose-600 whitespace-nowrap transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </button>
+          </div>
+        </aside>
+
+        <main className="flex-1 min-w-0 w-full space-y-5">
+          {activeSection === 'dashboard' && (
+            <div className="space-y-5 animate-tab-enter">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#071B3A]">
+                    Welcome back, {agentName}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-slate-500">{agentEmail}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyStoreLink}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#071B3A] hover:bg-slate-50 whitespace-nowrap shadow-2xs"
+                >
+                  {copiedSlug ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5 text-[#1677FF]" />}
+                  {copiedSlug ? 'Store Link Copied' : 'Copy Store Link'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_100%)] text-white p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold text-slate-300 uppercase">Agent Wallet</p>
+                  <p className="text-2xl font-extrabold mt-1 tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>
+                  <p className="text-[11px] text-[#00D9FF] mt-1 font-semibold">0% gateway fee</p>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase">Total Sales</p>
+                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 1,420.00</p>
+                  <p className="text-[11px] text-[#16A34A] mt-1 font-semibold">+18% this week</p>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase">Net Profit</p>
+                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 214.50</p>
+                  <p className="text-[11px] text-slate-500 mt-1 font-medium">Available to withdraw</p>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase">Active Customers</p>
+                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">33</p>
+                  <p className="text-[11px] text-[#1677FF] mt-1 font-semibold">4 repeat today</p>
+                </div>
+              </div>
+
+              <div className="rounded-[24px] bg-white border border-slate-200/80 p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-extrabold text-[#071B3A]">Recent Store Orders</h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSection('transactions')}
+                    className="text-xs font-bold text-[#1677FF] hover:underline whitespace-nowrap"
+                  >
+                    View All
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-100 text-slate-400 uppercase text-[10px]">
+                        <th className="py-2 pr-3">Reference</th>
+                        <th className="py-2 pr-3">Customer</th>
+                        <th className="py-2 pr-3">Bundle</th>
+                        <th className="py-2 pr-3">Amount</th>
+                        <th className="py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {SAMPLE_TRANSACTIONS.map((tx) => (
+                        <tr key={tx.ref}>
+                          <td className="py-2.5 pr-3 font-mono font-semibold slashed-zero">{tx.ref}</td>
+                          <td className="py-2.5 pr-3 slashed-zero">{tx.customer}</td>
+                          <td className="py-2.5 pr-3 font-medium">{tx.item}</td>
+                          <td className="py-2.5 pr-3 font-bold slashed-zero">{formatGHS(tx.amount)}</td>
+                          <td className="py-2.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                                tx.status === 'DELIVERED'
+                                  ? 'bg-[#16A34A]/10 text-[#16A34A]'
+                                  : 'bg-amber-500/10 text-amber-700'
+                              }`}
+                            >
+                              {tx.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'my-stores' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">My Stores</h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Share your personal agent storefront link with customers so every order earns you a margin.
+              </p>
+              <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#071B3A]">{agentName} Storefront</p>
+                  <p className="text-xs font-mono text-[#1677FF] truncate slashed-zero">
+                    https://{BRAND_INFO.domain}{storeSlug}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyStoreLink}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+                  >
+                    {copiedSlug ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedSlug ? 'Copied' : 'Copy Link'}
+                  </button>
+                  <Link
+                    href="/buy?tier=agent"
+                    className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
+                  >
+                    Open
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'products' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#071B3A]">Agent Wholesale Products</h2>
+                  <p className="text-xs text-slate-500">Your discounted agent cost vs standard retail price.</p>
+                </div>
+                <Link
+                  href="/buy?tier=agent"
+                  className="px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
+                >
+                  Place Order
+                </Link>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                      <th className="py-2 pr-3">Network</th>
+                      <th className="py-2 pr-3">Bundle</th>
+                      <th className="py-2 pr-3">Agent Cost</th>
+                      <th className="py-2 pr-3">Retail Price</th>
+                      <th className="py-2">Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {dataProducts.map((b) => (
+                      <tr key={b.id}>
+                        <td className="py-2.5 pr-3 font-bold">{b.networkLabel}</td>
+                        <td className="py-2.5 pr-3">{b.volumeLabel} ({b.validity})</td>
+                        <td className="py-2.5 pr-3 font-extrabold text-[#1677FF] slashed-zero">{formatGHS(b.agentPrice)}</td>
+                        <td className="py-2.5 pr-3 text-slate-500 slashed-zero">{formatGHS(b.retailPrice)}</td>
+                        <td className="py-2.5 font-bold text-[#16A34A] slashed-zero">+{formatGHS(b.retailPrice - b.agentPrice)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'result-checkers' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Result Checkers (WAEC / BECE)</h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Purchase instant WAEC &amp; BECE result checker PINs at agent wholesale rates.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {checkerProducts.map((c) => (
+                  <div key={c.id} className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-[#071B3A]">{c.title}</p>
+                      <p className="text-xs text-slate-500 slashed-zero">
+                        Agent Rate: <strong className="text-[#1677FF]">{formatGHS(c.agentPrice)}</strong>
+                      </p>
+                    </div>
+                    <Link
+                      href="/buy?tier=agent"
+                      className="px-4 py-2 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+                    >
+                      Buy PIN
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'transactions' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Transactions Ledger</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                      <th className="py-2 pr-3">Ref</th>
+                      <th className="py-2 pr-3">Recipient</th>
+                      <th className="py-2 pr-3">Item</th>
+                      <th className="py-2 pr-3">Paid</th>
+                      <th className="py-2 pr-3">Profit</th>
+                      <th className="py-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {SAMPLE_TRANSACTIONS.map((tx) => (
+                      <tr key={tx.ref}>
+                        <td className="py-2.5 pr-3 font-mono font-semibold slashed-zero">{tx.ref}</td>
+                        <td className="py-2.5 pr-3 slashed-zero">{tx.customer}</td>
+                        <td className="py-2.5 pr-3">{tx.item}</td>
+                        <td className="py-2.5 pr-3 font-bold slashed-zero">{formatGHS(tx.amount)}</td>
+                        <td className="py-2.5 pr-3 font-bold text-[#16A34A] slashed-zero">+{formatGHS(tx.profit)}</td>
+                        <td className="py-2.5">
+                          <span className="px-2 py-0.5 rounded-full bg-[#16A34A]/10 text-[#16A34A] text-[10px] font-bold">
+                            {tx.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'withdrawals' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Withdrawals</h2>
+              <p className="text-xs sm:text-sm text-slate-600 slashed-zero">
+                Available profit balance: <strong>GHS 214.50</strong>
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="number"
+                  value={withdrawAmount}
+                  onChange={(e) => setWithdrawAmount(e.target.value)}
+                  placeholder="Amount (GHS)"
+                  className="px-4 py-2.5 rounded-xl bg-[#F3F6FA] border border-slate-200 text-sm slashed-zero"
+                />
+                <input
+                  type="tel"
+                  value={withdrawPhone}
+                  onChange={(e) => setWithdrawPhone(e.target.value)}
+                  placeholder="MoMo Number (0240000000)"
+                  className="px-4 py-2.5 rounded-xl bg-[#F3F6FA] border border-slate-200 text-sm slashed-zero"
+                />
+              </div>
+              {withdrawNotice && <p className="text-xs font-semibold text-[#16A34A]">{withdrawNotice}</p>}
+              <button
+                type="button"
+                onClick={() =>
+                  setWithdrawNotice(
+                    withdrawAmount
+                      ? `Withdrawal request for GHS ${withdrawAmount} to ${withdrawPhone} submitted.`
+                      : 'Enter an amount to withdraw.'
+                  )
+                }
+                className="px-5 py-2.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+              >
+                Request MoMo Payout
+              </button>
+            </div>
+          )}
+
+          {activeSection === 'promo-codes' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Promo Codes</h2>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={promoCodeInput}
+                  onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                  placeholder="CODE"
+                  className="px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-mono uppercase"
+                />
+                <input
+                  type="number"
+                  value={promoDiscountInput}
+                  onChange={(e) => setPromoDiscountInput(e.target.value)}
+                  placeholder="% Off"
+                  className="w-24 px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs slashed-zero"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!promoCodeInput.trim()) return;
+                    setPromoCodes((prev) => [
+                      { code: promoCodeInput.trim(), discount: `${promoDiscountInput || 5}%`, uses: 0 },
+                      ...prev,
+                    ]);
+                  }}
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Create Code
+                </button>
+              </div>
+              <div className="space-y-2">
+                {promoCodes.map((p) => (
+                  <div key={p.code} className="rounded-xl bg-[#F3F6FA] px-4 py-3 flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-mono font-bold text-[#071B3A]">{p.code}</span>
+                      <span className="ml-2 text-slate-500">{p.discount} off &bull; {p.uses} uses</span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#16A34A]/10 text-[#16A34A] font-bold">Active</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'spin-promo' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 flex items-center justify-between gap-3 animate-tab-enter">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#071B3A]">Spin Promo Wheel</h2>
+                <p className="text-xs text-slate-500">Reward storefront buyers with bonus MB or discount spins.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSpinEnabled((v) => !v)}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${
+                  spinEnabled ? 'bg-[#16A34A] text-white' : 'bg-slate-200 text-slate-700'
+                }`}
+              >
+                {spinEnabled ? 'Enabled' : 'Paused'}
+              </button>
+            </div>
+          )}
+
+          {activeSection === 'whatsapp-bot' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 flex items-center justify-between gap-3 animate-tab-enter">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#071B3A]">WhatsApp Bot</h2>
+                <p className="text-xs text-slate-500">Auto-reply with bundle menus and order status in WhatsApp.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBotEnabled((v) => !v)}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${
+                  botEnabled ? 'bg-[#16A34A] text-white' : 'bg-slate-200 text-slate-700'
+                }`}
+              >
+                {botEnabled ? 'Bot Active' : 'Bot Off'}
+              </button>
+            </div>
+          )}
+
+          {activeSection === 'shopline-sms' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">ShopLine (SMS)</h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Dedicated Bulk SMS line for instant customer alerts and promo blasts.
+              </p>
+              <Link
+                href="/buy?tier=agent"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
+              >
+                Buy 500 SMS Credits (GHS 28.00)
+              </Link>
+            </div>
+          )}
+
+          {activeSection === 'customers' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Customers</h2>
+              <div className="divide-y divide-slate-100">
+                {SAMPLE_CUSTOMERS.map((c) => (
+                  <div key={c.phone} className="py-3 flex items-center justify-between gap-3 text-xs">
+                    <div>
+                      <p className="font-bold text-[#071B3A]">{c.name}</p>
+                      <p className="text-slate-500 slashed-zero">{c.phone} &bull; {c.orders} orders</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-extrabold text-[#071B3A] slashed-zero">{formatGHS(c.totalSpent)}</p>
+                      <p className="text-slate-400">{c.lastOrder}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'message-customers' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Message Customers</h2>
+              <textarea
+                rows={4}
+                value={smsText}
+                onChange={(e) => setSmsText(e.target.value)}
+                className="w-full rounded-2xl bg-[#F3F6FA] border border-slate-200 p-3.5 text-xs sm:text-sm"
+              />
+              {smsSentNotice && <p className="text-xs font-semibold text-[#16A34A]">{smsSentNotice}</p>}
+              <button
+                type="button"
+                onClick={() => setSmsSentNotice(`Campaign queued for ${SAMPLE_CUSTOMERS.length} active customers.`)}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+              >
+                <Send className="w-3.5 h-3.5" />
+                Send Broadcast
+              </button>
+            </div>
+          )}
+
+          {activeSection === 'reports' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Sales &amp; Profit Reports</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-[#F3F6FA] p-4">
+                  <p className="text-[11px] text-slate-500 uppercase font-bold">Gross Volume</p>
+                  <p className="text-xl font-extrabold mt-1 slashed-zero">GHS 1,420.00</p>
+                </div>
+                <div className="rounded-2xl bg-[#F3F6FA] p-4">
+                  <p className="text-[11px] text-slate-500 uppercase font-bold">Wholesale Cost</p>
+                  <p className="text-xl font-extrabold mt-1 slashed-zero">GHS 1,205.50</p>
+                </div>
+                <div className="rounded-2xl bg-[#F3F6FA] p-4">
+                  <p className="text-[11px] text-slate-500 uppercase font-bold">Net Margin</p>
+                  <p className="text-xl font-extrabold text-[#16A34A] mt-1 slashed-zero">GHS 214.50</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'performance' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">Store Performance</h2>
+              <div className="space-y-3 text-xs">
+                <div>
+                  <div className="flex justify-between font-bold mb-1">
+                    <span>MTN Data Bundles</span>
+                    <span className="slashed-zero">68%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-full w-[68%] bg-[#FFCC00] rounded-full" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between font-bold mb-1">
+                    <span>Telecel Data Bundles</span>
+                    <span className="slashed-zero">20%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-full w-[20%] bg-[#E11D48] rounded-full" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between font-bold mb-1">
+                    <span>AirtelTigo &amp; Digital</span>
+                    <span className="slashed-zero">12%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-full w-[12%] bg-[#1677FF] rounded-full" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'my-agents' && (
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
+              <h2 className="text-lg font-extrabold text-[#071B3A]">My Agents (Team)</h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Invite sub-agents under your store network and earn commissions on their bundle volume.
+              </p>
+              <div className="rounded-2xl bg-[#F3F6FA] p-4 flex items-center justify-between gap-3 text-xs">
+                <span className="font-semibold text-[#071B3A]">2 Active Sub-Agents</span>
+                <span className="font-bold text-[#16A34A] slashed-zero">+GHS 42.00 Commission</span>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
