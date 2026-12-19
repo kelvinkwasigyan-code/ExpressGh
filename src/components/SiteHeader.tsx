@@ -68,9 +68,31 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link href="/buy" className="flex items-center shrink-0" aria-label="Express DataGh Store">
+          <Link
+            href="/buy"
+            className="relative flex items-center shrink-0"
+            aria-label="Express DataGh Store"
+          >
+            {snowEnabled && (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 36 30"
+                className="pointer-events-none absolute -top-2 -left-2 w-6 h-5 sm:w-7 sm:h-6 -rotate-12 drop-shadow-[0_2px_4px_rgba(220,38,38,0.28)] z-10"
+              >
+                <path
+                  d="M7 22 C9 10, 19 4, 30 8 C26 11, 25 16, 26 22 Z"
+                  fill="#DC2626"
+                />
+                <path
+                  d="M7 22 C13 19, 20 19, 26 22 C24 25, 9 25, 7 22 Z"
+                  fill="#FFFFFF"
+                />
+                <rect x="6" y="20" width="21" height="4.5" rx="2.25" fill="#FFFFFF" />
+                <circle cx="31" cy="8.5" r="3.2" fill="#FFFFFF" />
+              </svg>
+            )}
             <Image
               src="/logo.png"
               alt="XpressDataGH - Buy Sell Exchange"
@@ -166,6 +188,41 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
+
+        {/* Subtle Christmas Fairy Lights Garland along bottom of navbar */}
+        {snowEnabled && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2 flex items-end justify-between px-3 sm:px-6 overflow-hidden"
+          >
+            <span className="absolute inset-x-0 bottom-[3px] h-[1px] bg-gradient-to-r from-[#16A34A]/30 via-[#DC2626]/35 to-[#16A34A]/30" />
+            {[
+              '#DC2626',
+              '#16A34A',
+              '#FFCC00',
+              '#00D9FF',
+              '#DC2626',
+              '#16A34A',
+              '#FFCC00',
+              '#00D9FF',
+              '#DC2626',
+              '#16A34A',
+              '#FFCC00',
+              '#DC2626',
+              '#16A34A',
+              '#FFCC00',
+            ].map((color, idx) => (
+              <span
+                key={idx}
+                className="relative w-1.5 h-1.5 rounded-full shrink-0"
+                style={{
+                  backgroundColor: color,
+                  boxShadow: `0 0 6px ${color}`,
+                }}
+              />
+            ))}
+          </div>
+        )}
       </header>
 
       {/* Animated Backdrop */}
