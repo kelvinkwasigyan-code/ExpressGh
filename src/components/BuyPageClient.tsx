@@ -166,6 +166,13 @@ export function BuyPageClient() {
     if (params.get('tier') === 'agent') {
       queueMicrotask(() => setTier('agent'));
     }
+    const net = params.get('network')?.toUpperCase();
+    if (net === 'YELLO' || net === 'TELECEL' || net === 'AIRTELTIGO') {
+      queueMicrotask(() => {
+        setActiveTab('DATA');
+        setSelectedNetwork(net);
+      });
+    }
   }, []);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { HeroCarousel } from '@/components/HeroCarousel';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -15,13 +15,144 @@ import {
   Layers,
   UserCheck,
   RefreshCw,
+  CheckCircle2,
 } from 'lucide-react';
+import { BUNDLES, BRAND_INFO, formatGHS } from '@/lib/store';
+
+const HOME_NETWORK_PACKAGES = [
+  {
+    network: 'YELLO' as const,
+    name: 'MTN',
+    logo: '/networks/mtn.jpg',
+    href: '/buy?network=YELLO',
+    ringClass: 'hover:border-[#FFCC00] focus-visible:ring-[#FFCC00]',
+  },
+  {
+    network: 'TELECEL' as const,
+    name: 'Telecel',
+    logo: '/networks/telecel.jpg',
+    href: '/buy?network=TELECEL',
+    ringClass: 'hover:border-[#E11D48]/60 focus-visible:ring-[#E11D48]',
+  },
+  {
+    network: 'AIRTELTIGO' as const,
+    name: 'AirtelTigo',
+    logo: '/networks/at.png',
+    href: '/buy?network=AIRTELTIGO',
+    ringClass: 'hover:border-[#1677FF]/60 focus-visible:ring-[#1677FF]',
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-10">
-      {/* Compact Carousel Banner */}
-      <HeroCarousel />
+    <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+      {/* Homepage Hero Image */}
+      <section className="rounded-[24px] sm:rounded-[28px] overflow-hidden border border-slate-200/80 bg-white shadow-[0_18px_48px_rgba(7,27,58,0.14)]">
+        <Image
+          src="/home-hero.jpg"
+          alt="XpressDataGH - Buy Data & Airtime Instantly! Fast. Secure. Affordable."
+          width={1280}
+          height={853}
+          priority
+          className="w-full h-auto object-cover"
+        />
+      </section>
+
+      {/* Our Data Bundles + Why Choose Us */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-8 rounded-[26px] bg-white/95 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] space-y-5">
+          <div className="flex items-center justify-center gap-3">
+            <span className="h-[1px] flex-1 max-w-[90px] bg-gradient-to-r from-transparent to-[#1677FF]/50" />
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#071B3A] whitespace-nowrap">
+              Our Data Bundles
+            </h2>
+            <span className="h-[1px] flex-1 max-w-[90px] bg-gradient-to-l from-transparent to-[#1677FF]/50" />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {HOME_NETWORK_PACKAGES.map((pkg) => {
+              const items = BUNDLES.filter(
+                (b) =>
+                  b.network === pkg.network &&
+                  (b.category === 'non_expiry_data' || b.category === '90_day_data')
+              ).slice(0, 3);
+
+              return (
+                <div
+                  key={pkg.network}
+                  className={`rounded-2xl bg-[#F8FAFC] border border-slate-200/90 p-4 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${pkg.ringClass}`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex justify-center">
+                      <div className="w-16 h-12 rounded-xl overflow-hidden bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center p-1">
+                        <Image
+                          src={pkg.logo}
+                          alt={`${pkg.name} Data Bundles`}
+                          width={64}
+                          height={48}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 text-center">
+                      {items.map((item) => (
+                        <p
+                          key={item.id}
+                          className="text-xs font-bold text-[#071B3A] tabular-nums slashed-zero"
+                        >
+                          {item.volumeLabel} &mdash;{' '}
+                          <span className="text-[#1677FF]">
+                            {formatGHS(item.promoPrice ?? item.retailPrice)}
+                          </span>
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Link
+                    href={pkg.href}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+                  >
+                    Buy Now
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4 rounded-[26px] bg-white/95 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] flex flex-col justify-between gap-5">
+          <div className="space-y-4">
+            <h2 className="text-lg font-extrabold text-[#071B3A] text-center lg:text-left">
+              Why Choose Us?
+            </h2>
+            <ul className="space-y-2.5 text-sm font-semibold text-[#071B3A]">
+              {[
+                'Instant Delivery',
+                'Best Prices',
+                '100% Secure',
+                '24/7 Support',
+              ].map((benefit) => (
+                <li key={benefit} className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+                  <span>{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <a
+            href={BRAND_INFO.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition-all active:scale-[0.98]"
+          >
+            Contact Us
+          </a>
+        </div>
+      </section>
 
       {/* Dedicated Quick Action Bar (Moved out of Banner) */}
       <section className="rounded-[24px] bg-white/90 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
