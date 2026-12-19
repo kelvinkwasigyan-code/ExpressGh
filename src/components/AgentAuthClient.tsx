@@ -1,21 +1,82 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, ArrowRight, ArrowLeft, Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  ShieldCheck,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  Upload,
+  X,
+  Store,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+
+const DAILY_ORDER_TIERS = ['10–25', '50', '100', '250+'] as const;
+const GHANA_REGIONS = [
+  'Greater Accra',
+  'Ashanti',
+  'Central',
+  'Eastern',
+  'Western',
+  'Northern',
+  'Volta',
+  'Bono / Ahafo',
+  'Upper East / West',
+];
 
 export function AgentAuthClient() {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>('login');
+
+  // Personal & Auth
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  // Store Setup Fields
+  const [storeName, setStoreName] = useState('');
+  const [storeDescription, setStoreDescription] = useState('');
+  const [storeLogo, setStoreLogo] = useState<string | null>(null);
+  const [dailyOrdersTarget, setDailyOrdersTarget] = useState<string>('50');
+  const [supportWhatsapp, setSupportWhatsapp] = useState('');
+  const [momoPayout, setMomoPayout] = useState('');
+  const [sameAsWhatsapp, setSameAsWhatsapp] = useState(true);
+  const [region, setRegion] = useState('Greater Accra');
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const previewSlug = useMemo(() => {
+    const base = (storeName || fullName || 'kwesi-gyan-store')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return `/${base || 'kwesi-gyan-store'}`;
+  }, [storeName, fullName]);
+
+  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1024 * 1024 * 2) {
+      setError('Store logo must be under 2MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setStoreLogo(reader.result);
+        setError(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,17 +104,50 @@ export function AgentAuthClient() {
         setSuccess('Welcome back! Opening Seller Dashboard...');
         router.push('/agent/dashboard');
       } else {
-        if (!fullName.trim() || !phone.trim()) {
-          setError('Please enter your full name and phone number.');
+        if (!fullName.trim() || !storeName.trim() || !supportWhatsapp.trim()) {
+          setError('Please enter your full name, store name, and store WhatsApp number.');
           return;
         }
+
+        const payoutNumber = sameAsWhatsapp
+          ? supportWhatsapp.trim()
+          : momoPayout.trim() || supportWhatsapp.trim();
+
+        const storeProfile = {
+          fullName: fullName.trim(),
+          storeName: storeName.trim(),
+          storeSlug: previewSlug,
+          storeDescription:
+            storeDescription.trim() ||
+            'Fast & reliable MTN, Telecel & AirtelTigo data bundles 24/7.',
+          storeLogo,
+          dailyOrdersTarget,
+          supportWhatsapp: supportWhatsapp.trim(),
+          momoPayout: payoutNumber,
+          region,
+          email: email.trim(),
+        };
+
+        try {
+          window.localStorage.setItem('xdg_agent_store_profile', JSON.stringify(storeProfile));
+        } catch {
+          // ignore localStorage quota errors for large logos
+        }
+
         const { error: signUpErr } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             data: {
               full_name: fullName.trim(),
-              phone: phone.trim(),
+              phone: supportWhatsapp.trim(),
+              store_name: storeName.trim(),
+              store_slug: previewSlug,
+              store_description: storeProfile.storeDescription,
+              daily_orders_target: dailyOrdersTarget,
+              support_whatsapp: supportWhatsapp.trim(),
+              momo_payout: payoutNumber,
+              region,
               role: 'agent',
             },
           },
@@ -62,7 +156,7 @@ export function AgentAuthClient() {
           setError(signUpErr.message);
           return;
         }
-        setSuccess('Account created! Check your email to confirm, then sign in.');
+        setSuccess('Agent store created! Check your email to confirm, then sign in.');
       }
     } catch {
       setError('Could not connect to authentication service. Check your Supabase keys in .env.local.');
@@ -72,8 +166,12 @@ export function AgentAuthClient() {
   }
 
   return (
-    <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] px-4 py-10 flex items-center justify-center">
-      <div className="w-full max-w-md rounded-[28px] bg-white/95 backdrop-blur-2xl border border-slate-200/80 ring-1 ring-black/5 shadow-[0_24px_64px_rgba(7,27,58,0.12)] p-6 sm:p-8 space-y-6 animate-sheet-up">
+    <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] px-4 py-8 sm:py-10 flex items-center justify-center">
+      <div
+        className={`w-full ${
+          mode === 'register' ? 'max-w-xl' : 'max-w-md'
+        } rounded-[28px] bg-white/95 backdrop-blur-2xl border border-slate-200/80 ring-1 ring-black/5 shadow-[0_24px_64px_rgba(7,27,58,0.12)] p-6 sm:p-8 space-y-6 animate-sheet-up transition-all duration-300`}
+      >
         {/* Top Row */}
         <div className="flex items-center justify-between gap-3">
           <div className="w-11 h-11 rounded-2xl bg-[#1677FF]/10 text-[#1677FF] flex items-center justify-center">
@@ -134,35 +232,184 @@ export function AgentAuthClient() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
-            <>
+            <div className="space-y-4">
+              {/* Store Logo Upload (Optional) */}
+              <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/90 p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center overflow-hidden shrink-0">
+                    {storeLogo ? (
+                      <Image
+                        src={storeLogo}
+                        alt="Store Logo Preview"
+                        width={48}
+                        height={48}
+                        unoptimized
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Store className="w-5 h-5 text-[#1677FF]" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#071B3A]">Store Logo (Optional)</p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      PNG or JPG &bull; Shown on your agent storefront
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#071B3A] whitespace-nowrap transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-[#1677FF]" />
+                    {storeLogo ? 'Change' : 'Upload'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleLogoUpload}
+                      className="sr-only"
+                    />
+                  </label>
+                  {storeLogo && (
+                    <button
+                      type="button"
+                      onClick={() => setStoreLogo(null)}
+                      aria-label="Remove store logo"
+                      className="p-1.5 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Owner Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Kwesi Gyan"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Store Name
+                  </label>
+                  <input
+                    type="text"
+                    value={storeName}
+                    onChange={(e) => setStoreName(e.target.value)}
+                    placeholder="Kwesi Data Hub"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
+                    required
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1 truncate slashed-zero">
+                    Store link: xpressdatagh.com{previewSlug}
+                  </p>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                  Full Name
+                  Store Description
                 </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Kwesi Gyan"
-                  className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
-                  required
+                <textarea
+                  rows={2}
+                  value={storeDescription}
+                  onChange={(e) => setStoreDescription(e.target.value)}
+                  placeholder="Fast & reliable MTN, Telecel & AirtelTigo data bundles 24/7."
+                  className="w-full px-4 py-2.5 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
                 />
               </div>
+
+              {/* Estimated Daily Orders */}
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                  WhatsApp / Phone Number
+                  Estimated Orders You Can Sell Per Day
                 </label>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="024 000 0000"
-                  className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm font-mono text-[#071B3A] placeholder:text-slate-400 slashed-zero"
-                  required
-                />
+                <div className="grid grid-cols-4 gap-2">
+                  {DAILY_ORDER_TIERS.map((tierOpt) => {
+                    const active = dailyOrdersTarget === tierOpt;
+                    return (
+                      <button
+                        key={tierOpt}
+                        type="button"
+                        onClick={() => setDailyOrdersTarget(tierOpt)}
+                        className={`py-2 px-2 rounded-xl border text-xs font-bold whitespace-nowrap transition-all slashed-zero ${
+                          active
+                            ? 'bg-[#071B3A] text-white border-[#071B3A] shadow-xs'
+                            : 'bg-[#F3F6FA] text-slate-700 border-slate-200/90 hover:border-[#1677FF]/40'
+                        }`}
+                      >
+                        {tierOpt} / day
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Store Support WhatsApp Number
+                  </label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={supportWhatsapp}
+                    onChange={(e) => setSupportWhatsapp(e.target.value)}
+                    placeholder="024 000 0000"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm font-mono text-[#071B3A] placeholder:text-slate-400 slashed-zero"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Region / Location
+                  </label>
+                  <select
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A]"
+                  >
+                    {GHANA_REGIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={sameAsWhatsapp}
+                    onChange={(e) => setSameAsWhatsapp(e.target.checked)}
+                    className="rounded border-slate-300 text-[#1677FF]"
+                  />
+                  Use Store WhatsApp number for MoMo profit payouts
+                </label>
+                {!sameAsWhatsapp && (
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={momoPayout}
+                    onChange={(e) => setMomoPayout(e.target.value)}
+                    placeholder="MoMo Payout Number (e.g. 055 000 0000)"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm font-mono text-[#071B3A] placeholder:text-slate-400 slashed-zero"
+                  />
+                )}
+              </div>
+            </div>
           )}
 
           <div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -100,6 +101,14 @@ export function AgentDashboardClient() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [agentName, setAgentName] = useState('Kwesi Gyan');
   const [agentEmail, setAgentEmail] = useState('agent@xpressdatagh.com');
+  const [storeName, setStoreName] = useState('Kwesi Data Hub');
+  const [storeDescription, setStoreDescription] = useState(
+    'Fast & reliable MTN, Telecel & AirtelTigo data bundles 24/7.'
+  );
+  const [storeLogo, setStoreLogo] = useState<string | null>(null);
+  const [dailyOrdersTarget, setDailyOrdersTarget] = useState('50');
+  const [supportWhatsapp, setSupportWhatsapp] = useState('0240000000');
+  const [region, setRegion] = useState('Greater Accra');
   const [copiedSlug, setCopiedSlug] = useState(false);
 
   const [promoCodeInput, setPromoCodeInput] = useState('XPRESS5');
@@ -122,11 +131,35 @@ export function AgentDashboardClient() {
     let mounted = true;
     async function loadUser() {
       try {
+        const rawLocal = window.localStorage.getItem('xdg_agent_store_profile');
+        if (rawLocal && mounted) {
+          const parsed = JSON.parse(rawLocal);
+          if (parsed.fullName) setAgentName(String(parsed.fullName));
+          if (parsed.storeName) setStoreName(String(parsed.storeName));
+          if (parsed.storeDescription) setStoreDescription(String(parsed.storeDescription));
+          if (parsed.storeLogo) setStoreLogo(String(parsed.storeLogo));
+          if (parsed.dailyOrdersTarget) setDailyOrdersTarget(String(parsed.dailyOrdersTarget));
+          if (parsed.supportWhatsapp) setSupportWhatsapp(String(parsed.supportWhatsapp));
+          if (parsed.momoPayout) setWithdrawPhone(String(parsed.momoPayout));
+          if (parsed.region) setRegion(String(parsed.region));
+          if (parsed.email) setAgentEmail(String(parsed.email));
+        }
+      } catch {
+        // ignore localStorage parse errors
+      }
+
+      try {
         const supabase = createClient();
         const { data } = await supabase.auth.getUser();
         if (!mounted || !data.user) return;
-        const metaName = String(data.user.user_metadata?.full_name || '').trim();
-        if (metaName) setAgentName(metaName);
+        const meta = data.user.user_metadata || {};
+        if (meta.full_name) setAgentName(String(meta.full_name));
+        if (meta.store_name) setStoreName(String(meta.store_name));
+        if (meta.store_description) setStoreDescription(String(meta.store_description));
+        if (meta.daily_orders_target) setDailyOrdersTarget(String(meta.daily_orders_target));
+        if (meta.support_whatsapp) setSupportWhatsapp(String(meta.support_whatsapp));
+        if (meta.momo_payout) setWithdrawPhone(String(meta.momo_payout));
+        if (meta.region) setRegion(String(meta.region));
         if (data.user.email) setAgentEmail(data.user.email);
       } catch {
         // Fallback when Supabase session is not active
@@ -139,12 +172,12 @@ export function AgentDashboardClient() {
   }, []);
 
   const storeSlug = useMemo(() => {
-    const clean = agentName
+    const clean = (storeName || agentName)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
     return `/${clean || 'kwesi-gyan'}-store`;
-  }, [agentName]);
+  }, [storeName, agentName]);
 
   const walletBalance = getWalletBalance();
   const dataProducts = useMemo(
@@ -237,9 +270,25 @@ export function AgentDashboardClient() {
           </div>
 
           <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#071B3A] truncate">{agentName}</p>
-              <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">{storeSlug}</p>
+            <div className="flex items-center gap-2.5 min-w-0">
+              {storeLogo ? (
+                <Image
+                  src={storeLogo}
+                  alt={storeName}
+                  width={36}
+                  height={36}
+                  unoptimized
+                  className="w-9 h-9 rounded-xl object-cover shrink-0 border border-slate-200/80"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-xl bg-[#071B3A] text-[#00D9FF] flex items-center justify-center shrink-0">
+                  <Store className="w-4 h-4" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#071B3A] truncate">{storeName}</p>
+                <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">{storeSlug}</p>
+              </div>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
           </div>
@@ -369,11 +418,31 @@ export function AgentDashboardClient() {
                 Share your personal agent storefront link with customers so every order earns you a margin.
               </p>
               <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#071B3A]">{agentName} Storefront</p>
-                  <p className="text-xs font-mono text-[#1677FF] truncate slashed-zero">
-                    https://{BRAND_INFO.domain}{storeSlug}
-                  </p>
+                <div className="flex items-start gap-3 min-w-0">
+                  {storeLogo && (
+                    <Image
+                      src={storeLogo}
+                      alt={storeName}
+                      width={48}
+                      height={48}
+                      unoptimized
+                      className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-slate-200/80"
+                    />
+                  )}
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-sm font-bold text-[#071B3A]">{storeName}</p>
+                    <p className="text-xs text-slate-600">{storeDescription}</p>
+                    <p className="text-xs font-mono text-[#1677FF] truncate slashed-zero">
+                      https://{BRAND_INFO.domain}{storeSlug}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-600 font-medium slashed-zero">
+                      <span>Support WhatsApp: <strong>{supportWhatsapp}</strong></span>
+                      <span>&bull;</span>
+                      <span>Daily Target: <strong>{dailyOrdersTarget} orders/day</strong></span>
+                      <span>&bull;</span>
+                      <span>Region: <strong>{region}</strong></span>
+                    </div>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
