@@ -96,17 +96,22 @@ export default function HomePage() {
                     </div>
 
                     <div className="space-y-1 sm:space-y-1.5 text-center">
-                      {items.map((item) => (
-                        <p
-                          key={item.id}
-                          className="text-[10px] sm:text-xs font-bold text-[#071B3A] tabular-nums slashed-zero leading-tight whitespace-nowrap"
-                        >
-                          {item.volumeLabel} &mdash;{' '}
-                          <span className="text-[#1677FF]">
-                            {formatGHS(item.promoPrice ?? item.retailPrice)}
-                          </span>
-                        </p>
-                      ))}
+                      {items.map((item) => {
+                        const priceVal = item.promoPrice ?? item.retailPrice;
+                        const mobilePrice = `GHS ${Number(priceVal.toFixed(2))}`;
+                        return (
+                          <p
+                            key={item.id}
+                            className="text-[10px] sm:text-xs font-bold text-[#071B3A] tabular-nums slashed-zero leading-tight whitespace-nowrap"
+                          >
+                            {item.volumeLabel} &mdash;{' '}
+                            <span className="text-[#1677FF]">
+                              <span className="sm:hidden">{mobilePrice}</span>
+                              <span className="hidden sm:inline">{formatGHS(priceVal)}</span>
+                            </span>
+                          </p>
+                        );
+                      })}
                     </div>
                   </div>
 
