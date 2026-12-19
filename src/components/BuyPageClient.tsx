@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
   Check,
   Gift,
@@ -365,9 +366,21 @@ export function BuyPageClient() {
                   className="group p-5 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] hover:shadow-[0_14px_34px_rgba(7,27,58,0.10)] hover:border-[#1677FF]/40 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-4"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
-                      {visual.icon}
-                    </div>
+                    {bundle.image ? (
+                      <div className="h-11 px-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
+                        <Image
+                          src={bundle.image}
+                          alt={bundle.networkLabel}
+                          width={96}
+                          height={36}
+                          className="h-7 w-auto max-w-[92px] object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
+                        {visual.icon}
+                      </div>
+                    )}
                     <span className="px-2.5 py-1 rounded-full bg-[#F3F6FA] text-slate-600 text-[11px] font-semibold whitespace-nowrap">
                       {bundle.validity}
                     </span>
@@ -375,7 +388,7 @@ export function BuyPageClient() {
 
                   <div className="space-y-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      {visual.tag}
+                      {bundle.image ? bundle.networkLabel : visual.tag}
                     </p>
                     <h3 className="text-base font-extrabold text-[#071B3A] leading-snug">
                       {bundle.title}
