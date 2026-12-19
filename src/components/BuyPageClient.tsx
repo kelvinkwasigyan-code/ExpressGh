@@ -32,24 +32,28 @@ const DATA_NETWORKS: {
   key: DataNetwork;
   label: string;
   pillGradient: string;
+  activeText: string;
 }[] = [
   {
     key: 'YELLO',
     label: 'MTN Data',
     pillGradient:
-      'bg-[linear-gradient(135deg,#FFE66D_0%,#FFD60A_55%,#FFCC00_100%)] ring-1 ring-[#FFE875]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_-2px_10px_rgba(255,204,0,0.18),0_8px_22px_rgba(255,204,0,0.45)]',
+      'bg-white/20 backdrop-blur-xl ring-2 ring-[#FFCC00]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(255,204,0,0.45),0_8px_24px_rgba(255,204,0,0.35)]',
+    activeText: 'text-[#071B3A]',
   },
   {
     key: 'TELECEL',
     label: 'Telecel Data',
     pillGradient:
-      'bg-[linear-gradient(135deg,#7A0E17_0%,#B81620_52%,#D91E2A_100%)] ring-1 ring-white/25 shadow-[0_8px_24px_rgba(217,30,42,0.32)]',
+      'bg-white/20 backdrop-blur-xl ring-2 ring-[#E11D48]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(225,29,72,0.42),0_8px_24px_rgba(225,29,72,0.30)]',
+    activeText: 'text-[#9F1239]',
   },
   {
     key: 'AIRTELTIGO',
     label: 'AirtelTigo Data',
     pillGradient:
-      'bg-[linear-gradient(135deg,#092852_0%,#145DA0_52%,#1677FF_100%)] ring-1 ring-[#00D9FF]/40 shadow-[0_8px_24px_rgba(22,119,255,0.34)]',
+      'bg-white/20 backdrop-blur-xl ring-2 ring-[#1677FF]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(22,119,255,0.42),0_8px_24px_rgba(0,217,255,0.32)]',
+    activeText: 'text-[#071B3A]',
   },
 ];
 
@@ -220,9 +224,9 @@ export function BuyPageClient() {
           </p>
         </div>
 
-        {/* Stylish Floating Pill Dock (Centered) */}
+        {/* Stylish Floating Glass Pill Dock (Centered) */}
         <div ref={dropdownRef} className="sticky top-20 z-30 w-full max-w-md mx-auto">
-          <div className="rounded-full bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_14px_38px_rgba(7,27,58,0.12)] ring-1 ring-slate-200/70 p-1.5">
+          <div className="rounded-full bg-white/15 backdrop-blur-2xl border border-white/50 shadow-[0_12px_36px_rgba(7,27,58,0.08)] ring-1 ring-white/30 p-1.5">
             <div className="relative grid grid-cols-2">
               <div
                 aria-hidden="true"
@@ -230,7 +234,7 @@ export function BuyPageClient() {
                   activeTab === 'DATA'
                     ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.pillGradient ||
                       DATA_NETWORKS[0].pillGradient
-                    : 'bg-[linear-gradient(135deg,#071B3A_0%,#0E3468_52%,#145DA0_100%)] ring-1 ring-[#00D9FF]/45 shadow-[inset_0_1px_0_rgba(165,243,252,0.45),0_-2px_10px_rgba(0,217,255,0.16),0_8px_20px_rgba(0,217,255,0.40)]'
+                    : 'bg-white/20 backdrop-blur-xl ring-2 ring-[#00D9FF]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_18px_rgba(0,217,255,0.45),0_8px_24px_rgba(22,119,255,0.32)]'
                 }`}
                 style={{
                   transform: `translateX(${activeTab === 'DATA' ? '0%' : '100%'})`,
@@ -249,9 +253,8 @@ export function BuyPageClient() {
                 }}
                 className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DATA'
-                    ? selectedNetwork === 'YELLO'
-                      ? 'text-[#071B3A]'
-                      : 'text-white'
+                    ? DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.activeText ||
+                      'text-[#071B3A]'
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
@@ -260,11 +263,7 @@ export function BuyPageClient() {
                 </span>
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                    activeTab === 'DATA'
-                      ? selectedNetwork === 'YELLO'
-                        ? 'bg-[#071B3A]/12'
-                        : 'bg-white/15'
-                      : 'bg-slate-200/70'
+                    activeTab === 'DATA' ? 'bg-[#071B3A]/10' : 'bg-slate-200/70'
                   }`}
                 >
                   <ChevronDown
@@ -280,13 +279,13 @@ export function BuyPageClient() {
                 onClick={handleSelectDigital}
                 className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap active:scale-[0.98] ${
                   activeTab === 'DIGITAL'
-                    ? 'text-white'
+                    ? 'text-[#071B3A]'
                     : 'text-[#071B3A]/75 hover:text-[#071B3A]'
                 }`}
               >
                 <Gift
                   className={`w-4 h-4 shrink-0 ${
-                    activeTab === 'DIGITAL' ? 'text-[#00D9FF]' : 'text-[#145DA0]'
+                    activeTab === 'DIGITAL' ? 'text-[#0284C7]' : 'text-[#145DA0]'
                   }`}
                 />
                 <span>More Offers</span>
@@ -308,16 +307,12 @@ export function BuyPageClient() {
                     onClick={() => handleSelectNetwork(net.key)}
                     className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all whitespace-nowrap ${
                       isCurrent
-                        ? `${net.pillGradient} ${net.key === 'YELLO' ? 'text-[#071B3A]' : 'text-white'}`
+                        ? `${net.pillGradient} ${net.activeText}`
                         : 'text-[#071B3A] hover:bg-slate-100/80'
                     }`}
                   >
                     <span>{net.label}</span>
-                    {isCurrent && (
-                      <Check
-                        className={`w-4 h-4 ${net.key === 'YELLO' ? 'text-[#071B3A]' : 'text-white'}`}
-                      />
-                    )}
+                    {isCurrent && <Check className={`w-4 h-4 ${net.activeText}`} />}
                   </button>
                 );
               })}
