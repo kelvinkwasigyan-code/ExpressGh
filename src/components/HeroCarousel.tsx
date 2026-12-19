@@ -42,8 +42,8 @@ const SLIDES: Slide[] = [
     id: 'agent-wallet',
     badge: 'Agent Tools • 0% Fee Checkout',
     icon: 'wallet',
-    image: '/banner-2.jpg',
-    imagePosition: 'object-cover object-center',
+    image: '/banner-3.jpg',
+    imagePosition: 'object-cover object-[center_20%]',
     title: '0% Fee Agent Wallet & Customer Bulk SMS.',
     description:
       'Fund your Agent Wallet once and fulfill multiple customer orders with zero per-order gateway fees, plus discounted Bulk SMS to reach your buyers.',
