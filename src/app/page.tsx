@@ -69,7 +69,7 @@ export default function HomePage() {
             <span className="h-[1px] flex-1 max-w-[90px] bg-gradient-to-l from-transparent to-[#1677FF]/50" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
             {HOME_NETWORK_PACKAGES.map((pkg) => {
               const items = BUNDLES.filter(
                 (b) =>
@@ -80,11 +80,11 @@ export default function HomePage() {
               return (
                 <div
                   key={pkg.network}
-                  className={`rounded-2xl bg-[#F8FAFC] border border-slate-200/90 p-4 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${pkg.ringClass}`}
+                  className={`min-w-0 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 p-2.5 sm:p-4 flex flex-col justify-between gap-3 sm:gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${pkg.ringClass}`}
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-2.5 sm:space-y-3">
                     <div className="flex justify-center">
-                      <div className="w-16 h-12 rounded-xl overflow-hidden bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center p-1">
+                      <div className="w-12 h-9 sm:w-16 sm:h-12 rounded-xl overflow-hidden bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center p-1">
                         <Image
                           src={pkg.logo}
                           alt={`${pkg.name} Data Bundles`}
@@ -95,11 +95,11 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 text-center">
+                    <div className="space-y-1 sm:space-y-1.5 text-center">
                       {items.map((item) => (
                         <p
                           key={item.id}
-                          className="text-xs font-bold text-[#071B3A] tabular-nums slashed-zero"
+                          className="text-[10px] sm:text-xs font-bold text-[#071B3A] tabular-nums slashed-zero leading-tight whitespace-nowrap"
                         >
                           {item.volumeLabel} &mdash;{' '}
                           <span className="text-[#1677FF]">
@@ -112,10 +112,10 @@ export default function HomePage() {
 
                   <Link
                     href={pkg.href}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+                    className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 sm:py-2.5 sm:px-4 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
                   >
                     Buy Now
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="hidden sm:inline w-3.5 h-3.5" />
                   </Link>
                 </div>
               );
