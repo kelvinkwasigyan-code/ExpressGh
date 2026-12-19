@@ -356,12 +356,6 @@ export default function HomePage() {
             Become an Agent
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <Link
-            href="/buy"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-[#071B3A] text-sm font-bold whitespace-nowrap transition-all active:scale-[0.98]"
-          >
-            Buy Data Now
-          </Link>
         </div>
       </section>
 
