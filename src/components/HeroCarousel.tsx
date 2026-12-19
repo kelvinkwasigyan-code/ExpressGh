@@ -77,33 +77,33 @@ export function HeroCarousel() {
       onMouseLeave={() => setPaused(false)}
       className="relative rounded-[24px] sm:rounded-[28px] bg-[#071B3A] text-white px-5 py-6 sm:px-9 sm:py-8 shadow-[0_18px_48px_rgba(7,27,58,0.18)] border border-[#145DA0]/35 overflow-hidden"
     >
-      {/* Background Image + Eased Gradient Scrim */}
+      {/* Background Image + Lighter Eased Gradient Scrim */}
       <Image
         key={`bg-${active.id}`}
         src={active.image}
         alt={active.title}
         fill
         priority
-        className={`${active.imagePosition} opacity-65 sm:opacity-70 transition-opacity duration-500`}
+        className={`${active.imagePosition} opacity-90 sm:opacity-95 transition-opacity duration-500`}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,27,58,0.82)_0%,rgba(7,27,58,0.92)_100%)] sm:bg-[linear-gradient(95deg,rgba(7,27,58,0.94)_0%,rgba(7,27,58,0.82)_48%,rgba(7,27,58,0.38)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,27,58,0.30)_0%,rgba(7,27,58,0.65)_55%,rgba(7,27,58,0.80)_100%)] sm:bg-[linear-gradient(95deg,rgba(7,27,58,0.78)_0%,rgba(7,27,58,0.48)_48%,rgba(7,27,58,0.10)_100%)]"
       />
 
       {/* Foreground Content */}
       <div className="relative z-10">
         <div key={active.id} className="max-w-xl space-y-3.5 animate-tab-enter">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[#00D9FF] text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#071B3A]/60 backdrop-blur-md border border-white/15 text-[#00D9FF] text-xs font-bold">
             {renderIcon(active.icon)}
             <span>{active.badge}</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.15]">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.15] drop-shadow-[0_2px_10px_rgba(7,27,58,0.65)]">
             {active.title}
           </h1>
 
-          <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
+          <p className="text-slate-100 text-sm sm:text-base leading-relaxed drop-shadow-[0_1px_6px_rgba(7,27,58,0.65)]">
             {active.description}
           </p>
 

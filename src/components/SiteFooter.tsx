@@ -1,9 +1,17 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { Mail, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/agent')) {
+    return null;
+  }
+
   return (
     <footer className="bg-[#F3F6FA] px-4 pt-6 pb-8">
       <div className="max-w-5xl mx-auto rounded-[28px] bg-[#071B3A] text-white p-6 sm:p-8 shadow-[0_16px_44px_rgba(7,27,58,0.16)] border border-[#145DA0]/40 space-y-6">
