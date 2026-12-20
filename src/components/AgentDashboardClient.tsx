@@ -246,11 +246,11 @@ export function AgentDashboardClient() {
               }}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 active
-                  ? 'bg-[#1677FF] text-white shadow-sm shadow-[#1677FF]/25'
-                  : 'text-[#071B3A]/75 hover:bg-[#1677FF]/8 hover:text-[#1677FF]'
+                  ? 'bg-[linear-gradient(135deg,#1677FF_0%,#00B4FF_100%)] text-white shadow-sm shadow-[#1677FF]/25'
+                  : 'text-[#071B3A]/75 hover:bg-[#00D9FF]/12 hover:text-[#145DA0]'
               }`}
             >
-              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#1677FF]/70'}`} />
               <span>{item.label}</span>
             </button>
           );
@@ -259,7 +259,7 @@ export function AgentDashboardClient() {
     );
   }
   return (
-    <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] overflow-x-hidden">
+    <div className="min-h-svh bg-[linear-gradient(180deg,#EAF4FF_0%,#F3F6FA_45%,#F3F6FA_100%)] text-[#071B3A] overflow-x-hidden">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col md:flex-row gap-5 items-start">
         <div className="w-full md:hidden flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
           <div className="min-w-0">
@@ -357,23 +357,23 @@ export function AgentDashboardClient() {
               </div>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_100%)] text-white p-4 shadow-sm">
-                  <p className="text-[11px] font-semibold text-slate-300 uppercase">Stock API Wallet</p>
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_55%,#1677FF_100%)] border border-[#00D9FF]/35 text-white p-4 shadow-sm shadow-[#1677FF]/20">
+                  <p className="text-[11px] font-semibold text-[#BAE6FD] uppercase">Stock API Wallet</p>
                   <p className="text-2xl font-extrabold mt-1 tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>
                   <p className="text-[11px] text-[#00D9FF] mt-1 font-semibold">Shared stock &bull; 0 deposit</p>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
-                  <p className="text-[11px] font-semibold text-slate-500 uppercase">Total Sales</p>
+                <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
+                  <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Total Sales</p>
                   <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 1,420.00</p>
                   <p className="text-[11px] text-[#16A34A] mt-1 font-semibold">+18% this week</p>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
-                  <p className="text-[11px] font-semibold text-slate-500 uppercase">Net Profit</p>
+                <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
+                  <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Net Profit</p>
                   <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 214.50</p>
                   <p className="text-[11px] text-slate-500 mt-1 font-medium">Available to withdraw</p>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200/80 p-4">
-                  <p className="text-[11px] font-semibold text-slate-500 uppercase">Active Customers</p>
+                <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
+                  <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Active Customers</p>
                   <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">33</p>
                   <p className="text-[11px] text-[#1677FF] mt-1 font-semibold">4 repeat today</p>
                 </div>
