@@ -72,19 +72,22 @@ const INSIGHTS_NAV: NavItem[] = [
 
 const TEAM_NAV: NavItem[] = [{ id: 'my-agents', label: 'My Agents', icon: UserCheck }];
 
-const SAMPLE_TRANSACTIONS = [
-  { ref: 'XDG-88412', customer: '024 812 3409', item: 'MTN 5GB Non-Expiry', amount: 21.0, profit: 3.0, status: 'DELIVERED' },
-  { ref: 'XDG-88407', customer: '050 319 7721', item: 'Telecel 10GB', amount: 36.0, profit: 3.0, status: 'DELIVERED' },
-  { ref: 'XDG-88399', customer: '027 540 1190', item: 'AT 5GB iShare', amount: 18.0, profit: 2.0, status: 'PROCESSING' },
-  { ref: 'XDG-88391', customer: '054 221 8903', item: 'WAEC Result Checker', amount: 17.5, profit: 2.5, status: 'DELIVERED' },
-];
+const SAMPLE_TRANSACTIONS: {
+  ref: string;
+  customer: string;
+  item: string;
+  amount: number;
+  profit: number;
+  status: string;
+}[] = [];
 
-const SAMPLE_CUSTOMERS = [
-  { name: 'Ama Mensah', phone: '024 812 3409', orders: 14, totalSpent: 312.0, lastOrder: '2h ago' },
-  { name: 'Kojo Boateng', phone: '050 319 7721', orders: 9, totalSpent: 218.5, lastOrder: '5h ago' },
-  { name: 'Esi Darko', phone: '054 221 8903', orders: 6, totalSpent: 145.0, lastOrder: '1d ago' },
-  { name: 'Yaw Osei', phone: '027 540 1190', orders: 4, totalSpent: 84.0, lastOrder: '2d ago' },
-];
+const SAMPLE_CUSTOMERS: {
+  name: string;
+  phone: string;
+  orders: number;
+  totalSpent: number;
+  lastOrder: string;
+}[] = [];
 
 export function AgentDashboardClient() {
   const router = useRouter();
@@ -364,18 +367,18 @@ export function AgentDashboardClient() {
                 </div>
                 <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
                   <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Total Sales</p>
-                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 1,420.00</p>
-                  <p className="text-[11px] text-[#16A34A] mt-1 font-semibold">+18% this week</p>
+                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 0.00</p>
+                  <p className="text-[11px] text-slate-500 mt-1 font-medium">No sales yet</p>
                 </div>
                 <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
                   <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Net Profit</p>
-                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 214.50</p>
+                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 0.00</p>
                   <p className="text-[11px] text-slate-500 mt-1 font-medium">Available to withdraw</p>
                 </div>
                 <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
                   <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Active Customers</p>
-                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">33</p>
-                  <p className="text-[11px] text-[#1677FF] mt-1 font-semibold">4 repeat today</p>
+                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">0</p>
+                  <p className="text-[11px] text-[#1677FF] mt-1 font-semibold">Ready for orders</p>
                 </div>
               </div>
 
@@ -402,25 +405,33 @@ export function AgentDashboardClient() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {SAMPLE_TRANSACTIONS.map((tx) => (
-                        <tr key={tx.ref}>
-                          <td className="py-2.5 pr-3 font-mono font-semibold slashed-zero">{tx.ref}</td>
-                          <td className="py-2.5 pr-3 slashed-zero">{tx.customer}</td>
-                          <td className="py-2.5 pr-3 font-medium">{tx.item}</td>
-                          <td className="py-2.5 pr-3 font-bold slashed-zero">{formatGHS(tx.amount)}</td>
-                          <td className="py-2.5">
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                                tx.status === 'DELIVERED'
-                                  ? 'bg-[#16A34A]/10 text-[#16A34A]'
-                                  : 'bg-amber-500/10 text-amber-700'
-                              }`}
-                            >
-                              {tx.status}
-                            </span>
+                      {SAMPLE_TRANSACTIONS.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="py-6 text-center text-xs text-slate-400">
+                            No store orders yet. Share your store link or place an order to get started.
                           </td>
                         </tr>
-                      ))}
+                      ) : (
+                        SAMPLE_TRANSACTIONS.map((tx) => (
+                          <tr key={tx.ref}>
+                            <td className="py-2.5 pr-3 font-mono font-semibold slashed-zero">{tx.ref}</td>
+                            <td className="py-2.5 pr-3 slashed-zero">{tx.customer}</td>
+                            <td className="py-2.5 pr-3 font-medium">{tx.item}</td>
+                            <td className="py-2.5 pr-3 font-bold slashed-zero">{formatGHS(tx.amount)}</td>
+                            <td className="py-2.5">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                                  tx.status === 'DELIVERED'
+                                    ? 'bg-[#16A34A]/10 text-[#16A34A]'
+                                    : 'bg-amber-500/10 text-amber-700'
+                                }`}
+                              >
+                                {tx.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>

@@ -38,30 +38,28 @@ interface AdminPayout {
   status: 'pending' | 'paid';
 }
 
-const INITIAL_ORDERS: AdminOrder[] = [
-  { ref: 'ORD-9012', phone: '0245123456', network: 'MTN', gb: 10, source: 'Storefront', amount: 44.0, profit: 3.5, status: 'delivered' },
-  { ref: 'ORD-9011', phone: '0559127752', network: 'MTN', gb: 5, source: 'Agent @kwesi', amount: 23.0, profit: 2.0, status: 'delivered' },
-  { ref: 'ORD-9010', phone: '0208765432', network: 'Telecel', gb: 10, source: 'API Developer', amount: 37.5, profit: 1.8, status: 'processing' },
-  { ref: 'ORD-9009', phone: '0273344556', network: 'AirtelTigo', gb: 5, source: 'Storefront', amount: 19.3, profit: 1.5, status: 'failed' },
-  { ref: 'ORD-9008', phone: '0548899001', network: 'MTN', gb: 1, source: 'Agent @ama', amount: 4.3, profit: 0.4, status: 'delivered' },
-];
+const INITIAL_ORDERS: AdminOrder[] = [];
 
-const INITIAL_WALLETS = [
-  { name: 'Kwesi Gyan', phone: '0599738961', balance: 50.0, deposited: 186.8, spent: 136.8 },
-  { name: 'Ama Osei', phone: '0249988776', balance: 28.5, deposited: 120.0, spent: 91.5 },
-  { name: 'Kojo Boateng', phone: '0554433221', balance: 12.0, deposited: 60.0, spent: 48.0 },
-];
+const INITIAL_WALLETS: {
+  name: string;
+  phone: string;
+  balance: number;
+  deposited: number;
+  spent: number;
+}[] = [];
 
-const INITIAL_RESELLERS = [
-  { name: 'Kwame Boateng', username: 'kwame', todayOrders: 14, todayRevenue: 312.0, balance: 265.4, earnedProfit: 52.3, adminProfit: 31.1, totalOrders: 82 },
-  { name: 'Ama Osei', username: 'ama', todayOrders: 9, todayRevenue: 198.5, balance: 140.0, earnedProfit: 28.0, adminProfit: 18.4, totalOrders: 48 },
-  { name: 'Yaw Asante', username: 'yaw', todayOrders: 3, todayRevenue: 64.0, balance: 45.0, earnedProfit: 12.5, adminProfit: 7.2, totalOrders: 19 },
-];
+const INITIAL_RESELLERS: {
+  name: string;
+  username: string;
+  todayOrders: number;
+  todayRevenue: number;
+  balance: number;
+  earnedProfit: number;
+  adminProfit: number;
+  totalOrders: number;
+}[] = [];
 
-const INITIAL_PAYOUTS: AdminPayout[] = [
-  { id: 'PAY-301', reseller: 'Kwame Boateng (@kwame)', momo: '0559127752', amount: 52.3, status: 'pending' },
-  { id: 'PAY-300', reseller: 'Ama Osei (@ama)', momo: '0249988776', amount: 28.0, status: 'paid' },
-];
+const INITIAL_PAYOUTS: AdminPayout[] = [];
 
 export function AdminConsoleClient() {
   const [unlocked, setUnlocked] = useState(false);
@@ -278,7 +276,7 @@ export function AdminConsoleClient() {
                 <div className={`rounded-2xl border p-4 ${card}`}>
                   <p className={`text-[11px] font-bold uppercase ${muted}`}>GB Sold Today</p>
                   <p className="text-2xl font-extrabold mt-1 slashed-zero">{totalGbToday} GB</p>
-                  <p className={`text-xs mt-0.5 ${muted}`}>All-time: 1,415 GB</p>
+                  <p className={`text-xs mt-0.5 ${muted}`}>All-time: 0 GB</p>
                 </div>
                 <div className={`rounded-2xl border p-4 ${card}`}>
                   <p className={`text-[11px] font-bold uppercase ${muted}`}>Gross Revenue</p>
