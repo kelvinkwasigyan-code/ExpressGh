@@ -520,8 +520,8 @@ export function AgentDashboardClient() {
                   </Link>
                 </div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto -mx-2 px-2">
+                <table className="w-full min-w-[520px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
                       <th className="py-2 pr-3">Network</th>
@@ -626,8 +626,8 @@ export function AgentDashboardClient() {
           {activeSection === 'transactions' && (
             <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
               <h2 className="text-lg font-extrabold text-[#071B3A]">Transactions Ledger</h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto -mx-2 px-2">
+                <table className="w-full min-w-[520px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
                       <th className="py-2 pr-3">Ref</th>
