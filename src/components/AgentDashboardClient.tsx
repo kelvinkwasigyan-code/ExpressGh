@@ -12,9 +12,6 @@ import {
   DollarSign,
   Wallet,
   Tag,
-  Sparkles,
-  MessageCircle,
-  Smartphone,
   Users,
   Send,
   FileBarChart,
@@ -41,9 +38,6 @@ type NavSectionId =
   | 'transactions'
   | 'withdrawals'
   | 'promo-codes'
-  | 'spin-promo'
-  | 'whatsapp-bot'
-  | 'shopline-sms'
   | 'customers'
   | 'message-customers'
   | 'reports'
@@ -67,9 +61,6 @@ const MAIN_NAV: NavItem[] = [
 
 const GROW_NAV: NavItem[] = [
   { id: 'promo-codes', label: 'Promo Codes', icon: Tag },
-  { id: 'spin-promo', label: 'Spin Promo', icon: Sparkles },
-  { id: 'whatsapp-bot', label: 'WhatsApp Bot', icon: MessageCircle },
-  { id: 'shopline-sms', label: 'ShopLine (SMS)', icon: Smartphone },
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'message-customers', label: 'Message Customers', icon: Send },
 ];
@@ -117,8 +108,16 @@ export function AgentDashboardClient() {
     { code: 'KWESI10', discount: '10%', uses: 18 },
     { code: 'FESTIVE5', discount: '5%', uses: 9 },
   ]);
-  const [spinEnabled, setSpinEnabled] = useState(true);
-  const [botEnabled, setBotEnabled] = useState(true);
+  const [customPrices, setCustomPrices] = useState<Record<string, number>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const raw = window.localStorage.getItem('xdg_agent_custom_prices');
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [pricesSavedNotice, setPricesSavedNotice] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawPhone, setWithdrawPhone] = useState('0240000000');
   const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
@@ -247,11 +246,11 @@ export function AgentDashboardClient() {
               }}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 active
-                  ? 'bg-[#071B3A] text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#071B3A]'
+                  ? 'bg-[#1677FF] text-white shadow-sm shadow-[#1677FF]/25'
+                  : 'text-[#071B3A]/75 hover:bg-[#1677FF]/8 hover:text-[#1677FF]'
               }`}
             >
-              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#00D9FF]' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
               <span>{item.label}</span>
             </button>
           );
@@ -484,18 +483,42 @@ export function AgentDashboardClient() {
           )}
 
           {activeSection === 'products' && (
-            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
-              <div className="flex items-center justify-between gap-2">
+            <div className="rounded-[24px] bg-white border border-slate-200/80 p-5 sm:p-6 space-y-4 animate-tab-enter">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#071B3A]">Agent Wholesale Products</h2>
-                  <p className="text-xs text-slate-500">Your discounted agent cost vs standard retail price.</p>
+                  <h2 className="text-lg font-extrabold text-[#071B3A]">
+                    Storefront Pricing &amp; Products
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Edit your selling price for each bundle. Your profit updates automatically.
+                  </p>
                 </div>
-                <Link
-                  href="/buy?tier=agent"
-                  className="px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
-                >
-                  Place Order
-                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        window.localStorage.setItem(
+                          'xdg_agent_custom_prices',
+                          JSON.stringify(customPrices)
+                        );
+                      } catch {
+                        // ignore
+                      }
+                      setPricesSavedNotice(true);
+                      setTimeout(() => setPricesSavedNotice(false), 2500);
+                    }}
+                    className="px-4 py-2 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
+                  >
+                    {pricesSavedNotice ? 'Prices Saved!' : 'Save Prices'}
+                  </button>
+                  <Link
+                    href="/buy?tier=agent"
+                    className="px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
+                  >
+                    Place Order
+                  </Link>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -504,20 +527,69 @@ export function AgentDashboardClient() {
                       <th className="py-2 pr-3">Network</th>
                       <th className="py-2 pr-3">Bundle</th>
                       <th className="py-2 pr-3">Agent Cost</th>
-                      <th className="py-2 pr-3">Retail Price</th>
-                      <th className="py-2">Margin</th>
+                      <th className="py-2 pr-3">Your Selling Price (GHS)</th>
+                      <th className="py-2">Your Profit</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {dataProducts.map((b) => (
-                      <tr key={b.id}>
-                        <td className="py-2.5 pr-3 font-bold">{b.networkLabel}</td>
-                        <td className="py-2.5 pr-3">{b.volumeLabel} ({b.validity})</td>
-                        <td className="py-2.5 pr-3 font-extrabold text-[#1677FF] slashed-zero">{formatGHS(b.agentPrice)}</td>
-                        <td className="py-2.5 pr-3 text-slate-500 slashed-zero">{formatGHS(b.retailPrice)}</td>
-                        <td className="py-2.5 font-bold text-[#16A34A] slashed-zero">+{formatGHS(b.retailPrice - b.agentPrice)}</td>
-                      </tr>
-                    ))}
+                    {dataProducts.map((b) => {
+                      const sellingPrice = customPrices[b.id] ?? b.retailPrice;
+                      const profit = sellingPrice - b.agentPrice;
+                      const isCustomized = customPrices[b.id] !== undefined;
+                      return (
+                        <tr key={b.id}>
+                          <td className="py-2.5 pr-3 font-bold text-[#071B3A]">{b.networkLabel}</td>
+                          <td className="py-2.5 pr-3 whitespace-nowrap">
+                            {b.volumeLabel} ({b.validity})
+                          </td>
+                          <td className="py-2.5 pr-3 font-extrabold text-[#1677FF] slashed-zero">
+                            {formatGHS(b.agentPrice)}
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                step="0.10"
+                                min={b.agentPrice}
+                                value={sellingPrice}
+                                onChange={(e) => {
+                                  const val = parseFloat(e.target.value);
+                                  setCustomPrices((prev) => ({
+                                    ...prev,
+                                    [b.id]: Number.isFinite(val) ? val : b.agentPrice,
+                                  }));
+                                }}
+                                aria-label={`Selling price for ${b.networkLabel} ${b.volumeLabel}`}
+                                className="w-24 px-2.5 py-1.5 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-bold text-[#071B3A] slashed-zero"
+                              />
+                              {isCustomized && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCustomPrices((prev) => {
+                                      const next = { ...prev };
+                                      delete next[b.id];
+                                      return next;
+                                    })
+                                  }
+                                  className="text-[11px] font-semibold text-slate-400 hover:text-[#1677FF] whitespace-nowrap"
+                                >
+                                  Reset
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                          <td
+                            className={`py-2.5 font-bold slashed-zero whitespace-nowrap ${
+                              profit >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
+                            }`}
+                          >
+                            {profit >= 0 ? '+' : ''}
+                            {formatGHS(profit)}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -670,57 +742,6 @@ export function AgentDashboardClient() {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          {activeSection === 'spin-promo' && (
-            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 flex items-center justify-between gap-3 animate-tab-enter">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#071B3A]">Spin Promo Wheel</h2>
-                <p className="text-xs text-slate-500">Reward storefront buyers with bonus MB or discount spins.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSpinEnabled((v) => !v)}
-                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${
-                  spinEnabled ? 'bg-[#16A34A] text-white' : 'bg-slate-200 text-slate-700'
-                }`}
-              >
-                {spinEnabled ? 'Enabled' : 'Paused'}
-              </button>
-            </div>
-          )}
-
-          {activeSection === 'whatsapp-bot' && (
-            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 flex items-center justify-between gap-3 animate-tab-enter">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#071B3A]">WhatsApp Bot</h2>
-                <p className="text-xs text-slate-500">Auto-reply with bundle menus and order status in WhatsApp.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBotEnabled((v) => !v)}
-                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${
-                  botEnabled ? 'bg-[#16A34A] text-white' : 'bg-slate-200 text-slate-700'
-                }`}
-              >
-                {botEnabled ? 'Bot Active' : 'Bot Off'}
-              </button>
-            </div>
-          )}
-
-          {activeSection === 'shopline-sms' && (
-            <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
-              <h2 className="text-lg font-extrabold text-[#071B3A]">ShopLine (SMS)</h2>
-              <p className="text-xs sm:text-sm text-slate-600">
-                Dedicated Bulk SMS line for instant customer alerts and promo blasts.
-              </p>
-              <Link
-                href="/buy?tier=agent"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
-              >
-                Buy 500 SMS Credits (GHS 28.00)
-              </Link>
             </div>
           )}
 
