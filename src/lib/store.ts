@@ -261,11 +261,11 @@ if (!globalForStore.__expressDataOrders) {
 }
 
 if (typeof globalForStore.__expressDataWallet !== 'number') {
-  globalForStore.__expressDataWallet = 250.0;
+  globalForStore.__expressDataWallet = 0.0;
 }
 
 export function getWalletBalance(): number {
-  return globalForStore.__expressDataWallet ?? 250.0;
+  return globalForStore.__expressDataWallet ?? 0.0;
 }
 
 export function createDataOrder(params: {
