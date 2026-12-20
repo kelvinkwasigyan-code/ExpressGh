@@ -40,10 +40,10 @@ interface AdminPayout {
 
 const INITIAL_ORDERS: AdminOrder[] = [
   { ref: 'ORD-9012', phone: '0245123456', network: 'MTN', gb: 10, source: 'Storefront', amount: 44.0, profit: 3.5, status: 'delivered' },
-  { ref: 'ORD-9011', phone: '0559127752', network: 'MTN', gb: 5, source: 'Reseller @kwesi', amount: 23.0, profit: 2.0, status: 'delivered' },
+  { ref: 'ORD-9011', phone: '0559127752', network: 'MTN', gb: 5, source: 'Agent @kwesi', amount: 23.0, profit: 2.0, status: 'delivered' },
   { ref: 'ORD-9010', phone: '0208765432', network: 'Telecel', gb: 10, source: 'API Developer', amount: 37.5, profit: 1.8, status: 'processing' },
   { ref: 'ORD-9009', phone: '0273344556', network: 'AirtelTigo', gb: 5, source: 'Storefront', amount: 19.3, profit: 1.5, status: 'failed' },
-  { ref: 'ORD-9008', phone: '0548899001', network: 'MTN', gb: 1, source: 'Reseller @ama', amount: 4.3, profit: 0.4, status: 'delivered' },
+  { ref: 'ORD-9008', phone: '0548899001', network: 'MTN', gb: 1, source: 'Agent @ama', amount: 4.3, profit: 0.4, status: 'delivered' },
 ];
 
 const INITIAL_WALLETS = [
@@ -159,7 +159,7 @@ export function AdminConsoleClient() {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: INITIAL_ORDERS.length },
     { id: 'wallets', label: 'Wallets', icon: Wallet, badge: INITIAL_WALLETS.length },
-    { id: 'resellers', label: 'Resellers', icon: Users, badge: INITIAL_RESELLERS.length },
+    { id: 'resellers', label: 'Agents', icon: Users, badge: INITIAL_RESELLERS.length },
     { id: 'payouts', label: 'Payouts', icon: DollarSign, badge: pendingPayoutCount, danger: pendingPayoutCount > 0 },
   ];
 
@@ -174,7 +174,7 @@ export function AdminConsoleClient() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-extrabold truncate">Admin Console</p>
-              <p className={`text-[11px] truncate hidden sm:block ${muted}`}>Operations &amp; Reseller Command Center</p>
+              <p className={`text-[11px] truncate hidden sm:block ${muted}`}>Operations &amp; Agent Command Center</p>
             </div>
           </div>
 
@@ -421,14 +421,14 @@ export function AdminConsoleClient() {
           {activeTab === 'resellers' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold">Resellers (Top Today First)</h2>
+                <h2 className="text-base font-extrabold">Agents (Top Today First)</h2>
                 <button
                   type="button"
-                  onClick={() => showToast('Reseller creation endpoint ready')}
+                  onClick={() => showToast('Agent creation endpoint ready')}
                   className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  New Reseller
+                  New Agent
                 </button>
               </div>
               {sortedResellers.map((r) => (
