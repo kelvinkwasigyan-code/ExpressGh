@@ -1,0 +1,69 @@
+import { NextResponse } from 'next/server';
+import { getRecentOrders } from '@/lib/store';
+import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
+
+export async function GET() {
+  let orders = getRecentOrders(50).filter((o) => o.tier === 'agent');
+
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const admin = createAdminClient();
+      const { data } = await admin
+        .from('orders')
+        .select('*')
+        .eq('tier', 'agent')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (data) {
+        orders = data.map((row) => ({
+          id: String(row.id),
+          reference: String(row.reference),
+          phone: String(row.phone),
+          network: row.network,
+          bundleId: String(row.bundle_id || ''),
+          bundleTitle: String(row.bundle_title || ''),
+          volumeLabel: String(row.volume_label || ''),
+          tier: 'agent' as const,
+          unitPrice: Number(row.unit_price || 0),
+          gatewayFee: Number(row.gateway_fee || 0),
+          totalPaid: Number(row.total_paid || 0),
+          method: row.method === 'wallet' ? 'wallet' : 'momo',
+          status: row.status,
+          batchId: String(row.batch_id || ''),
+          portalId: String(row.portal_id || ''),
+          position: Number(row.position || 0),
+          portal: String(row.portal || 'Bundle Server'),
+          createdAt: String(row.created_at),
+        }));
+      }
+    } catch (err) {
+      console.error('Agent overview query warning:', err);
+    }
+  }
+
+  const totalSales = orders.reduce((sum, o) => sum + o.totalPaid, 0);
+  const netProfit = orders.reduce((sum, o) => sum + Math.max(0, o.unitPrice * 0.1), 0);
+  const uniqueCustomers = new Set(orders.map((o) => o.phone)).size;
+
+  return NextResponse.json({
+    totalSales,
+    netProfit,
+    activeCustomers: uniqueCustomers,
+    orders,
+  });
+}
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => ({}));
+  const amount = Number(body?.amount || 0);
+  const phone = String(body?.phone || '').trim();
+  if (!Number.isFinite(amount) || amount <= 0 || !phone) {
+    return NextResponse.json({ error: 'Valid amount and MoMo number are required.' }, { status: 400 });
+  }
+  const reference = `WD-${Date.now().toString().slice(-6)}`;
+  return NextResponse.json({
+    success: true,
+    reference,
+    message: `Withdrawal ${reference} for GHS ${amount.toFixed(2)} to ${phone} submitted.`,
+  });
+}

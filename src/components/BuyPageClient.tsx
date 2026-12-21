@@ -177,6 +177,45 @@ export function BuyPageClient() {
       queueMicrotask(() => setActiveTab('DIGITAL'));
     }
 
+    const psRef = params.get('reference') || params.get('trxref');
+    if (psRef) {
+      try {
+        const rawPending = window.sessionStorage.getItem('xdg_pending_paystack_order');
+        if (rawPending) {
+          const pending = JSON.parse(rawPending);
+          fetch(`/api/paystack/verify?reference=${encodeURIComponent(psRef)}`, {
+            cache: 'no-store',
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then(async (v) => {
+              if (!v?.paid) return;
+              const ordRes = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  customerName: pending.customerName,
+                  phone: pending.phone,
+                  bundleId: pending.bundleId,
+                  method: 'momo',
+                  tier: pending.tier,
+                }),
+              });
+              const ordData = await ordRes.json().catch(() => ({}));
+              window.sessionStorage.removeItem('xdg_pending_paystack_order');
+              if (ordRes.ok && ordData.order?.reference) {
+                setTrackRef(ordData.order.reference);
+                setTrackOpen(true);
+              }
+            })
+            .catch(() => {
+              // ignore transient verify error
+            });
+        }
+      } catch {
+        // ignore sessionStorage errors
+      }
+    }
+
     let active = true;
     fetch('/api/pricing', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))

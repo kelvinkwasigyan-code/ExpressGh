@@ -182,6 +182,9 @@ export function AgentDashboardClient() {
   }, [storeName, agentName]);
 
   const [walletBalance, setWalletBalance] = useState<number>(() => getWalletBalance());
+  const [totalSales, setTotalSales] = useState(0);
+  const [netProfit, setNetProfit] = useState(0);
+  const [activeCustomers, setActiveCustomers] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -196,6 +199,19 @@ export function AgentDashboardClient() {
       .catch(() => {
         // Keep initial fallback wallet balance
       });
+
+    fetch('/api/agent/overview', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (typeof data.totalSales === 'number') setTotalSales(data.totalSales);
+        if (typeof data.netProfit === 'number') setNetProfit(data.netProfit);
+        if (typeof data.activeCustomers === 'number') setActiveCustomers(data.activeCustomers);
+      })
+      .catch(() => {
+        // Keep zero fallback on error
+      });
+
     return () => {
       active = false;
     };
@@ -378,8 +394,8 @@ export function AgentDashboardClient() {
                       <DollarSign className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">GHS 0.00</p>
-                  <p className="text-[11px] text-white/85 font-semibold">No sales yet</p>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{formatGHS(totalSales)}</p>
+                  <p className="text-[11px] text-white/85 font-semibold">{totalSales > 0 ? 'Live store sales' : 'No sales yet'}</p>
                 </div>
 
                 <div className="rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10B981_100%)] text-white p-4 shadow-md shadow-emerald-600/20 flex flex-col justify-between gap-2">
@@ -389,7 +405,7 @@ export function AgentDashboardClient() {
                       <BarChart3 className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">GHS 0.00</p>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{formatGHS(netProfit)}</p>
                   <p className="text-[11px] text-white/85 font-semibold">Available to withdraw</p>
                 </div>
 
@@ -400,7 +416,7 @@ export function AgentDashboardClient() {
                       <Users className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">0</p>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{activeCustomers}</p>
                   <p className="text-[11px] text-[#071B3A]/80 font-bold">Ready for orders</p>
                 </div>
               </div>

@@ -172,6 +172,48 @@ export function OrderDropUpSheet({
 
     setSubmitting(true);
     try {
+      if (method === 'momo') {
+        const initRes = await fetch('/api/paystack/initialize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'customer@xpressdatagh.com',
+            amountGhs: payableAmount,
+            callbackUrl: `${window.location.origin}/buy`,
+            metadata: {
+              customerName: trimmedName,
+              phone: normalized,
+              bundleId: bundle.id,
+              tier,
+            },
+          }),
+        });
+        const initData = await initRes.json().catch(() => ({}));
+        if (initRes.ok && initData.authorizationUrl) {
+          try {
+            window.sessionStorage.setItem(
+              'xdg_pending_paystack_order',
+              JSON.stringify({
+                customerName: trimmedName,
+                phone: normalized,
+                bundleId: bundle.id,
+                tier,
+                reference: initData.reference,
+              })
+            );
+          } catch {
+            // ignore sessionStorage errors
+          }
+          window.location.href = initData.authorizationUrl;
+          return;
+        }
+        if (initRes.status !== 503) {
+          setError(initData.error || 'Could not start Paystack checkout.');
+          setSubmitting(false);
+          return;
+        }
+      }
+
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
