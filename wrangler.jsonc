@@ -9,7 +9,12 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "BUNDLE_SERVER_BASE_URL": "https://bundleserver.com/api/v1"
+    "ADMIN_ALERT_EMAIL": "support@xpressdatagh.com",
+    "BUNDLE_SERVER_BASE_URL": "https://bundleserver.com/api/v1",
+    "NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY": "pk_live_11d7ac0340e65f0ddacb32c3d6c7a36be6efa200",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVydGdzem1xbHl5b2VmZ3R0aHdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjEwNDUsImV4cCI6MjExMzE5NzA0NX0.9hAQQeLT2u-zKP2QNughYAAQQIzNbkn8Ev0CmEXAWYY",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://urtgszmqlyyoefgtthwr.supabase.co",
+    "RESEND_FROM_EMAIL": "XpressDataGH <onboarding@resend.dev>"
   },
   "services": [
     {
