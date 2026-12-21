@@ -475,7 +475,7 @@ export function BuyPageClient() {
         {activeTab === 'DIGITAL' ? (
           <div
             key={`digital-${digitalFilter}`}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-tab-enter"
+            className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 animate-tab-enter"
           >
             {visibleBundles.map((bundle) => {
               const price = getPrice(bundle);
@@ -488,30 +488,30 @@ export function BuyPageClient() {
                   onClick={() => {
                     if (!bundle.outOfStock) setSheetBundle(bundle);
                   }}
-                  className={`group p-5 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] transition-all duration-200 ease-out flex flex-col justify-between gap-4 ${
+                  className={`group p-3.5 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] transition-all duration-200 ease-out flex flex-col justify-between gap-3 sm:gap-4 min-w-0 ${
                     bundle.outOfStock
                       ? 'opacity-65 cursor-not-allowed'
                       : 'hover:shadow-[0_14px_34px_rgba(7,27,58,0.10)] hover:border-[#1677FF]/40 hover:-translate-y-0.5 active:scale-[0.98]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                     {bundle.image ? (
-                      <div className="h-20 px-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
+                      <div className="w-full sm:w-auto h-24 sm:h-20 px-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
                         <Image
                           src={bundle.image}
                           alt={bundle.networkLabel}
-                          width={160}
-                          height={56}
-                          className="h-14 w-auto max-w-[160px] object-contain"
+                          width={180}
+                          height={80}
+                          className="h-20 sm:h-14 w-auto max-w-full object-contain"
                         />
                       </div>
                     ) : (
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
+                      <div className={`w-16 h-16 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
                         {visual.icon}
                       </div>
                     )}
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+                      className={`self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold whitespace-nowrap ${
                         bundle.outOfStock
                           ? 'bg-rose-500/10 text-rose-600'
                           : 'bg-[#F3F6FA] text-slate-600'
@@ -521,22 +521,30 @@ export function BuyPageClient() {
                     </span>
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="space-y-0.5 sm:space-y-1">
+                    <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       {bundle.image ? bundle.networkLabel : visual.tag}
                     </p>
-                    <h3 className="text-base font-extrabold text-[#071B3A] leading-snug">
+                    <h3 className="text-xs sm:text-base font-extrabold text-[#071B3A] leading-snug">
                       {bundle.title}
                     </h3>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <span className="text-lg font-extrabold text-[#071B3A] tabular-nums slashed-zero">
+                  <div className="pt-2.5 sm:pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                    <span className="text-sm sm:text-lg font-extrabold text-[#071B3A] tabular-nums slashed-zero whitespace-nowrap">
                       {formatGHS(price)}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F3F6FA] group-hover:bg-[#1677FF] text-[#071B3A] group-hover:text-white text-xs font-bold whitespace-nowrap transition-colors">
-                      Select
-                      <ArrowRight className="w-3.5 h-3.5" />
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors ${
+                        bundle.outOfStock
+                          ? 'bg-slate-100 text-slate-400'
+                          : 'bg-[#F3F6FA] group-hover:bg-[#1677FF] text-[#071B3A] group-hover:text-white'
+                      }`}
+                    >
+                      {bundle.outOfStock ? 'Out of Stock' : 'Select'}
+                      {!bundle.outOfStock && (
+                        <ArrowRight className="hidden sm:inline w-3.5 h-3.5" />
+                      )}
                     </span>
                   </div>
                 </button>
