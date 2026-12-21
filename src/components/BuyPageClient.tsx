@@ -490,17 +490,17 @@ export function BuyPageClient() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     {bundle.image ? (
-                      <div className="h-14 px-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
+                      <div className="h-20 px-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
                         <Image
                           src={bundle.image}
                           alt={bundle.networkLabel}
-                          width={130}
-                          height={44}
-                          className="h-10 w-auto max-w-[130px] object-contain"
+                          width={160}
+                          height={56}
+                          className="h-14 w-auto max-w-[160px] object-contain"
                         />
                       </div>
                     ) : (
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${visual.badge}`}>
                         {visual.icon}
                       </div>
                     )}
@@ -516,11 +516,6 @@ export function BuyPageClient() {
                     <h3 className="text-base font-extrabold text-[#071B3A] leading-snug">
                       {bundle.title}
                     </h3>
-                    {bundle.category !== 'airtime' && (
-                      <p className="text-xs font-medium text-slate-500">
-                        Includes {bundle.volumeLabel}
-                      </p>
-                    )}
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
