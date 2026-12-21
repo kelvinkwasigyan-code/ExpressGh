@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyBundleServerWebhookSignature } from '@/lib/bundle-server';
+import { sendAdminWebhookStatusAlert } from '@/lib/resend';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
@@ -39,6 +40,14 @@ export async function POST(request: Request) {
           updated_at: new Date().toISOString(),
         })
         .eq('reference', reference);
+    }
+
+    if (mappedStatus) {
+      await sendAdminWebhookStatusAlert({
+        reference,
+        event,
+        status: mappedStatus,
+      }).catch((err) => console.error('Resend webhook alert warning:', err));
     }
 
     return NextResponse.json({ received: true, event, reference });

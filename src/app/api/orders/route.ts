@@ -6,11 +6,16 @@ import {
   bsPlaceDataOrder,
   isBundleServerConfigured,
 } from '@/lib/bundle-server';
+import {
+  sendAdminOrderAlert,
+  sendCustomerOrderReceiptEmail,
+} from '@/lib/resend';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
     const customerName = String(body?.customerName || '').trim();
+    const customerEmail = String(body?.customerEmail || '').trim();
     const phone = String(body?.phone || '').trim();
     const bundleId = String(body?.bundleId || '').trim();
     const method = body?.method === 'wallet' ? 'wallet' : 'momo';
@@ -112,6 +117,11 @@ export async function POST(request: Request) {
         console.error('Supabase order insert warning:', err);
       }
     }
+
+    await Promise.allSettled([
+      sendAdminOrderAlert(order),
+      customerEmail ? sendCustomerOrderReceiptEmail(order, customerEmail) : Promise.resolve(),
+    ]);
 
     return NextResponse.json({
       success: true,
