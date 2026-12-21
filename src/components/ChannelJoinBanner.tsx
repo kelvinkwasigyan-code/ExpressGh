@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
 
@@ -15,6 +16,7 @@ function isChannelJoined(): boolean {
 }
 
 export function ChannelJoinBanner() {
+  const pathname = usePathname();
   const [bubbleOpen, setBubbleOpen] = useState(false);
   const hasShownOnceRef = useRef(false);
 
@@ -54,6 +56,10 @@ export function ChannelJoinBanner() {
 
   function dismissBubble() {
     setBubbleOpen(false);
+  }
+
+  if (pathname !== '/' && pathname !== '/buy') {
+    return null;
   }
 
   return (
