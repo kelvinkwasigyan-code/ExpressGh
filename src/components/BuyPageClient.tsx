@@ -156,6 +156,7 @@ export function BuyPageClient() {
   const [digitalFilter, setDigitalFilter] = useState<'ALL_DIGITAL' | ProductCategory>('ALL_DIGITAL');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const [bundles, setBundles] = useState<DataBundle[]>(BUNDLES);
   const [sheetBundle, setSheetBundle] = useState<DataBundle | null>(null);
   const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
   const [trackOpen, setTrackOpen] = useState(false);
@@ -175,6 +176,86 @@ export function BuyPageClient() {
     } else if (params.get('tab') === 'digital') {
       queueMicrotask(() => setActiveTab('DIGITAL'));
     }
+
+    let active = true;
+    fetch('/api/pricing', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (typeof data.walletBalance === 'number') {
+          setWalletBalance(data.walletBalance);
+        }
+        const rawList = Array.isArray(data.wholesaleBundles)
+          ? data.wholesaleBundles
+          : Array.isArray(data.wholesaleBundles?.data)
+            ? data.wholesaleBundles.data
+            : Array.isArray(data.wholesaleBundles?.bundles)
+              ? data.wholesaleBundles.bundles
+              : null;
+
+        if (rawList && rawList.length > 0) {
+          const merged = [...BUNDLES];
+          for (const item of rawList as Record<string, unknown>[]) {
+            const code = String(item.bundle_code || item.code || item.id || '').trim();
+            const rawNet = String(item.network || '').toUpperCase();
+            const network: NetworkId =
+              rawNet === 'MTN' || rawNet === 'YELLO'
+                ? 'YELLO'
+                : rawNet === 'TELECEL'
+                  ? 'TELECEL'
+                  : rawNet === 'AIRTELTIGO' || rawNet === 'AT'
+                    ? 'AIRTELTIGO'
+                    : 'OTHER';
+            if (!code || network === 'OTHER') continue;
+
+            const wholesale = Number(item.price ?? item.agent_price ?? item.amount ?? 0);
+            if (!Number.isFinite(wholesale) || wholesale <= 0) continue;
+
+            const volumeLabel = String(item.volume || item.volume_label || item.name || code);
+            const validity = String(item.validity || 'Non-Expiry');
+            const existingIdx = merged.findIndex(
+              (b) => b.bundleCode.toUpperCase() === code.toUpperCase()
+            );
+
+            if (existingIdx >= 0) {
+              merged[existingIdx] = {
+                ...merged[existingIdx],
+                agentPrice: wholesale,
+              };
+            } else {
+              const retailMarkup = Number((wholesale * 1.12).toFixed(2));
+              merged.push({
+                id: code.toLowerCase(),
+                bundleCode: code,
+                network,
+                networkLabel:
+                  network === 'YELLO'
+                    ? 'MTN'
+                    : network === 'TELECEL'
+                      ? 'Telecel'
+                      : 'AirtelTigo',
+                category: validity.toLowerCase().includes('90')
+                  ? '90_day_data'
+                  : 'non_expiry_data',
+                volumeLabel,
+                title: `${network === 'YELLO' ? 'MTN' : network === 'TELECEL' ? 'Telecel' : 'AirtelTigo'} ${volumeLabel}`,
+                validity,
+                retailPrice: retailMarkup,
+                agentPrice: wholesale,
+                promoPrice: null,
+              });
+            }
+          }
+          setBundles(merged);
+        }
+      })
+      .catch(() => {
+        // Keep static BUNDLES fallback on network error
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -189,19 +270,19 @@ export function BuyPageClient() {
 
   const visibleBundles = useMemo(() => {
     if (activeTab === 'DIGITAL') {
-      return BUNDLES.filter((b) => {
+      return bundles.filter((b) => {
         const isDigital = b.category !== 'non_expiry_data' && b.category !== '90_day_data';
         if (!isDigital) return false;
         if (digitalFilter === 'ALL_DIGITAL') return true;
         return b.category === digitalFilter;
       });
     }
-    return BUNDLES.filter(
+    return bundles.filter(
       (b) =>
         b.network === selectedNetwork &&
         (b.category === 'non_expiry_data' || b.category === '90_day_data')
     );
-  }, [activeTab, selectedNetwork, digitalFilter]);
+  }, [activeTab, selectedNetwork, digitalFilter, bundles]);
 
   function getPrice(b: DataBundle): number {
     return tier === 'agent'
