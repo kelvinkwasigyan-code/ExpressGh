@@ -484,8 +484,15 @@ export function BuyPageClient() {
                 <button
                   key={bundle.id}
                   type="button"
-                  onClick={() => setSheetBundle(bundle)}
-                  className="group p-5 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] hover:shadow-[0_14px_34px_rgba(7,27,58,0.10)] hover:border-[#1677FF]/40 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-4"
+                  disabled={bundle.outOfStock}
+                  onClick={() => {
+                    if (!bundle.outOfStock) setSheetBundle(bundle);
+                  }}
+                  className={`group p-5 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] transition-all duration-200 ease-out flex flex-col justify-between gap-4 ${
+                    bundle.outOfStock
+                      ? 'opacity-65 cursor-not-allowed'
+                      : 'hover:shadow-[0_14px_34px_rgba(7,27,58,0.10)] hover:border-[#1677FF]/40 hover:-translate-y-0.5 active:scale-[0.98]'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     {bundle.image ? (
@@ -503,8 +510,14 @@ export function BuyPageClient() {
                         {visual.icon}
                       </div>
                     )}
-                    <span className="px-2.5 py-1 rounded-full bg-[#F3F6FA] text-slate-600 text-[11px] font-semibold whitespace-nowrap">
-                      {bundle.validity}
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+                        bundle.outOfStock
+                          ? 'bg-rose-500/10 text-rose-600'
+                          : 'bg-[#F3F6FA] text-slate-600'
+                      }`}
+                    >
+                      {bundle.outOfStock ? 'Out of Stock' : bundle.validity}
                     </span>
                   </div>
 

@@ -26,6 +26,7 @@ export interface DataBundle {
   promoPrice: number | null;
   requiresSmartcard?: boolean;
   image?: string;
+  outOfStock?: boolean;
 }
 
 export interface DataOrder {
@@ -126,9 +127,9 @@ export const BUNDLES: DataBundle[] = [
 
   // WAEC / BECE, TV & Gift Cards
   { id: 'waec-checker', bundleCode: 'WAEC', network: 'OTHER', networkLabel: 'WAEC / BECE', category: 'result_checker', volumeLabel: '1 PIN', title: 'WAEC / BECE Result Checker', validity: 'Instant PIN', retailPrice: 20.0, agentPrice: 17.5, promoPrice: null, image: '/waec.jpg' },
-  { id: 'dstv-compact', bundleCode: 'DSTV-COMPACT', network: 'OTHER', networkLabel: 'DStv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'DStv Compact Monthly', validity: '30 Days', retailPrice: 275.0, agentPrice: 268.0, promoPrice: null, requiresSmartcard: true, image: '/dstv.png' },
-  { id: 'gotv-jolli', bundleCode: 'GOTV-JOLLI', network: 'OTHER', networkLabel: 'GOtv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'GOtv Jolli Monthly', validity: '30 Days', retailPrice: 115.0, agentPrice: 110.0, promoPrice: null, requiresSmartcard: true, image: '/gotv.jpg' },
-  { id: 'startimes-smart', bundleCode: 'STARTIMES-SMART', network: 'OTHER', networkLabel: 'StarTimes', category: 'tv_subscription', volumeLabel: '1 Month', title: 'StarTimes Smart Monthly', validity: '30 Days', retailPrice: 85.0, agentPrice: 80.0, promoPrice: null, requiresSmartcard: true, image: '/startimes.jpg' },
+  { id: 'dstv-compact', bundleCode: 'DSTV-COMPACT', network: 'OTHER', networkLabel: 'DStv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'DStv Compact Monthly', validity: '30 Days', retailPrice: 275.0, agentPrice: 268.0, promoPrice: null, requiresSmartcard: true, image: '/dstv.png', outOfStock: true },
+  { id: 'gotv-jolli', bundleCode: 'GOTV-JOLLI', network: 'OTHER', networkLabel: 'GOtv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'GOtv Jolli Monthly', validity: '30 Days', retailPrice: 115.0, agentPrice: 110.0, promoPrice: null, requiresSmartcard: true, image: '/gotv.jpg', outOfStock: true },
+  { id: 'startimes-smart', bundleCode: 'STARTIMES-SMART', network: 'OTHER', networkLabel: 'StarTimes', category: 'tv_subscription', volumeLabel: '1 Month', title: 'StarTimes Smart Monthly', validity: '30 Days', retailPrice: 85.0, agentPrice: 80.0, promoPrice: null, requiresSmartcard: true, image: '/startimes.jpg', outOfStock: true },
 ];
 
 const MTN_PREFIXES = ['024', '054', '055', '059', '053'];
