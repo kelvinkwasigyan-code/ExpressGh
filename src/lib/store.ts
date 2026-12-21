@@ -92,7 +92,6 @@ export const BUNDLES: DataBundle[] = [
   { id: 'mtn-30gb', bundleCode: 'MTN-30GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '30GB', title: 'MTN 30GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 138.0, agentPrice: 129.0, promoPrice: 125.0 },
   { id: 'mtn-40gb', bundleCode: 'MTN-40GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '40GB', title: 'MTN 40GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 180.0, agentPrice: 169.0, promoPrice: 165.0 },
   { id: 'mtn-50gb', bundleCode: 'MTN-50GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '50GB', title: 'MTN 50GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 220.0, agentPrice: 208.0, promoPrice: 204.0 },
-  { id: 'mtn-100gb', bundleCode: 'MTN-100GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '100GB', title: 'MTN 100GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 425.0, agentPrice: 405.0, promoPrice: 398.0 },
 
   // Telecel Non-Expiry
   { id: 'tel-1gb', bundleCode: 'TEL-1GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '1GB', title: 'Telecel 1GB Non-Expiry', validity: 'Non-Expiry', retailPrice: 5.5, agentPrice: 4.8, promoPrice: 4.5 },
