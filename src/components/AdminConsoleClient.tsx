@@ -12,6 +12,8 @@ import {
   LogOut,
   Lock,
   Plus,
+  Menu,
+  X,
 } from 'lucide-react';
 import { formatGHS } from '@/lib/store';
 
@@ -64,7 +66,8 @@ const INITIAL_PAYOUTS: AdminPayout[] = [];
 export function AdminConsoleClient() {
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('1234');
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [orderFilter, setOrderFilter] = useState<OrderFilter>('all');
   const [orderSearch, setOrderSearch] = useState('');
@@ -177,14 +180,14 @@ export function AdminConsoleClient() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/15 border border-[#16A34A]/35 text-[#22C55E] text-[11px] font-bold whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/15 border border-[#16A34A]/35 text-[#16A34A] text-[11px] font-bold whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
               System Online
             </span>
             <button
               type="button"
               onClick={() => setDark((d) => !d)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap ${subSurface}`}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap ${subSurface}`}
             >
               {dark ? <Sun className="w-3.5 h-3.5 text-[#FFCC00]" /> : <Moon className="w-3.5 h-3.5 text-[#1677FF]" />}
               {dark ? 'Light' : 'Dark'}
@@ -192,13 +195,81 @@ export function AdminConsoleClient() {
             <button
               type="button"
               onClick={() => setUnlocked(false)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap ${subSurface}`}
+              className={`hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap ${subSurface}`}
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
             </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle Admin Menu"
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              Menu
+            </button>
           </div>
         </div>
+
+        {/* Mobile Hamburger Drawer */}
+        {mobileMenuOpen && (
+          <div className={`lg:hidden border-t px-4 py-3 space-y-3 ${dark ? 'bg-[#071B3A] border-[#145DA0]/40' : 'bg-white border-slate-200'}`}>
+            <div className="grid grid-cols-2 gap-2">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-[linear-gradient(135deg,#1677FF_0%,#00B4FF_100%)] text-white'
+                        : `${subSurface} ${muted}`
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      {item.label}
+                    </span>
+                    {typeof item.badge === 'number' && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-black/10 text-[10px] font-extrabold">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/20">
+              <button
+                type="button"
+                onClick={() => setDark((d) => !d)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap ${subSurface}`}
+              >
+                {dark ? <Sun className="w-3.5 h-3.5 text-[#FFCC00]" /> : <Moon className="w-3.5 h-3.5 text-[#1677FF]" />}
+                {dark ? 'Light Mode' : 'Dark Mode'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setUnlocked(false);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-500/10 text-rose-500 text-xs font-bold whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Segmented Tab Bar */}
@@ -268,25 +339,25 @@ export function AdminConsoleClient() {
           {activeTab === 'overview' && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className={`rounded-2xl border p-4 ${card}`}>
-                  <p className={`text-[11px] font-bold uppercase ${muted}`}>Orders Today</p>
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_58%,#1677FF_100%)] border border-[#00D9FF]/35 text-white p-4 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase text-[#BAE6FD]">Orders Today</p>
                   <p className="text-2xl font-extrabold mt-1 slashed-zero">{INITIAL_ORDERS.length}</p>
-                  <p className="text-xs text-[#22C55E] font-semibold mt-0.5">{deliveredCount} delivered</p>
+                  <p className="text-xs text-[#00D9FF] font-semibold mt-0.5">{deliveredCount} delivered</p>
                 </div>
-                <div className={`rounded-2xl border p-4 ${card}`}>
-                  <p className={`text-[11px] font-bold uppercase ${muted}`}>GB Sold Today</p>
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#1677FF_0%,#00A6FF_100%)] text-white p-4 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase text-white/85">GB Sold Today</p>
                   <p className="text-2xl font-extrabold mt-1 slashed-zero">{totalGbToday} GB</p>
-                  <p className={`text-xs mt-0.5 ${muted}`}>All-time: 0 GB</p>
+                  <p className="text-xs mt-0.5 text-white/85">All-time: 0 GB</p>
                 </div>
-                <div className={`rounded-2xl border p-4 ${card}`}>
-                  <p className={`text-[11px] font-bold uppercase ${muted}`}>Gross Revenue</p>
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10B981_100%)] text-white p-4 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase text-white/85">Gross Revenue</p>
                   <p className="text-2xl font-extrabold mt-1 slashed-zero">{formatGHS(totalRev)}</p>
-                  <p className={`text-xs mt-0.5 ${muted}`}>Paystack &amp; MoMo</p>
+                  <p className="text-xs mt-0.5 text-white/85">Paystack &amp; MoMo</p>
                 </div>
-                <div className={`rounded-2xl border p-4 ${card}`}>
-                  <p className={`text-[11px] font-bold uppercase ${muted}`}>Net Profit</p>
-                  <p className="text-2xl font-extrabold text-[#22C55E] mt-1 slashed-zero">+{formatGHS(totalProfit)}</p>
-                  <p className={`text-xs mt-0.5 ${muted}`}>After wholesale cost</p>
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#F59E0B_0%,#FFCC00_100%)] text-[#071B3A] p-4 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase text-[#071B3A]/80">Net Profit</p>
+                  <p className="text-2xl font-extrabold mt-1 slashed-zero">+{formatGHS(totalProfit)}</p>
+                  <p className="text-xs mt-0.5 text-[#071B3A]/80 font-semibold">After wholesale cost</p>
                 </div>
               </div>
 

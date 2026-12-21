@@ -52,6 +52,10 @@ export function SiteHeader() {
     { href: '/agent', label: 'Agent Portal', icon: ShieldCheck },
   ];
 
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
