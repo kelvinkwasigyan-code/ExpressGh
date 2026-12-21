@@ -172,7 +172,11 @@ export function BuyPageClient() {
         setSelectedNetwork(net);
       });
     } else if (params.get('tab') === 'digital') {
-      queueMicrotask(() => setActiveTab('DIGITAL'));
+      const filterParam = params.get('filter');
+      queueMicrotask(() => {
+        setActiveTab('DIGITAL');
+        if (filterParam === 'mashup') setDigitalFilter('mashup');
+      });
     }
 
     const psRef = params.get('reference') || params.get('trxref');

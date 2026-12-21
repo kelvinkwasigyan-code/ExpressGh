@@ -27,6 +27,13 @@ const SLIDES = [
     cta: 'Buy Checkers & TV',
     href: '/buy?tab=digital',
   },
+  {
+    id: 'mtn-mashup',
+    image: '/hero-mashup.jpg',
+    alt: 'NEW MTN MashUp Packs - Data, calls and SMS in one pack',
+    cta: 'Buy MTN MashUp',
+    href: '/buy?tab=digital&filter=mashup',
+  },
 ];
 
 export function HomeHeroCarousel() {
