@@ -359,26 +359,49 @@ export function AgentDashboardClient() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_55%,#1677FF_100%)] border border-[#00D9FF]/35 text-white p-4 shadow-sm shadow-[#1677FF]/20">
-                  <p className="text-[11px] font-semibold text-[#BAE6FD] uppercase">Stock API Wallet</p>
-                  <p className="text-2xl font-extrabold mt-1 tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>
-                  <p className="text-[11px] text-[#00D9FF] mt-1 font-semibold">Shared stock &bull; 0 deposit</p>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_58%,#1677FF_100%)] border border-[#00D9FF]/40 text-white p-4 shadow-md shadow-[#1677FF]/20 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold text-[#BAE6FD] uppercase tracking-wider">Stock API Wallet</p>
+                    <span className="w-7 h-7 rounded-lg bg-white/15 text-[#00D9FF] flex items-center justify-center shrink-0">
+                      <Wallet className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>
+                  <p className="text-[11px] text-[#00D9FF] font-semibold">Shared stock &bull; 0 deposit</p>
                 </div>
-                <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
-                  <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Total Sales</p>
-                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 0.00</p>
-                  <p className="text-[11px] text-slate-500 mt-1 font-medium">No sales yet</p>
+
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#1677FF_0%,#00A6FF_100%)] text-white p-4 shadow-md shadow-[#1677FF]/20 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold text-white/85 uppercase tracking-wider">Total Sales</p>
+                    <span className="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
+                      <DollarSign className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">GHS 0.00</p>
+                  <p className="text-[11px] text-white/85 font-semibold">No sales yet</p>
                 </div>
-                <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
-                  <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Net Profit</p>
-                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">GHS 0.00</p>
-                  <p className="text-[11px] text-slate-500 mt-1 font-medium">Available to withdraw</p>
+
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10B981_100%)] text-white p-4 shadow-md shadow-emerald-600/20 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold text-white/85 uppercase tracking-wider">Net Profit</p>
+                    <span className="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
+                      <BarChart3 className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">GHS 0.00</p>
+                  <p className="text-[11px] text-white/85 font-semibold">Available to withdraw</p>
                 </div>
-                <div className="rounded-2xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F2F8FF_100%)] border border-[#1677FF]/20 p-4">
-                  <p className="text-[11px] font-semibold text-[#145DA0] uppercase">Active Customers</p>
-                  <p className="text-2xl font-extrabold text-[#071B3A] mt-1 tabular-nums slashed-zero">0</p>
-                  <p className="text-[11px] text-[#1677FF] mt-1 font-semibold">Ready for orders</p>
+
+                <div className="rounded-2xl bg-[linear-gradient(135deg,#F59E0B_0%,#FFCC00_100%)] text-[#071B3A] p-4 shadow-md shadow-amber-500/20 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold text-[#071B3A]/80 uppercase tracking-wider">Active Customers</p>
+                    <span className="w-7 h-7 rounded-lg bg-[#071B3A]/12 text-[#071B3A] flex items-center justify-center shrink-0">
+                      <Users className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">0</p>
+                  <p className="text-[11px] text-[#071B3A]/80 font-bold">Ready for orders</p>
                 </div>
               </div>
 
