@@ -50,9 +50,8 @@ export default function HomePage() {
       {/* Homepage Hero Carousel */}
       <HomeHeroCarousel />
 
-      {/* Our Data Bundles + Why Choose Us */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-8 rounded-[26px] bg-white/95 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] space-y-5">
+      {/* Our Data Bundles */}
+      <section className="rounded-[26px] bg-white/95 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] space-y-5">
           <div className="flex items-center justify-center gap-3">
             <span className="h-[1px] flex-1 max-w-[90px] bg-gradient-to-r from-transparent to-[#1677FF]/50" />
             <h2 className="text-lg sm:text-xl font-extrabold text-[#071B3A] whitespace-nowrap">
@@ -118,37 +117,6 @@ export default function HomePage() {
               );
             })}
           </div>
-        </div>
-
-        <div className="lg:col-span-4 rounded-[26px] bg-white/95 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] flex flex-col justify-between gap-5">
-          <div className="space-y-4">
-            <h2 className="text-lg font-extrabold text-[#071B3A] text-center lg:text-left">
-              Why Choose Us?
-            </h2>
-            <ul className="grid grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs sm:text-sm font-semibold text-[#071B3A]">
-              {[
-                'Instant Delivery',
-                'Best Prices',
-                '100% Secure',
-                '24/7 Support',
-              ].map((benefit) => (
-                <li key={benefit} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <a
-            href={BRAND_INFO.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition-all active:scale-[0.98]"
-          >
-            Contact Us
-          </a>
-        </div>
       </section>
 
       {/* Dedicated Quick Action Bar (Moved out of Banner) */}
@@ -460,6 +428,30 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="rounded-[26px] bg-white/95 backdrop-blur-xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_10px_30px_rgba(7,27,58,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold text-[#071B3A]">Why Choose Us?</h2>
+          <ul className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-5 text-xs sm:text-sm font-semibold text-[#071B3A]">
+            {['Instant Delivery', 'Best Prices', '100% Secure', '24/7 Support'].map((benefit) => (
+              <li key={benefit} className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <a
+          href={BRAND_INFO.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition-all active:scale-[0.98] shrink-0"
+        >
+          Contact Us
+        </a>
       </section>
     </div>
   );
