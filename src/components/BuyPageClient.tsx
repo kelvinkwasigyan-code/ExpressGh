@@ -564,11 +564,6 @@ export function BuyPageClient() {
                     <span className={`text-sm sm:text-base font-extrabold tabular-nums slashed-zero ${theme.price}`}>
                       {formatGHS(price)}
                     </span>
-                    {bundle.promoPrice !== null && tier === 'retail' && (
-                      <span className="text-[11px] font-medium line-through tabular-nums slashed-zero opacity-70">
-                        {formatGHS(bundle.retailPrice)}
-                      </span>
-                    )}
                   </div>
                 </button>
               );
