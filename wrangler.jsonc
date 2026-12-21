@@ -8,6 +8,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "vars": {
+    "BUNDLE_SERVER_BASE_URL": "https://bundleserver.com/api/v1"
+  },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
