@@ -182,6 +182,14 @@ export function AgentDashboardClient() {
   const [totalSales, setTotalSales] = useState(0);
   const [netProfit, setNetProfit] = useState(0);
   const [activeCustomers, setActiveCustomers] = useState(0);
+  const [channelJoined, setChannelJoined] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('xdg_channel_joined') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     let active = true;
@@ -213,11 +221,20 @@ export function AgentDashboardClient() {
       const detail = (e as CustomEvent<NavSectionId>).detail;
       if (detail) setActiveSection(detail);
     };
+    const handleChannelSync = () => {
+      try {
+        setChannelJoined(window.localStorage.getItem('xdg_channel_joined') === '1');
+      } catch {
+        // ignore
+      }
+    };
     window.addEventListener('xdg:agent-section', handleSectionEvent);
+    window.addEventListener('xdg:channel-joined-changed', handleChannelSync);
 
     return () => {
       active = false;
       window.removeEventListener('xdg:agent-section', handleSectionEvent);
+      window.removeEventListener('xdg:channel-joined-changed', handleChannelSync);
     };
   }, []);
   const dataProducts = useMemo(
@@ -283,6 +300,52 @@ export function AgentDashboardClient() {
   }
   return (
     <div className="min-h-svh bg-[linear-gradient(180deg,#EAF4FF_0%,#F3F6FA_45%,#F3F6FA_100%)] text-[#071B3A] overflow-x-hidden">
+      {!channelJoined && (
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
+          <div className="rounded-2xl bg-white/90 backdrop-blur-xl border border-[#16A34A]/25 shadow-xs px-4 py-2.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Image
+                src="/whatsapp.png"
+                alt="WhatsApp Channel"
+                width={24}
+                height={24}
+                className="w-6 h-6 object-contain shrink-0"
+              />
+              <p className="text-xs font-semibold text-[#071B3A] truncate">
+                Join our WhatsApp Channel for instant restocks &amp; agent promo drops
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={BRAND_INFO.whatsappChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold whitespace-nowrap transition-colors"
+              >
+                Join Channel
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                aria-label="Dismiss WhatsApp channel banner"
+                onClick={() => {
+                  setChannelJoined(true);
+                  try {
+                    window.localStorage.setItem('xdg_channel_joined', '1');
+                    window.dispatchEvent(new CustomEvent('xdg:channel-joined-changed'));
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="p-1.5 rounded-full text-slate-400 hover:text-[#071B3A] hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col md:flex-row gap-5 items-start">
         <div className="w-full md:hidden flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
           <div className="min-w-0">
