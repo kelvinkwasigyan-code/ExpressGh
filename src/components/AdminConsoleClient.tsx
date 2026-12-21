@@ -213,41 +213,14 @@ export function AdminConsoleClient() {
           </div>
         </div>
 
-        {/* Mobile Hamburger Drawer */}
+        {/* Mobile Hamburger Drawer (Controls & Quick Links) */}
         {mobileMenuOpen && (
           <div className={`lg:hidden border-t px-4 py-3 space-y-3 ${dark ? 'bg-[#071B3A] border-[#145DA0]/40' : 'bg-white border-slate-200'}`}>
-            <div className="grid grid-cols-2 gap-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(item.id);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
-                      active
-                        ? 'bg-[linear-gradient(135deg,#1677FF_0%,#00B4FF_100%)] text-white'
-                        : `${subSurface} ${muted}`
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      {item.label}
-                    </span>
-                    {typeof item.badge === 'number' && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-black/10 text-[10px] font-extrabold">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/20">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/15 border border-[#16A34A]/35 text-[#16A34A] text-[11px] font-bold whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                System Online
+              </span>
               <button
                 type="button"
                 onClick={() => setDark((d) => !d)}
@@ -256,6 +229,14 @@ export function AdminConsoleClient() {
                 {dark ? <Sun className="w-3.5 h-3.5 text-[#FFCC00]" /> : <Moon className="w-3.5 h-3.5 text-[#1677FF]" />}
                 {dark ? 'Light Mode' : 'Dark Mode'}
               </button>
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/20">
+              <a
+                href="/buy"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap ${subSurface}`}
+              >
+                View Storefront
+              </a>
               <button
                 type="button"
                 onClick={() => {
