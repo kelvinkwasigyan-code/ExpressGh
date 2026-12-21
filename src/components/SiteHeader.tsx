@@ -88,23 +88,53 @@ export function SiteHeader() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">
-            {links.map((item) => {
-              const active = pathname === item.href;
-              return (
+            {pathname?.startsWith('/agent/dashboard') ? (
+              <>
+                {[
+                  { id: 'dashboard', label: 'Dashboard' },
+                  { id: 'products', label: 'Products' },
+                  { id: 'transactions', label: 'Transactions' },
+                  { id: 'withdrawals', label: 'Withdrawals' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent('xdg:agent-section', { detail: item.id })
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-semibold text-slate-600 hover:bg-[#1677FF]/10 hover:text-[#1677FF] whitespace-nowrap transition-all duration-200"
+                  >
+                    {item.label}
+                  </button>
+                ))}
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
-                    active
-                      ? 'bg-[#071B3A] text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-200/60 hover:text-[#071B3A]'
-                  }`}
+                  href="/buy?tier=agent"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-semibold text-slate-600 hover:bg-[#1677FF]/10 hover:text-[#1677FF] whitespace-nowrap transition-all duration-200"
                 >
-                  {item.href === '/' && <Home className="w-3.5 h-3.5 shrink-0" />}
-                  {item.label}
+                  Agent Store
                 </Link>
-              );
-            })}
+              </>
+            ) : (
+              links.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
+                      active
+                        ? 'bg-[#071B3A] text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-slate-200/60 hover:text-[#071B3A]'
+                    }`}
+                  >
+                    {item.href === '/' && <Home className="w-3.5 h-3.5 shrink-0" />}
+                    {item.label}
+                  </Link>
+                );
+              })
+            )}
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">

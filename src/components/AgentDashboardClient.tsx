@@ -212,8 +212,15 @@ export function AgentDashboardClient() {
         // Keep zero fallback on error
       });
 
+    const handleSectionEvent = (e: Event) => {
+      const detail = (e as CustomEvent<NavSectionId>).detail;
+      if (detail) setActiveSection(detail);
+    };
+    window.addEventListener('xdg:agent-section', handleSectionEvent);
+
     return () => {
       active = false;
+      window.removeEventListener('xdg:agent-section', handleSectionEvent);
     };
   }, []);
   const dataProducts = useMemo(
