@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Clock,
-  Activity,
 } from 'lucide-react';
 import { BUNDLES, formatGHS, type DataOrder } from '@/lib/store';
 
@@ -40,7 +39,6 @@ export function AdminConsoleClient() {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [orders, setOrders] = useState<DataOrder[]>([]);
   const [stockBalance, setStockBalance] = useState<number>(0);
-  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
   const [orderSearch, setOrderSearch] = useState('');
   const [orderFilter, setOrderFilter] = useState<OrderFilter>('all');
 
@@ -48,13 +46,12 @@ export function AdminConsoleClient() {
     setLoading(true);
     setAuthError(null);
     try {
-      const [overviewRes, pricingRes, statusRes] = await Promise.all([
+      const [overviewRes, pricingRes] = await Promise.all([
         fetch('/api/admin/overview', {
           headers: { 'x-admin-pin': adminPin },
           cache: 'no-store',
         }),
         fetch('/api/pricing', { cache: 'no-store' }),
-        fetch('/api/delivery-status?network=YELLO', { cache: 'no-store' }),
       ]);
 
       if (overviewRes.status === 401) {
@@ -70,10 +67,6 @@ export function AdminConsoleClient() {
       if (pricingRes.ok) {
         const pr = await pricingRes.json();
         if (typeof pr.walletBalance === 'number') setStockBalance(pr.walletBalance);
-      }
-      if (statusRes.ok) {
-        const st = await statusRes.json();
-        setApiOnline(Boolean(st.apiOnline));
       }
       setUnlocked(true);
       return true;
@@ -202,16 +195,6 @@ export function AdminConsoleClient() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold whitespace-nowrap ${
-                apiOnline
-                  ? 'bg-[#16A34A]/10 border-[#16A34A]/25 text-[#15803D]'
-                  : 'bg-slate-100 border-slate-200 text-slate-600'
-              }`}
-            >
-              <Activity className="w-3 h-3" />
-              {apiOnline ? 'Bundle Server Online' : 'API Standby'}
-            </span>
             <button
               type="button"
               onClick={() => void loadConsoleData(pin)}
