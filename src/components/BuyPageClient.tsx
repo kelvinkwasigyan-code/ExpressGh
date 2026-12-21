@@ -63,7 +63,6 @@ const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string 
   { key: 'airtime', label: 'Airtime' },
   { key: 'result_checker', label: 'WAEC / BECE' },
   { key: 'tv_subscription', label: 'TV' },
-  { key: 'gift_card', label: 'Gift Cards' },
 ];
 
 const NETWORK_CARD_THEME: Record<

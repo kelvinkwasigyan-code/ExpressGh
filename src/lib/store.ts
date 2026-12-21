@@ -129,7 +129,6 @@ export const BUNDLES: DataBundle[] = [
   { id: 'dstv-compact', bundleCode: 'DSTV-COMPACT', network: 'OTHER', networkLabel: 'DStv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'DStv Compact Monthly', validity: '30 Days', retailPrice: 275.0, agentPrice: 268.0, promoPrice: null, requiresSmartcard: true, image: '/dstv.png' },
   { id: 'gotv-jolli', bundleCode: 'GOTV-JOLLI', network: 'OTHER', networkLabel: 'GOtv', category: 'tv_subscription', volumeLabel: '1 Month', title: 'GOtv Jolli Monthly', validity: '30 Days', retailPrice: 115.0, agentPrice: 110.0, promoPrice: null, requiresSmartcard: true, image: '/gotv.jpg' },
   { id: 'startimes-smart', bundleCode: 'STARTIMES-SMART', network: 'OTHER', networkLabel: 'StarTimes', category: 'tv_subscription', volumeLabel: '1 Month', title: 'StarTimes Smart Monthly', validity: '30 Days', retailPrice: 85.0, agentPrice: 80.0, promoPrice: null, requiresSmartcard: true, image: '/startimes.jpg' },
-  { id: 'giftcard-25', bundleCode: 'GIFTCARD-10', network: 'OTHER', networkLabel: 'Digital Apps', category: 'gift_card', volumeLabel: '$10 Code', title: 'App Store / Gift Card', validity: 'Instant', retailPrice: 165.0, agentPrice: 158.0, promoPrice: null },
 ];
 
 const MTN_PREFIXES = ['024', '054', '055', '059', '053'];
