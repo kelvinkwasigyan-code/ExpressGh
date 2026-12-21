@@ -107,10 +107,7 @@ export function AgentDashboardClient() {
 
   const [promoCodeInput, setPromoCodeInput] = useState('XPRESS5');
   const [promoDiscountInput, setPromoDiscountInput] = useState('5');
-  const [promoCodes, setPromoCodes] = useState([
-    { code: 'KWESI10', discount: '10%', uses: 18 },
-    { code: 'FESTIVE5', discount: '5%', uses: 9 },
-  ]);
+  const [promoCodes, setPromoCodes] = useState<{ code: string; discount: string; uses: number }[]>([]);
   const [customPrices, setCustomPrices] = useState<Record<string, number>>(() => {
     if (typeof window === 'undefined') return {};
     try {
@@ -720,7 +717,7 @@ export function AgentDashboardClient() {
             <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
               <h2 className="text-lg font-extrabold text-[#071B3A]">Withdrawals</h2>
               <p className="text-xs sm:text-sm text-slate-600 slashed-zero">
-                Available profit balance: <strong>GHS 214.50</strong>
+                Available profit balance: <strong>{formatGHS(netProfit)}</strong>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
@@ -849,15 +846,17 @@ export function AgentDashboardClient() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl bg-[#F3F6FA] p-4">
                   <p className="text-[11px] text-slate-500 uppercase font-bold">Gross Volume</p>
-                  <p className="text-xl font-extrabold mt-1 slashed-zero">GHS 1,420.00</p>
+                  <p className="text-xl font-extrabold mt-1 slashed-zero">{formatGHS(totalSales)}</p>
                 </div>
                 <div className="rounded-2xl bg-[#F3F6FA] p-4">
                   <p className="text-[11px] text-slate-500 uppercase font-bold">Wholesale Cost</p>
-                  <p className="text-xl font-extrabold mt-1 slashed-zero">GHS 1,205.50</p>
+                  <p className="text-xl font-extrabold mt-1 slashed-zero">
+                    {formatGHS(Math.max(0, totalSales - netProfit))}
+                  </p>
                 </div>
                 <div className="rounded-2xl bg-[#F3F6FA] p-4">
                   <p className="text-[11px] text-slate-500 uppercase font-bold">Net Margin</p>
-                  <p className="text-xl font-extrabold text-[#16A34A] mt-1 slashed-zero">GHS 214.50</p>
+                  <p className="text-xl font-extrabold text-[#16A34A] mt-1 slashed-zero">{formatGHS(netProfit)}</p>
                 </div>
               </div>
             </div>
@@ -870,28 +869,28 @@ export function AgentDashboardClient() {
                 <div>
                   <div className="flex justify-between font-bold mb-1">
                     <span>MTN Data Bundles</span>
-                    <span className="slashed-zero">68%</span>
+                    <span className="slashed-zero">0%</span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full w-[68%] bg-[#FFCC00] rounded-full" />
+                    <div className="h-full w-0 bg-[#FFCC00] rounded-full" />
                   </div>
                 </div>
                 <div>
                   <div className="flex justify-between font-bold mb-1">
                     <span>Telecel Data Bundles</span>
-                    <span className="slashed-zero">20%</span>
+                    <span className="slashed-zero">0%</span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full w-[20%] bg-[#E11D48] rounded-full" />
+                    <div className="h-full w-0 bg-[#E11D48] rounded-full" />
                   </div>
                 </div>
                 <div>
                   <div className="flex justify-between font-bold mb-1">
                     <span>AirtelTigo &amp; Digital</span>
-                    <span className="slashed-zero">12%</span>
+                    <span className="slashed-zero">0%</span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full w-[12%] bg-[#1677FF] rounded-full" />
+                    <div className="h-full w-0 bg-[#1677FF] rounded-full" />
                   </div>
                 </div>
               </div>
@@ -905,8 +904,8 @@ export function AgentDashboardClient() {
                 Invite sub-agents under your store network and earn commissions on their bundle volume.
               </p>
               <div className="rounded-2xl bg-[#F3F6FA] p-4 flex items-center justify-between gap-3 text-xs">
-                <span className="font-semibold text-[#071B3A]">2 Active Sub-Agents</span>
-                <span className="font-bold text-[#16A34A] slashed-zero">+GHS 42.00 Commission</span>
+                <span className="font-semibold text-[#071B3A]">0 Active Sub-Agents</span>
+                <span className="font-bold text-[#16A34A] slashed-zero">+GHS 0.00 Commission</span>
               </div>
             </div>
           )}
