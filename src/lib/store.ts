@@ -116,7 +116,6 @@ export const BUNDLES: DataBundle[] = [
   { id: 'at-50gb', bundleCode: 'AT-50GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '50GB', title: 'AirtelTigo 50GB BigTime', validity: 'Non-Expiry', retailPrice: 195.0, agentPrice: 182.0, promoPrice: 178.0 },
 
   // 90 Day Validity
-  { id: 'mtn-90d-15gb', bundleCode: 'MTN-90D-15GB', network: 'YELLO', networkLabel: 'MTN', category: '90_day_data', volumeLabel: '15GB', title: 'MTN 15GB (90-Day)', validity: '90 Days', retailPrice: 68.0, agentPrice: 62.0, promoPrice: null },
   { id: 'tel-90d-25gb', bundleCode: 'TEL-90D-25GB', network: 'TELECEL', networkLabel: 'Telecel', category: '90_day_data', volumeLabel: '25GB', title: 'Telecel 25GB (90-Day)', validity: '90 Days', retailPrice: 98.0, agentPrice: 90.0, promoPrice: null },
 
   // Mashup
