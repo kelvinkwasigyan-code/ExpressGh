@@ -61,7 +61,6 @@ const DIGITAL_CATEGORIES: { key: 'ALL_DIGITAL' | ProductCategory; label: string 
   { key: 'ALL_DIGITAL', label: 'All' },
   { key: 'mashup', label: 'Mashup' },
   { key: 'airtime', label: 'Airtime' },
-  { key: 'bulk_sms', label: 'Bulk SMS' },
   { key: 'result_checker', label: 'WAEC / BECE' },
   { key: 'tv_subscription', label: 'TV' },
   { key: 'gift_card', label: 'Gift Cards' },
@@ -491,13 +490,13 @@ export function BuyPageClient() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     {bundle.image ? (
-                      <div className="h-11 px-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
+                      <div className="h-14 px-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
                         <Image
                           src={bundle.image}
                           alt={bundle.networkLabel}
-                          width={96}
-                          height={36}
-                          className="h-7 w-auto max-w-[92px] object-contain"
+                          width={130}
+                          height={44}
+                          className="h-10 w-auto max-w-[130px] object-contain"
                         />
                       </div>
                     ) : (

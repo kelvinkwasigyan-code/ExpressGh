@@ -119,11 +119,10 @@ export const BUNDLES: DataBundle[] = [
   { id: 'tel-90d-25gb', bundleCode: 'TEL-90D-25GB', network: 'TELECEL', networkLabel: 'Telecel', category: '90_day_data', volumeLabel: '25GB', title: 'Telecel 25GB (90-Day)', validity: '90 Days', retailPrice: 98.0, agentPrice: 90.0, promoPrice: null },
 
   // Mashup
-  { id: 'mashup-mtn-1', bundleCode: 'MTN-MASHUP-1', network: 'YELLO', networkLabel: 'MTN', category: 'mashup', volumeLabel: 'Mashup', title: 'MTN Mashup Data + Voice', validity: '30 Days', retailPrice: 15.0, agentPrice: 13.5, promoPrice: null },
+  { id: 'mashup-mtn-1', bundleCode: 'MTN-MASHUP-1', network: 'YELLO', networkLabel: 'MTN', category: 'mashup', volumeLabel: 'Mashup', title: 'MTN Mashup Data + Voice', validity: '30 Days', retailPrice: 15.0, agentPrice: 13.5, promoPrice: null, image: '/networks/mtn.jpg' },
 
-  // Airtime & Bulk SMS
+  // Airtime
   { id: 'airtime-10', bundleCode: 'AIRTIME-10', network: 'OTHER', networkLabel: 'All Networks', category: 'airtime', volumeLabel: 'GHS 10', title: 'Instant Airtime Top-Up', validity: 'Instant', retailPrice: 10.0, agentPrice: 9.6, promoPrice: null },
-  { id: 'bulksms-500', bundleCode: 'BULKSMS-500', network: 'OTHER', networkLabel: 'Bulk SMS', category: 'bulk_sms', volumeLabel: '500 SMS', title: 'Agent SMS to Customers (500)', validity: 'No Expiry', retailPrice: 35.0, agentPrice: 28.0, promoPrice: null },
 
   // WAEC / BECE, TV & Gift Cards
   { id: 'waec-checker', bundleCode: 'WAEC', network: 'OTHER', networkLabel: 'WAEC / BECE', category: 'result_checker', volumeLabel: '1 PIN', title: 'WAEC / BECE Result Checker', validity: 'Instant PIN', retailPrice: 20.0, agentPrice: 17.5, promoPrice: null },
