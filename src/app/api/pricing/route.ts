@@ -17,8 +17,8 @@ export async function GET() {
         bsFetchBundles().catch(() => null),
         bsFetchWalletBalance().catch(() => null),
       ]);
-      if (bundlesRes?.ok) {
-        wholesaleBundles = bundlesRes.data;
+      if (bundlesRes) {
+        wholesaleBundles = bundlesRes;
       }
       if (walletRes?.ok && typeof walletRes.balance === 'number') {
         stockWalletBalance = walletRes.balance;

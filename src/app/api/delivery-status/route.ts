@@ -62,7 +62,7 @@ export async function GET(request: Request) {
     try {
       const res = await bsFetchBundles();
       latencyMs = Date.now() - started;
-      apiOnline = res.ok;
+      apiOnline = Boolean(res);
     } catch {
       latencyMs = Date.now() - started;
       apiOnline = false;
