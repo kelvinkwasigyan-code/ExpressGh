@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
-const DAILY_ORDER_TIERS = ['10–25', '50', '100', '250+'] as const;
+const DAILY_ORDER_TIERS = ['10â€“25', '50', '100', '250+'] as const;
 const GHANA_REGIONS = [
   'Greater Accra',
   'Ashanti',
@@ -201,7 +201,7 @@ export function AgentAuthClient() {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <Link
-            href="/buy"
+            href="/store"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3F6FA] hover:bg-slate-200/70 text-xs font-semibold text-[#071B3A] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -457,7 +457,7 @@ export function AgentAuthClient() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               minLength={6}
               className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
               required

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+﻿import Image from 'next/image';
 import Link from 'next/link';
 import { HomeHeroCarousel } from '@/components/HomeHeroCarousel';
 import {
@@ -25,21 +25,21 @@ const HOME_NETWORK_PACKAGES = [
     network: 'YELLO' as const,
     name: 'MTN',
     logo: '/networks/mtn.jpg',
-    href: '/buy?network=YELLO',
+    href: '/store',
     ringClass: 'hover:border-[#FFCC00] focus-visible:ring-[#FFCC00]',
   },
   {
     network: 'TELECEL' as const,
     name: 'Telecel',
     logo: '/networks/telecel.jpg',
-    href: '/buy?network=TELECEL',
+    href: '/store',
     ringClass: 'hover:border-[#E11D48]/60 focus-visible:ring-[#E11D48]',
   },
   {
     network: 'AIRTELTIGO' as const,
     name: 'AirtelTigo',
     logo: '/networks/at.png',
-    href: '/buy?network=AIRTELTIGO',
+    href: '/store',
     ringClass: 'hover:border-[#1677FF]/60 focus-visible:ring-[#1677FF]',
   },
 ];
@@ -132,7 +132,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
           <Link
-            href="/buy"
+            href="/store"
             className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow-md shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
           >
             Buy Data Now
@@ -343,7 +343,7 @@ export default function HomePage() {
             </p>
           </div>
           <Link
-            href="/buy"
+            href="/store"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1677FF] hover:text-[#145DA0] whitespace-nowrap transition-colors"
           >
             Track or Buy Now
@@ -415,7 +415,7 @@ export default function HomePage() {
 
         <div className="rounded-2xl bg-[#071B3A] text-white px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <p className="text-slate-200 font-medium">
-            Orders are never lost — track live progress anytime with your phone number or reference.
+            Orders are never lost â€” track live progress anytime with your phone number or reference.
             Failed orders are refunded automatically.
           </p>
           <div className="flex items-center gap-3 shrink-0 font-bold">

@@ -2,14 +2,12 @@ import { NextResponse } from 'next/server';
 import { BUNDLES, createDataOrder, type DataOrder } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 import {
+  bsFetchWalletBalance,
   bsPlaceCheckerOrder,
   bsPlaceDataOrder,
   isBundleServerConfigured,
 } from '@/lib/bundle-server';
-import {
-  sendAdminOrderAlert,
-  sendCustomerOrderReceiptEmail,
-} from '@/lib/resend';
+import { evaluateStockWalletBalance, notifyNewOrder } from '@/lib/notifications';
 
 export async function POST(request: Request) {
   try {
@@ -118,9 +116,25 @@ export async function POST(request: Request) {
       }
     }
 
+    const agentName = String(body?.agentName || customerName || '').trim();
     await Promise.allSettled([
-      sendAdminOrderAlert(order),
-      customerEmail ? sendCustomerOrderReceiptEmail(order, customerEmail) : Promise.resolve(),
+      notifyNewOrder({
+        order,
+        agentName: tier === 'agent' ? agentName || undefined : undefined,
+        customerEmail: customerEmail || undefined,
+      }),
+      (async () => {
+        if (isBundleServerConfigured()) {
+          const wRes = await bsFetchWalletBalance().catch(() => null);
+          if (wRes?.ok && typeof wRes.balance === 'number') {
+            await evaluateStockWalletBalance(wRes.balance);
+            return;
+          }
+        }
+        if (typeof result.walletBalance === 'number') {
+          await evaluateStockWalletBalance(result.walletBalance);
+        }
+      })(),
     ]);
 
     return NextResponse.json({

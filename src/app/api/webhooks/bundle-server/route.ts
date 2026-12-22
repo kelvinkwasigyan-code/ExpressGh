@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyBundleServerWebhookSignature } from '@/lib/bundle-server';
-import { sendAdminWebhookStatusAlert } from '@/lib/resend';
+import { notifyWebhookOrderUpdate } from '@/lib/notifications';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
@@ -31,23 +31,36 @@ export async function POST(request: Request) {
           ? 'REFUNDED'
           : null;
 
-    if (mappedStatus && isSupabaseAdminConfigured()) {
+    if (isSupabaseAdminConfigured()) {
       const admin = createAdminClient();
       await admin
-        .from('orders')
-        .update({
-          status: mappedStatus,
-          updated_at: new Date().toISOString(),
+        .from('webhook_logs')
+        .insert({
+          provider: 'bundle_server',
+          event_type: event || 'unknown',
+          reference,
+          status: mappedStatus || 'received',
+          payload,
         })
-        .eq('reference', reference);
+        .then(() => null, () => null);
+
+      if (mappedStatus) {
+        await admin
+          .from('orders')
+          .update({
+            status: mappedStatus,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('reference', reference);
+      }
     }
 
     if (mappedStatus) {
-      await sendAdminWebhookStatusAlert({
+      await notifyWebhookOrderUpdate({
         reference,
         event,
         status: mappedStatus,
-      }).catch((err) => console.error('Resend webhook alert warning:', err));
+      });
     }
 
     return NextResponse.json({ received: true, event, reference });

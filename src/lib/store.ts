@@ -228,48 +228,7 @@ const globalForStore = globalThis as unknown as {
 };
 
 if (!globalForStore.__expressDataOrders) {
-  globalForStore.__expressDataOrders = [
-    {
-      id: 'ord-seed-1',
-      reference: 'XDG-20261218-4812',
-      phone: '0241234567',
-      network: 'YELLO',
-      bundleId: 'mtn-5gb',
-      bundleTitle: 'MTN 5GB 90-Day',
-      volumeLabel: '5GB',
-      tier: 'retail',
-      unitPrice: 23.0,
-      gatewayFee: 0.46,
-      totalPaid: 23.46,
-      method: 'momo',
-      status: 'DELIVERED',
-      batchId: 'B-9041',
-      portalId: 'PT-221',
-      position: 0,
-      portal: 'Group Share API',
-      createdAt: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
-    },
-    {
-      id: 'ord-seed-2',
-      reference: 'XDG-20261218-7731',
-      phone: '0549876543',
-      network: 'YELLO',
-      bundleId: 'mtn-10gb',
-      bundleTitle: 'MTN 10GB 90-Day',
-      volumeLabel: '10GB',
-      tier: 'agent',
-      unitPrice: 44.0,
-      gatewayFee: 0,
-      totalPaid: 44.0,
-      method: 'wallet',
-      status: 'PROCESSING',
-      batchId: 'B-9045',
-      portalId: 'PT-229',
-      position: 2,
-      portal: 'Group Share API',
-      createdAt: new Date(Date.now() - 1000 * 60 * 4).toISOString(),
-    },
-  ];
+  globalForStore.__expressDataOrders = [];
 }
 
 if (typeof globalForStore.__expressDataWallet !== 'number') {

@@ -8,7 +8,7 @@ import { BRAND_INFO } from '@/lib/store';
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname?.startsWith('/agent')) {
+  if (pathname?.startsWith('/agent') || pathname?.startsWith('/Dagodzoisxpressdataghadmin')) {
     return null;
   }
 
@@ -18,7 +18,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Brand */}
           <div className="md:col-span-5 space-y-2.5">
-            <Link href="/buy" className="inline-flex items-center">
+            <Link href="/store" className="inline-flex items-center">
               <div className="bg-white rounded-xl px-3 py-1.5 shadow-xs">
                 <Image
                   src="/logo.png"
@@ -44,7 +44,7 @@ export function SiteFooter() {
               <Link href="/" className="hover:text-[#00D9FF] transition-colors">
                 Home
               </Link>
-              <Link href="/buy" className="hover:text-[#00D9FF] transition-colors">
+              <Link href="/store" className="hover:text-[#00D9FF] transition-colors">
                 Data Store
               </Link>
               <Link href="/agent" className="hover:text-[#00D9FF] transition-colors">

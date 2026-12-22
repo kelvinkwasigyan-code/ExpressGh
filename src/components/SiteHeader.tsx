@@ -23,6 +23,22 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
+  const [noticeBanner, setNoticeBanner] = useState<{
+    enabled?: boolean;
+    message?: string;
+    type?: 'info' | 'warning';
+    linkLabel?: string;
+    linkUrl?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/storefront-notice', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.banner) setNoticeBanner(d.banner);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -48,17 +64,38 @@ export function SiteHeader() {
 
   const links = [
     { href: '/', label: 'Home', icon: Home },
-    { href: '/buy', label: 'Store', icon: ShoppingBag },
+    { href: '/store', label: 'Store', icon: ShoppingBag },
     { href: '/agent', label: 'Agent Portal', icon: ShieldCheck },
   ];
 
-  if (pathname?.startsWith('/admin')) {
+  if (pathname?.startsWith('/Dagodzoisxpressdataghadmin')) {
     return null;
   }
 
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl text-[#071B3A] border-b border-slate-200/70">
+        {noticeBanner?.enabled && noticeBanner.message && (
+          <div
+            className={`px-4 py-1.5 text-center text-xs font-bold ${
+              noticeBanner.type === 'warning'
+                ? 'bg-amber-400 text-[#071B3A]'
+                : 'bg-[#1677FF] text-white'
+            }`}
+          >
+            <span>{noticeBanner.message}</span>
+            {noticeBanner.linkLabel && noticeBanner.linkUrl && (
+              <a
+                href={noticeBanner.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-2 underline font-extrabold"
+              >
+                {noticeBanner.linkLabel}
+              </a>
+            )}
+          </div>
+        )}
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -114,7 +151,7 @@ export function SiteHeader() {
                   </button>
                 ))}
                 <Link
-                  href="/buy?tier=agent"
+                  href="/store?tier=agent"
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-semibold text-slate-600 hover:bg-[#1677FF]/10 hover:text-[#1677FF] whitespace-nowrap transition-all duration-200"
                 >
                   Agent Store
@@ -172,7 +209,7 @@ export function SiteHeader() {
             <NotificationBell />
             {pathname === '/' ? (
               <Link
-                href="/buy"
+                href="/store"
                 aria-label="Store"
                 title="Store"
                 className="p-2 rounded-full bg-[#F3F6FA] text-[#071B3A] hover:bg-slate-200/70 transition-colors"

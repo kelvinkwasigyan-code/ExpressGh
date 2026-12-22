@@ -1,26 +1,57 @@
 import { NextResponse } from 'next/server';
 import { getRecentOrders } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
+import { requireAdminApi } from '@/lib/admin-auth';
+import { bsFetchWalletBalance, isBundleServerConfigured } from '@/lib/bundle-server';
+import { evaluateStockWalletBalance, getNotificationConfig } from '@/lib/notifications';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const pin = request.headers.get('x-admin-pin')?.trim();
-  const expectedPin = process.env.ADMIN_CONSOLE_PIN?.trim() || '1234';
-  if (pin !== expectedPin) {
-    return NextResponse.json({ error: 'Invalid admin PIN.' }, { status: 401 });
-  }
+  const auth = await requireAdminApi(request);
+  if (!auth.ok) return auth.response;
 
   let orders = getRecentOrders(50);
+  let profiles: Record<string, unknown>[] = [];
+  let products: Record<string, unknown>[] = [];
+  let withdrawals: Record<string, unknown>[] = [];
+  let promoCodes: Record<string, unknown>[] = [];
+  let auditLogs: Record<string, unknown>[] = [];
+  let webhookLogs: Record<string, unknown>[] = [];
+  let platformSettings: Record<string, unknown>[] = [];
+  let notificationLogs: Record<string, unknown>[] = [];
+
+  if (isBundleServerConfigured()) {
+    try {
+      const wRes = await bsFetchWalletBalance().catch(() => null);
+      if (wRes?.ok && typeof wRes.balance === 'number') {
+        await evaluateStockWalletBalance(wRes.balance, { detectDeposit: true });
+      }
+    } catch {
+      // non-blocking
+    }
+  }
+
+  const notificationState = await getNotificationConfig();
 
   if (isSupabaseAdminConfigured()) {
     try {
       const admin = createAdminClient();
-      const { data } = await admin
-        .from('orders')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50);
-      if (data) {
-        orders = data.map((row) => ({
+      const [ordersRes, profilesRes, productsRes, withdrawalsRes, promosRes, auditRes, webhooksRes, settingsRes, notifLogsRes] =
+        await Promise.all([
+          admin.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
+          admin.from('profiles').select('id, email, full_name, phone, role, wallet_balance, created_at').order('created_at', { ascending: false }).limit(100),
+          admin.from('products').select('*').order('sort_order', { ascending: true }),
+          admin.from('withdrawals').select('*').order('created_at', { ascending: false }).limit(50),
+          admin.from('promo_codes').select('*').order('created_at', { ascending: false }).limit(50),
+          admin.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(100),
+          admin.from('webhook_logs').select('*').order('created_at', { ascending: false }).limit(50),
+          admin.from('platform_settings').select('*'),
+          admin.from('notification_logs').select('*').order('created_at', { ascending: false }).limit(50),
+        ]);
+
+      if (ordersRes.data) {
+        orders = ordersRes.data.map((row) => ({
           id: String(row.id),
           reference: String(row.reference),
           phone: String(row.phone),
@@ -41,10 +72,29 @@ export async function GET(request: Request) {
           createdAt: String(row.created_at),
         }));
       }
+      if (profilesRes.data) profiles = profilesRes.data;
+      if (productsRes.data) products = productsRes.data;
+      if (withdrawalsRes.data) withdrawals = withdrawalsRes.data;
+      if (promosRes.data) promoCodes = promosRes.data;
+      if (auditRes.data) auditLogs = auditRes.data;
+      if (webhooksRes.data) webhookLogs = webhooksRes.data;
+      if (settingsRes.data) platformSettings = settingsRes.data;
+      if (notifLogsRes.data) notificationLogs = notifLogsRes.data;
     } catch (err) {
       console.error('Admin overview query warning:', err);
     }
   }
 
-  return NextResponse.json({ orders });
+  return NextResponse.json({
+    orders,
+    profiles,
+    products,
+    withdrawals,
+    promoCodes,
+    auditLogs,
+    webhookLogs,
+    platformSettings,
+    notificationState,
+    notificationLogs,
+  });
 }

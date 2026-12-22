@@ -93,6 +93,15 @@ export function AgentDashboardClient() {
   const router = useRouter();
   const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileNavOpen]);
   const [agentName, setAgentName] = useState('Kwesi Gyan');
   const [agentEmail, setAgentEmail] = useState('agent@xpressdatagh.com');
   const [storeName, setStoreName] = useState('Kwesi Data Hub');
@@ -413,7 +422,7 @@ export function AgentDashboardClient() {
 
               <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
                 <Link
-                  href="/buy?tier=agent"
+                  href="/store?tier=agent"
                   onClick={() => setMobileNavOpen(false)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
                 >
@@ -476,7 +485,7 @@ export function AgentDashboardClient() {
 
           <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
             <Link
-              href="/buy?tier=agent"
+              href="/store?tier=agent"
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
             >
               Quick Buy
@@ -658,7 +667,7 @@ export function AgentDashboardClient() {
                     {copiedSlug ? 'Copied' : 'Copy Link'}
                   </button>
                   <Link
-                    href="/buy?tier=agent"
+                    href="/store?tier=agent"
                     className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
                   >
                     Open
@@ -700,7 +709,7 @@ export function AgentDashboardClient() {
                     {pricesSavedNotice ? 'Prices Saved!' : 'Save Prices'}
                   </button>
                   <Link
-                    href="/buy?tier=agent"
+                    href="/store?tier=agent"
                     className="px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
                   >
                     Place Order
@@ -798,7 +807,7 @@ export function AgentDashboardClient() {
                       </p>
                     </div>
                     <Link
-                      href="/buy?tier=agent"
+                      href="/store?tier=agent"
                       className="px-4 py-2 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
                     >
                       Buy PIN

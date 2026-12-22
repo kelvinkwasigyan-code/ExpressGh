@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getRecentOrders } from '@/lib/store';
-import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createClient, isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/server';
+import { notifyWithdrawalEvent } from '@/lib/notifications';
 
 export async function GET() {
   let orders = getRecentOrders(50).filter((o) => o.tier === 'agent');
@@ -61,6 +62,46 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Valid amount and MoMo number are required.' }, { status: 400 });
   }
   const reference = `WD-${Date.now().toString().slice(-6)}`;
+  let agentEmail: string | null = String(body?.email || '').trim() || null;
+  let agentId: string | null = null;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = await createClient();
+      const { data: authData } = await sb.auth.getUser();
+      if (authData?.user) {
+        agentId = authData.user.id;
+        agentEmail = agentEmail || authData.user.email || null;
+      }
+    } catch {
+      // ignore session lookup failure
+    }
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const admin = createAdminClient();
+      await admin.from('withdrawals').insert({
+        agent_id: agentId,
+        agent_email: agentEmail,
+        momo_number: phone,
+        amount,
+        status: 'PENDING',
+        transfer_reference: reference,
+      });
+    } catch (err) {
+      console.error('Withdrawal insert warning:', err);
+    }
+  }
+
+  await notifyWithdrawalEvent({
+    action: 'REQUESTED',
+    momoNumber: phone,
+    amount,
+    agentEmail,
+    reference,
+  });
+
   return NextResponse.json({
     success: true,
     reference,

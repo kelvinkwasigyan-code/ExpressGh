@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Tv,
   ArrowRight,
+  CheckCircle2,
 } from 'lucide-react';
 import {
   BUNDLES,
@@ -159,6 +160,12 @@ export function BuyPageClient() {
   const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
   const [trackOpen, setTrackOpen] = useState(false);
   const [trackRef, setTrackRef] = useState('');
+  const [paymentSuccessOrder, setPaymentSuccessOrder] = useState<{
+    reference: string;
+    bundleTitle: string;
+    phone: string;
+    amount: string;
+  } | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -183,14 +190,14 @@ export function BuyPageClient() {
     if (psRef) {
       try {
         const rawPending = window.sessionStorage.getItem('xdg_pending_paystack_order');
-        if (rawPending) {
-          const pending = JSON.parse(rawPending);
-          fetch(`/api/paystack/verify?reference=${encodeURIComponent(psRef)}`, {
-            cache: 'no-store',
-          })
-            .then((r) => (r.ok ? r.json() : null))
-            .then(async (v) => {
-              if (!v?.paid) return;
+        const pending = rawPending ? JSON.parse(rawPending) : null;
+        fetch(`/api/paystack/verify?reference=${encodeURIComponent(psRef)}`, {
+          cache: 'no-store',
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then(async (v) => {
+            if (!v?.paid) return;
+            if (pending) {
               const ordRes = await fetch('/api/orders', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -204,15 +211,30 @@ export function BuyPageClient() {
               });
               const ordData = await ordRes.json().catch(() => ({}));
               window.sessionStorage.removeItem('xdg_pending_paystack_order');
+              window.history.replaceState({}, '', '/store');
               if (ordRes.ok && ordData.order?.reference) {
                 setTrackRef(ordData.order.reference);
-                setTrackOpen(true);
+                setPaymentSuccessOrder({
+                  reference: ordData.order.reference,
+                  bundleTitle: ordData.order.bundleTitle || 'Data Bundle',
+                  phone: ordData.order.phone || pending.phone || '',
+                  amount: formatGHS(Number(ordData.order.totalPaid || v.amountGhs || 0)),
+                });
+                return;
               }
-            })
-            .catch(() => {
-              // ignore transient verify error
+            }
+            window.history.replaceState({}, '', '/store');
+            setTrackRef(psRef);
+            setPaymentSuccessOrder({
+              reference: psRef,
+              bundleTitle: 'Data Bundle Order',
+              phone: '',
+              amount: v.amountGhs ? formatGHS(Number(v.amountGhs)) : 'Paid',
             });
-        }
+          })
+          .catch(() => {
+            // ignore transient verify error
+          });
       } catch {
         // ignore sessionStorage errors
       }
@@ -619,6 +641,88 @@ export function BuyPageClient() {
         onClose={() => setTrackOpen(false)}
         initialReference={trackRef}
       />
+
+      {paymentSuccessOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071B3A]/55 backdrop-blur-xs overflow-hidden">
+          {/* Confetti Particles */}
+          <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+            {Array.from({ length: 24 }).map((_, idx) => {
+              const colors = ['#1677FF', '#00D9FF', '#16A34A', '#FFCC00', '#F43F5E'];
+              const left = `${(idx * 4.2) % 100}%`;
+              const delay = `${(idx % 6) * 0.12}s`;
+              const duration = `${2.2 + (idx % 4) * 0.35}s`;
+              return (
+                <span
+                  key={idx}
+                  style={{
+                    left,
+                    backgroundColor: colors[idx % colors.length],
+                    animation: `xdgConfetti ${duration} ease-out ${delay} infinite`,
+                  }}
+                  className="absolute -top-4 w-2.5 h-4 rounded-xs opacity-90"
+                />
+              );
+            })}
+          </div>
+          <style>{`
+            @keyframes xdgConfetti {
+              0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+              100% { transform: translate3d(0, 100vh, 0) rotate(540deg); opacity: 0; }
+            }
+          `}</style>
+
+          <div className="relative z-10 w-full max-w-md rounded-[28px] bg-white border border-slate-200/80 shadow-2xl p-6 text-center space-y-4">
+            <div className="mx-auto w-14 h-14 rounded-full bg-[#16A34A]/12 text-[#16A34A] flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <div>
+              <h2 className="text-xl font-extrabold text-[#071B3A]">Payment Successful!</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Your order has been received and queued for instant delivery.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-4 text-left text-xs space-y-2">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Reference</span>
+                <span className="font-mono font-bold text-[#071B3A] slashed-zero">{paymentSuccessOrder.reference}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Bundle</span>
+                <span className="font-bold text-[#071B3A]">{paymentSuccessOrder.bundleTitle}</span>
+              </div>
+              {paymentSuccessOrder.phone && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">Recipient</span>
+                  <span className="font-mono font-bold text-[#071B3A] slashed-zero">{paymentSuccessOrder.phone}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Amount Paid</span>
+                <span className="font-bold text-[#16A34A] slashed-zero">{paymentSuccessOrder.amount}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setPaymentSuccessOrder(null);
+                  setTrackOpen(true);
+                }}
+                className="flex-1 h-11 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap"
+              >
+                Track Order
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentSuccessOrder(null)}
+                className="h-11 px-5 rounded-full bg-[#F3F6FA] hover:bg-slate-200 text-[#071B3A] text-xs font-bold whitespace-nowrap"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -11,7 +11,7 @@ const SLIDES = [
     image: '/home-hero.jpg',
     alt: 'XpressDataGH - Buy Data & Airtime Instantly! Fast. Secure. Affordable.',
     cta: 'Buy Data Now',
-    href: '/buy',
+    href: '/store',
   },
   {
     id: 'agent',
@@ -25,14 +25,14 @@ const SLIDES = [
     image: '/hero-checkers.jpg',
     alt: 'Checkers & TV - WAEC & BECE Result Checkers, TV Subscriptions & Streaming',
     cta: 'Buy Checkers & TV',
-    href: '/buy?tab=digital',
+    href: '/store?tab=digital',
   },
   {
     id: 'mtn-mashup',
     image: '/hero-mashup.jpg',
     alt: 'NEW MTN MashUp Packs - Data, calls and SMS in one pack',
     cta: 'Buy MTN MashUp',
-    href: '/buy?tab=digital&filter=mashup',
+    href: '/store?tab=digital&filter=mashup',
   },
 ];
 
