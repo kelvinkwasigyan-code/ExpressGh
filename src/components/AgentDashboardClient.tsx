@@ -284,11 +284,10 @@ export function AgentDashboardClient() {
                 setActiveSection(item.id);
                 setMobileNavOpen(false);
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                active
-                  ? 'bg-[linear-gradient(135deg,#1677FF_0%,#00B4FF_100%)] text-white shadow-sm shadow-[#1677FF]/25'
-                  : 'text-[#071B3A]/75 hover:bg-[#00D9FF]/12 hover:text-[#145DA0]'
-              }`}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${active
+                ? 'bg-[linear-gradient(135deg,#1677FF_0%,#00B4FF_100%)] text-white shadow-sm shadow-[#1677FF]/25'
+                : 'text-[#071B3A]/75 hover:bg-[#00D9FF]/12 hover:text-[#145DA0]'
+                }`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#1677FF]/70'}`} />
               <span>{item.label}</span>
@@ -362,11 +361,83 @@ export function AgentDashboardClient() {
           </button>
         </div>
 
-        <aside
-          className={`${
-            mobileNavOpen ? 'block' : 'hidden'
-          } md:block w-full md:w-64 shrink-0 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_32px_rgba(7,27,58,0.06)] p-4 space-y-4 md:sticky md:top-20`}
-        >
+        {/* Mobile Hamburger Slide-Over Drawer */}
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 flex md:hidden">
+            <div
+              className="fixed inset-0 bg-[#071B3A]/40 backdrop-blur-xs"
+              onClick={() => setMobileNavOpen(false)}
+              aria-hidden="true"
+            />
+            <aside
+              aria-label="Agent Navigation Drawer"
+              className="relative z-10 w-[300px] max-w-[85vw] h-svh bg-white border-r border-slate-200 shadow-2xl flex flex-col overflow-y-auto p-4 space-y-4"
+            >
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {storeLogo ? (
+                    <Image
+                      src={storeLogo}
+                      alt={storeName}
+                      width={36}
+                      height={36}
+                      unoptimized
+                      className="w-9 h-9 rounded-xl object-cover shrink-0 border border-slate-200/80"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-xl bg-[#071B3A] text-[#00D9FF] flex items-center justify-center shrink-0">
+                      <Store className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold text-[#071B3A] truncate">{storeName}</p>
+                    <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">{storeSlug}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close agent menu"
+                  className="w-8 h-8 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <nav className="space-y-1 flex-1 overflow-y-auto pr-1">
+                {renderNavGroup(null, MAIN_NAV)}
+                {renderNavGroup('GROW', GROW_NAV)}
+                {renderNavGroup('INSIGHTS', INSIGHTS_NAV)}
+                {renderNavGroup('TEAM', TEAM_NAV)}
+              </nav>
+
+              <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                <Link
+                  href="/buy?tier=agent"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
+                >
+                  Quick Buy
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    void handleSignOut();
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-rose-600 whitespace-nowrap transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* Desktop Sidebar */}
+        <aside className="hidden md:block w-64 shrink-0 rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_32px_rgba(7,27,58,0.06)] p-4 space-y-4 md:sticky md:top-20">
           <div className="px-1">
             <p className="text-sm font-extrabold text-[#071B3A]">Agent Store</p>
             <p className="text-[11px] font-medium text-slate-500">Seller Dashboard</p>
@@ -526,11 +597,10 @@ export function AgentDashboardClient() {
                             <td className="py-2.5 pr-3 font-bold slashed-zero">{formatGHS(tx.amount)}</td>
                             <td className="py-2.5">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                                  tx.status === 'DELIVERED'
-                                    ? 'bg-[#16A34A]/10 text-[#16A34A]'
-                                    : 'bg-amber-500/10 text-amber-700'
-                                }`}
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${tx.status === 'DELIVERED'
+                                  ? 'bg-[#16A34A]/10 text-[#16A34A]'
+                                  : 'bg-amber-500/10 text-amber-700'
+                                  }`}
                               >
                                 {tx.status}
                               </span>
@@ -697,9 +767,8 @@ export function AgentDashboardClient() {
                             </div>
                           </td>
                           <td
-                            className={`py-2.5 font-bold slashed-zero whitespace-nowrap ${
-                              profit >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
-                            }`}
+                            className={`py-2.5 font-bold slashed-zero whitespace-nowrap ${profit >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
+                              }`}
                           >
                             {profit >= 0 ? '+' : ''}
                             {formatGHS(profit)}
