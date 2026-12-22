@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return [
+      {
+        source: "/Dagodzoisxpressdataghadmin",
+        destination: "/dagodzoisxpressdataghadmin",
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

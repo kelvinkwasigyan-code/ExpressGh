@@ -8,7 +8,7 @@ import { BRAND_INFO } from '@/lib/store';
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname?.startsWith('/agent') || pathname?.startsWith('/Dagodzoisxpressdataghadmin')) {
+  if (pathname?.startsWith('/agent') || pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin')) {
     return null;
   }
 

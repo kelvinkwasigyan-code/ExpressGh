@@ -68,7 +68,7 @@ export function SiteHeader() {
     { href: '/agent', label: 'Agent Portal', icon: ShieldCheck },
   ];
 
-  if (pathname?.startsWith('/Dagodzoisxpressdataghadmin')) {
+  if (pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin')) {
     return null;
   }
 
