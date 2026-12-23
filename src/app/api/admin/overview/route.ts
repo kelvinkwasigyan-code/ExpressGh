@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getRecentOrders } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
-import { requireAdminApi } from '@/lib/admin-auth';
+import { logAdminAudit, requireAdminApi } from '@/lib/admin-auth';
 import { bsFetchWalletBalance, isBundleServerConfigured } from '@/lib/bundle-server';
 import { evaluateStockWalletBalance, getNotificationConfig } from '@/lib/notifications';
 
@@ -10,6 +10,17 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   const auth = await requireAdminApi(request);
   if (!auth.ok) return auth.response;
+
+  const { searchParams } = new URL(request.url);
+  if (searchParams.get('unlock') === '1') {
+    await logAdminAudit({
+      actorId: auth.actorId,
+      actorEmail: auth.actorEmail,
+      action: 'ADMIN_LOGIN',
+      targetType: 'session',
+      reason: 'Admin console unlocked',
+    });
+  }
 
   let orders = getRecentOrders(50);
   let profiles: Record<string, unknown>[] = [];

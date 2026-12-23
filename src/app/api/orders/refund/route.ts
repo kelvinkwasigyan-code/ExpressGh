@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requestOrderRefund } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
+import { notifyOrderRefundOrFailure } from '@/lib/notifications';
 
 export async function POST(request: Request) {
   try {
@@ -34,6 +35,14 @@ export async function POST(request: Request) {
             .single();
 
           if (updated) {
+            await notifyOrderRefundOrFailure({
+              reference: String(updated.reference),
+              phone: String(updated.phone || ''),
+              bundleTitle: String(updated.bundle_title || ''),
+              amount: Number(updated.total_paid || 0),
+              status: 'REFUNDED',
+              reason: 'Customer refund request',
+            });
             return NextResponse.json({
               success: true,
               order: {
@@ -67,6 +76,17 @@ export async function POST(request: Request) {
     const result = requestOrderRefund(reference);
     if (result.error) {
       return NextResponse.json({ error: result.error }, { status: 400 });
+    }
+
+    if (result.order) {
+      await notifyOrderRefundOrFailure({
+        reference: result.order.reference,
+        phone: result.order.phone,
+        bundleTitle: result.order.bundleTitle,
+        amount: result.order.totalPaid,
+        status: 'REFUNDED',
+        reason: 'Customer refund request',
+      });
     }
 
     return NextResponse.json({ success: true, order: result.order });

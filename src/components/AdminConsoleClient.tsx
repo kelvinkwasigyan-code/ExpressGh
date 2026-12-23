@@ -161,6 +161,9 @@ export function AdminConsoleClient() {
   const [savingNotif, setSavingNotif] = useState(false);
   const [testingNotif, setTestingNotif] = useState(false);
   const [depositLogAmount, setDepositLogAmount] = useState('');
+  const [telegramAlertsEnabled, setTelegramAlertsEnabled] = useState(true);
+  const [togglingTelegram, setTogglingTelegram] = useState(false);
+  const [testingTelegram, setTestingTelegram] = useState(false);
 
   useEffect(() => {
     try {
@@ -272,12 +275,12 @@ export function AdminConsoleClient() {
     }
   }, [addAudit]);
 
-  const loadConsoleData = useCallback(async (adminPin: string) => {
+  const loadConsoleData = useCallback(async (adminPin: string, isUnlock?: boolean) => {
     setLoading(true);
     setAuthError(null);
     try {
       const [overviewRes, pricingRes] = await Promise.all([
-        fetch('/api/admin/overview', {
+        fetch(`/api/admin/overview${isUnlock ? '?unlock=1' : ''}`, {
           headers: { 'x-admin-pin': adminPin },
           cache: 'no-store',
         }),
@@ -331,6 +334,8 @@ export function AdminConsoleClient() {
         if (Array.isArray(ov.platformSettings)) {
           const maint = ov.platformSettings.find((s: { key: string; value?: { enabled?: boolean } }) => s.key === 'maintenance');
           if (maint?.value) setMaintenanceMode(Boolean(maint.value.enabled));
+          const tg = ov.platformSettings.find((s: { key: string; value?: { enabled?: boolean } }) => s.key === 'telegram_alerts');
+          if (tg?.value && typeof tg.value.enabled === 'boolean') setTelegramAlertsEnabled(tg.value.enabled);
           const sec = ov.platformSettings.find(
             (s: {
               key: string;
@@ -417,7 +422,7 @@ export function AdminConsoleClient() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void loadConsoleData(pin);
+            void loadConsoleData(pin, true);
           }}
           className="w-full max-w-sm rounded-[28px] bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_24px_64px_rgba(7,27,58,0.12)] p-7 space-y-5"
         >
@@ -2097,6 +2102,59 @@ export function AdminConsoleClient() {
                     className="px-4 py-2 rounded-full bg-[#EAF4FF] hover:bg-blue-100 border border-blue-200 text-[#1677FF] text-xs font-bold whitespace-nowrap"
                   >
                     {testingNotif ? 'Sending...' : 'Send Test Email'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={togglingTelegram}
+                    onClick={async () => {
+                      const next = !telegramAlertsEnabled;
+                      setTogglingTelegram(true);
+                      const res = await fetch('/api/admin/settings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
+                        body: JSON.stringify({
+                          key: 'telegram_alerts',
+                          value: { enabled: next },
+                        }),
+                      });
+                      setTogglingTelegram(false);
+                      if (res.ok) {
+                        setTelegramAlertsEnabled(next);
+                        showToast('ok', `Telegram alerts ${next ? 'enabled' : 'disabled'}`);
+                        void loadConsoleData(pin);
+                      } else {
+                        showToast('err', 'Failed to update Telegram setting');
+                      }
+                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${
+                      telegramAlertsEnabled
+                        ? 'bg-[#16A34A]/12 border-[#16A34A]/30 text-[#15803D]'
+                        : 'bg-slate-100 border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Telegram Alerts: {telegramAlertsEnabled ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={testingTelegram}
+                    onClick={async () => {
+                      setTestingTelegram(true);
+                      const res = await fetch('/api/admin/notifications/test-telegram', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
+                      });
+                      setTestingTelegram(false);
+                      const d = await res.json().catch(() => ({}));
+                      if (res.ok && d.ok) {
+                        showToast('ok', 'Test Telegram alert sent');
+                        void loadConsoleData(pin);
+                      } else {
+                        showToast('err', d.error || 'Telegram test alert failed');
+                      }
+                    }}
+                    className="px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap"
+                  >
+                    {testingTelegram ? 'Sending...' : 'Send Test Telegram Alert'}
                   </button>
                   <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto">
                     <input

@@ -16,6 +16,30 @@ function getDefaultAdminEmail(): string {
   return process.env.ADMIN_ALERT_EMAIL?.trim() || BRAND_INFO.supportEmail;
 }
 
+export function escapeTelegramHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+async function isTelegramAlertsEnabled(): Promise<boolean> {
+  if (!isSupabaseAdminConfigured()) return true;
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from('platform_settings')
+      .select('value')
+      .eq('key', 'telegram_alerts')
+      .single();
+    if (!data?.value) return true;
+    const val = data.value as { enabled?: boolean };
+    return val.enabled !== false;
+  } catch {
+    return true;
+  }
+}
+
 export async function getNotificationConfig(): Promise<NotificationConfig> {
   const fallback: NotificationConfig = {
     lowBalanceAlertState: 'ok',
@@ -80,6 +104,73 @@ async function writeNotificationLog(params: {
   }
 }
 
+export async function sendTelegramAlert(
+  htmlMessage: string,
+  options?: { eventType?: string; metadata?: Record<string, unknown>; force?: boolean }
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
+
+    if (!token || !chatId) {
+      console.warn('Telegram alert skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_ADMIN_CHAT_ID is missing.');
+      return { ok: false, error: 'TELEGRAM_BOT_TOKEN or TELEGRAM_ADMIN_CHAT_ID is not configured.' };
+    }
+
+    if (!options?.force) {
+      const enabled = await isTelegramAlertsEnabled();
+      if (!enabled) {
+        return { ok: false, error: 'Telegram alerts are disabled in settings.' };
+      }
+    }
+
+    const safeText =
+      htmlMessage.length > 3900 ? `${htmlMessage.slice(0, 3900)}\n…` : htmlMessage;
+
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: safeText,
+        parse_mode: 'HTML',
+        link_preview_options: { is_disabled: true },
+      }),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+    const eventType = options?.eventType || 'TELEGRAM_ALERT';
+    const firstLine = safeText.split('\n')[0]?.replace(/<[^>]+>/g, '').slice(0, 120) || 'Telegram Alert';
+
+    if (!res.ok || !data?.ok) {
+      const errMsg = data?.description || `Telegram HTTP ${res.status}`;
+      await writeNotificationLog({
+        eventType,
+        recipient: `telegram:${chatId}`,
+        subject: firstLine,
+        status: 'failed',
+        errorMessage: errMsg,
+        metadata: options?.metadata,
+      });
+      return { ok: false, error: errMsg };
+    }
+
+    await writeNotificationLog({
+      eventType,
+      recipient: `telegram:${chatId}`,
+      subject: firstLine,
+      status: 'sent',
+      metadata: options?.metadata,
+    });
+
+    return { ok: true };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Telegram request failed';
+    console.warn('sendTelegramAlert non-blocking warning:', msg);
+    return { ok: false, error: msg };
+  }
+}
+
 export async function dispatchLoggedEmail(params: {
   eventType: string;
   to: string | string[];
@@ -133,7 +224,7 @@ export async function dispatchLoggedEmail(params: {
 }
 
 /**
- * 1. New Order Alerts (Storefront & Agent Store) + Optional Customer Receipt
+ * 1. New Order Alerts (Storefront & Agent Store) + Stuck/Failed Alert + Optional Customer Receipt
  */
 export async function notifyNewOrder(params: {
   order: DataOrder;
@@ -171,21 +262,44 @@ export async function notifyNewOrder(params: {
       </div>
     `;
 
-    await dispatchLoggedEmail({
-      eventType: order.tier === 'agent' ? 'NEW_ORDER_AGENT' : 'NEW_ORDER_STOREFRONT',
-      to: cfg.adminAlertEmail,
-      subject,
-      html,
-      metadata: {
-        reference: order.reference,
-        channel: channelLabel,
-        network: networkName,
-        volume: order.volumeLabel,
-        phone: order.phone,
-        totalPaid: order.totalPaid,
-        status: order.status,
-      },
-    });
+    const isStuckOrFailed = order.status === 'ON HOLD' || order.status === 'REFUNDED';
+    const tgHeader = isStuckOrFailed
+      ? `⚠️ <b>Order Stuck / Failed (${escapeTelegramHtml(order.status)})</b>`
+      : `🛒 <b>New ${escapeTelegramHtml(channelLabel)} Order</b>`;
+
+    const tgHtml = [
+      tgHeader,
+      `<b>Ref:</b> <code>${escapeTelegramHtml(order.reference)}</code>`,
+      `<b>Channel:</b> ${escapeTelegramHtml(channelLabel)}`,
+      `<b>Bundle:</b> ${escapeTelegramHtml(networkName)} ${escapeTelegramHtml(order.volumeLabel)} (${escapeTelegramHtml(order.bundleTitle)})`,
+      `<b>Recipient:</b> <code>${escapeTelegramHtml(order.phone)}</code>`,
+      `<b>Paid:</b> ${escapeTelegramHtml(formatGHS(order.totalPaid))}`,
+      `<b>Status:</b> ${escapeTelegramHtml(order.status)}`,
+    ].join('\n');
+
+    const meta = {
+      reference: order.reference,
+      channel: channelLabel,
+      network: networkName,
+      volume: order.volumeLabel,
+      phone: order.phone,
+      totalPaid: order.totalPaid,
+      status: order.status,
+    };
+
+    const tasks: Promise<unknown>[] = [
+      dispatchLoggedEmail({
+        eventType: order.tier === 'agent' ? 'NEW_ORDER_AGENT' : 'NEW_ORDER_STOREFRONT',
+        to: cfg.adminAlertEmail,
+        subject,
+        html,
+        metadata: meta,
+      }),
+      sendTelegramAlert(tgHtml, {
+        eventType: order.tier === 'agent' ? 'TG_NEW_ORDER_AGENT' : 'TG_NEW_ORDER_STOREFRONT',
+        metadata: meta,
+      }),
+    ];
 
     if (customerEmail && customerEmail.trim().includes('@')) {
       const custSubject = `Your ${BRAND_INFO.name} Order ${order.reference} (${networkName} ${order.volumeLabel})`;
@@ -197,14 +311,18 @@ export async function notifyNewOrder(params: {
           <p style="margin:0;font-size:12px;color:#64748b;">Need help? WhatsApp ${BRAND_INFO.whatsappDisplay} or reply to ${BRAND_INFO.supportEmail}.</p>
         </div>
       `;
-      await dispatchLoggedEmail({
-        eventType: 'CUSTOMER_ORDER_RECEIPT',
-        to: customerEmail.trim(),
-        subject: custSubject,
-        html: custHtml,
-        metadata: { reference: order.reference },
-      });
+      tasks.push(
+        dispatchLoggedEmail({
+          eventType: 'CUSTOMER_ORDER_RECEIPT',
+          to: customerEmail.trim(),
+          subject: custSubject,
+          html: custHtml,
+          metadata: { reference: order.reference },
+        })
+      );
     }
+
+    await Promise.allSettled(tasks);
   } catch (err) {
     console.error('notifyNewOrder non-blocking error:', err);
   }
@@ -252,18 +370,33 @@ export async function notifyStockWalletDeposit(params: {
       </div>
     `;
 
-    await dispatchLoggedEmail({
-      eventType: 'STOCK_WALLET_DEPOSIT',
-      to: cfg.adminAlertEmail,
-      subject,
-      html,
-      metadata: {
-        amount: params.amount,
-        reference: params.reference,
-        newBalance: params.newBalance,
-        resetToOk: shouldResetOk,
-      },
-    });
+    const tgHtml = [
+      `💰 <b>Stock Wallet Deposit Confirmed</b>`,
+      `<b>Deposited:</b> +${escapeTelegramHtml(formatGHS(params.amount))}`,
+      `<b>Reference:</b> <code>${escapeTelegramHtml(params.reference)}</code>`,
+      `<b>Updated Balance:</b> ${escapeTelegramHtml(formatGHS(params.newBalance))}`,
+    ].join('\n');
+
+    const meta = {
+      amount: params.amount,
+      reference: params.reference,
+      newBalance: params.newBalance,
+      resetToOk: shouldResetOk,
+    };
+
+    await Promise.allSettled([
+      dispatchLoggedEmail({
+        eventType: 'STOCK_WALLET_DEPOSIT',
+        to: cfg.adminAlertEmail,
+        subject,
+        html,
+        metadata: meta,
+      }),
+      sendTelegramAlert(tgHtml, {
+        eventType: 'TG_STOCK_WALLET_DEPOSIT',
+        metadata: meta,
+      }),
+    ]);
   } catch (err) {
     console.error('notifyStockWalletDeposit non-blocking error:', err);
   }
@@ -282,7 +415,6 @@ export async function evaluateStockWalletBalance(
     const cfg = await getNotificationConfig();
     const admin = createAdminClient();
 
-    // Detect automatic upstream Bundle Server top-up if balance jumped significantly
     if (
       options?.detectDeposit &&
       cfg.lastKnownStockBalance !== null &&
@@ -334,13 +466,26 @@ export async function evaluateStockWalletBalance(
           <p style="margin:0;font-size:13px;color:#475569;">Please top up your Bundle Server wallet immediately so customer and agent orders do not go on hold.</p>
         </div>
       `;
-      await dispatchLoggedEmail({
-        eventType: 'LOW_BALANCE_CRITICAL',
-        to: cfg.adminAlertEmail,
-        subject,
-        html,
-        metadata: { balance: currentBalance, threshold: cfg.criticalThreshold },
-      });
+      const tgHtml = [
+        `🚨 <b>CRITICAL Low Stock Wallet Balance</b>`,
+        `<b>Current Balance:</b> ${escapeTelegramHtml(formatGHS(currentBalance))}`,
+        `<b>Critical Threshold:</b> ${escapeTelegramHtml(formatGHS(cfg.criticalThreshold))}`,
+        `Top up Bundle Server immediately to prevent orders from going on hold.`,
+      ].join('\n');
+
+      await Promise.allSettled([
+        dispatchLoggedEmail({
+          eventType: 'LOW_BALANCE_CRITICAL',
+          to: cfg.adminAlertEmail,
+          subject,
+          html,
+          metadata: { balance: currentBalance, threshold: cfg.criticalThreshold },
+        }),
+        sendTelegramAlert(tgHtml, {
+          eventType: 'TG_LOW_BALANCE_CRITICAL',
+          metadata: { balance: currentBalance, threshold: cfg.criticalThreshold },
+        }),
+      ]);
     } else if (alertLevelToSend === 'warning') {
       const subject = `[WARNING] Stock Wallet Balance Below ${formatGHS(cfg.warningThreshold)} (Current: ${formatGHS(currentBalance)})`;
       const html = `
@@ -350,13 +495,25 @@ export async function evaluateStockWalletBalance(
           <p style="margin:0;font-size:13px;color:#475569;">No further warning emails will be sent unless the balance drops below the critical threshold (${formatGHS(cfg.criticalThreshold)}).</p>
         </div>
       `;
-      await dispatchLoggedEmail({
-        eventType: 'LOW_BALANCE_WARNING',
-        to: cfg.adminAlertEmail,
-        subject,
-        html,
-        metadata: { balance: currentBalance, threshold: cfg.warningThreshold },
-      });
+      const tgHtml = [
+        `⚠️ <b>Low Stock Wallet Warning</b>`,
+        `<b>Current Balance:</b> ${escapeTelegramHtml(formatGHS(currentBalance))}`,
+        `<b>Warning Threshold:</b> ${escapeTelegramHtml(formatGHS(cfg.warningThreshold))}`,
+      ].join('\n');
+
+      await Promise.allSettled([
+        dispatchLoggedEmail({
+          eventType: 'LOW_BALANCE_WARNING',
+          to: cfg.adminAlertEmail,
+          subject,
+          html,
+          metadata: { balance: currentBalance, threshold: cfg.warningThreshold },
+        }),
+        sendTelegramAlert(tgHtml, {
+          eventType: 'TG_LOW_BALANCE_WARNING',
+          metadata: { balance: currentBalance, threshold: cfg.warningThreshold },
+        }),
+      ]);
     }
   } catch (err) {
     console.error('evaluateStockWalletBalance non-blocking error:', err);
@@ -364,7 +521,7 @@ export async function evaluateStockWalletBalance(
 }
 
 /**
- * 4. Webhook Order Delivery / Failure Alerts
+ * 4. Webhook & Fulfillment Failure / Refund Alerts
  */
 export async function notifyWebhookOrderUpdate(params: {
   reference: string;
@@ -380,15 +537,76 @@ export async function notifyWebhookOrderUpdate(params: {
         <p style="font-size:14px;">Order <strong>${params.reference}</strong> updated to <strong>${params.status}</strong> via event <code>${params.event}</code>.</p>
       </div>
     `;
-    await dispatchLoggedEmail({
-      eventType: `WEBHOOK_${params.status.replace(/\s+/g, '_')}`,
-      to: cfg.adminAlertEmail,
-      subject,
-      html,
-      metadata: params,
-    });
+    const icon = params.status === 'DELIVERED' ? '✅' : '⚠️';
+    const tgHtml = [
+      `${icon} <b>Order ${escapeTelegramHtml(params.status)}</b>`,
+      `<b>Ref:</b> <code>${escapeTelegramHtml(params.reference)}</code>`,
+      `<b>Event:</b> <code>${escapeTelegramHtml(params.event)}</code>`,
+    ].join('\n');
+
+    await Promise.allSettled([
+      dispatchLoggedEmail({
+        eventType: `WEBHOOK_${params.status.replace(/\s+/g, '_')}`,
+        to: cfg.adminAlertEmail,
+        subject,
+        html,
+        metadata: params,
+      }),
+      sendTelegramAlert(tgHtml, {
+        eventType: `TG_WEBHOOK_${params.status.replace(/\s+/g, '_')}`,
+        metadata: params,
+      }),
+    ]);
   } catch (err) {
     console.error('notifyWebhookOrderUpdate non-blocking error:', err);
+  }
+}
+
+export async function notifyOrderRefundOrFailure(params: {
+  reference: string;
+  phone?: string;
+  bundleTitle?: string;
+  amount?: number;
+  status: string;
+  reason?: string;
+}): Promise<void> {
+  try {
+    const cfg = await getNotificationConfig();
+    const subject = `[${params.status}] Order ${params.reference}${params.amount ? ` (${formatGHS(params.amount)})` : ''}`;
+    const html = `
+      <div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#fef2f2;border-radius:16px;color:#071b3a;">
+        <h2 style="margin:0 0 8px;color:#e11d48;">Order ${params.status}</h2>
+        <p style="margin:4px 0;font-size:13px;"><strong>Reference:</strong> ${params.reference}</p>
+        ${params.phone ? `<p style="margin:4px 0;font-size:13px;"><strong>Phone:</strong> ${params.phone}</p>` : ''}
+        ${params.bundleTitle ? `<p style="margin:4px 0;font-size:13px;"><strong>Bundle:</strong> ${params.bundleTitle}</p>` : ''}
+        ${params.amount !== undefined ? `<p style="margin:4px 0;font-size:13px;"><strong>Amount:</strong> ${formatGHS(params.amount)}</p>` : ''}
+        ${params.reason ? `<p style="margin:4px 0;font-size:13px;"><strong>Reason:</strong> ${params.reason}</p>` : ''}
+      </div>
+    `;
+    const tgLines = [
+      `↩️ <b>Order ${escapeTelegramHtml(params.status)}</b>`,
+      `<b>Ref:</b> <code>${escapeTelegramHtml(params.reference)}</code>`,
+    ];
+    if (params.phone) tgLines.push(`<b>Phone:</b> <code>${escapeTelegramHtml(params.phone)}</code>`);
+    if (params.bundleTitle) tgLines.push(`<b>Bundle:</b> ${escapeTelegramHtml(params.bundleTitle)}`);
+    if (params.amount !== undefined) tgLines.push(`<b>Amount:</b> ${escapeTelegramHtml(formatGHS(params.amount))}`);
+    if (params.reason) tgLines.push(`<b>Reason:</b> ${escapeTelegramHtml(params.reason)}`);
+
+    await Promise.allSettled([
+      dispatchLoggedEmail({
+        eventType: `ORDER_${params.status.replace(/\s+/g, '_')}`,
+        to: cfg.adminAlertEmail,
+        subject,
+        html,
+        metadata: params,
+      }),
+      sendTelegramAlert(tgLines.join('\n'), {
+        eventType: `TG_ORDER_${params.status.replace(/\s+/g, '_')}`,
+        metadata: params,
+      }),
+    ]);
+  } catch (err) {
+    console.error('notifyOrderRefundOrFailure non-blocking error:', err);
   }
 }
 
@@ -417,24 +635,65 @@ export async function notifyWithdrawalEvent(params: {
       </div>
     `;
 
-    await dispatchLoggedEmail({
-      eventType: `WITHDRAWAL_${params.action}`,
-      to: cfg.adminAlertEmail,
-      subject,
-      html,
-      metadata: params,
-    });
+    const tgLines = [
+      `💸 <b>Agent Withdrawal ${escapeTelegramHtml(params.action)}</b>`,
+      `<b>Amount:</b> ${escapeTelegramHtml(formatGHS(params.amount))}`,
+      `<b>MoMo:</b> <code>${escapeTelegramHtml(params.momoNumber)}</code>`,
+    ];
+    if (params.agentEmail) tgLines.push(`<b>Agent:</b> ${escapeTelegramHtml(params.agentEmail)}`);
+    if (params.reference) tgLines.push(`<b>Ref:</b> <code>${escapeTelegramHtml(params.reference)}</code>`);
+    if (params.reason) tgLines.push(`<b>Note:</b> ${escapeTelegramHtml(params.reason)}`);
 
-    if (params.agentEmail && params.agentEmail.includes('@') && params.action !== 'REQUESTED') {
-      await dispatchLoggedEmail({
-        eventType: `AGENT_PAYOUT_${params.action}`,
-        to: params.agentEmail.trim(),
-        subject: `Your XpressDataGH Payout (${formatGHS(params.amount)}) is ${params.action}`,
+    const tasks: Promise<unknown>[] = [
+      dispatchLoggedEmail({
+        eventType: `WITHDRAWAL_${params.action}`,
+        to: cfg.adminAlertEmail,
+        subject,
         html,
         metadata: params,
-      });
+      }),
+      sendTelegramAlert(tgLines.join('\n'), {
+        eventType: `TG_WITHDRAWAL_${params.action}`,
+        metadata: params,
+      }),
+    ];
+
+    if (params.agentEmail && params.agentEmail.includes('@') && params.action !== 'REQUESTED') {
+      tasks.push(
+        dispatchLoggedEmail({
+          eventType: `AGENT_PAYOUT_${params.action}`,
+          to: params.agentEmail.trim(),
+          subject: `Your XpressDataGH Payout (${formatGHS(params.amount)}) is ${params.action}`,
+          html,
+          metadata: params,
+        })
+      );
     }
+
+    await Promise.allSettled(tasks);
   } catch (err) {
     console.error('notifyWithdrawalEvent non-blocking error:', err);
   }
+}
+
+/**
+ * 6. Admin Security Telegram Alert
+ */
+export async function notifyAdminSecurityTelegram(params: {
+  action: string;
+  actorEmail: string;
+  targetId?: string;
+  reason?: string;
+}): Promise<void> {
+  const tgLines = [
+    `🔐 <b>Admin Security Alert: ${escapeTelegramHtml(params.action)}</b>`,
+    `<b>Actor:</b> ${escapeTelegramHtml(params.actorEmail)}`,
+  ];
+  if (params.targetId) tgLines.push(`<b>Target:</b> <code>${escapeTelegramHtml(params.targetId)}</code>`);
+  if (params.reason) tgLines.push(`<b>Detail:</b> ${escapeTelegramHtml(params.reason)}`);
+
+  await sendTelegramAlert(tgLines.join('\n'), {
+    eventType: `TG_SECURITY_${params.action}`,
+    metadata: params,
+  });
 }

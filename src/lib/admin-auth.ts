@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient, createClient, isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/server';
 import { isResendConfigured, sendResendEmail } from '@/lib/resend';
+import { notifyAdminSecurityTelegram } from '@/lib/notifications';
 
 export interface AdminAuthResult {
   ok: true;
@@ -115,8 +116,31 @@ export async function logAdminAudit(params: {
   reason?: string;
   metadata?: Record<string, unknown>;
 }): Promise<void> {
-  if (!isSupabaseAdminConfigured()) return;
   try {
+    const isLargeWalletAdjust =
+      params.action === 'WALLET_ADJUSTED' &&
+      Math.abs(Number(params.metadata?.delta || 0)) >= 100;
+    const isSecurityChange =
+      params.action === 'SETTINGS_UPDATED' && params.targetId === 'security_policy';
+    const shouldTelegramSecurity =
+      params.action === 'ADMIN_LOGIN' ||
+      params.action === 'ADMIN_PASSWORD_CHANGED' ||
+      params.action === 'SESSION_SIGN_OUT_OTHERS' ||
+      params.action === 'USER_ROLE_CHANGED' ||
+      isSecurityChange ||
+      isLargeWalletAdjust;
+
+    if (shouldTelegramSecurity) {
+      await notifyAdminSecurityTelegram({
+        action: params.action,
+        actorEmail: params.actorEmail,
+        targetId: params.targetId,
+        reason: params.reason,
+      });
+    }
+
+    if (!isSupabaseAdminConfigured()) return;
+
     const admin = createAdminClient();
     await admin.from('admin_audit_logs').insert({
       actor_id: params.actorId,
@@ -129,6 +153,7 @@ export async function logAdminAudit(params: {
     });
 
     const sensitiveActions = new Set([
+      'ADMIN_LOGIN',
       'WALLET_ADJUSTED',
       'WITHDRAWAL_PAID',
       'WITHDRAWAL_APPROVED',
@@ -136,7 +161,7 @@ export async function logAdminAudit(params: {
       'SESSION_SIGN_OUT_OTHERS',
       'ADMIN_PASSWORD_CHANGED',
     ]);
-    if (isResendConfigured() && sensitiveActions.has(params.action)) {
+    if (isResendConfigured() && (sensitiveActions.has(params.action) || isSecurityChange)) {
       const { data: secRow } = await admin
         .from('platform_settings')
         .select('value')

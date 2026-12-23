@@ -1,6 +1,7 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 import { logAdminAudit, requireAdminApi } from '@/lib/admin-auth';
+import { notifyOrderRefundOrFailure } from '@/lib/notifications';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,15 +65,25 @@ export async function POST(request: Request) {
           .eq('id', order.user_id);
       }
 
-      await logAdminAudit({
-        actorId: auth.actorId,
-        actorEmail: auth.actorEmail,
-        action: 'ORDER_REFUNDED',
-        targetType: 'order',
-        targetId: String(order.reference),
-        reason: body.reason || 'Admin wallet refund',
-        metadata: { amount: order.total_paid },
-      });
+      await Promise.allSettled([
+        logAdminAudit({
+          actorId: auth.actorId,
+          actorEmail: auth.actorEmail,
+          action: 'ORDER_REFUNDED',
+          targetType: 'order',
+          targetId: String(order.reference),
+          reason: body.reason || 'Admin wallet refund',
+          metadata: { amount: order.total_paid },
+        }),
+        notifyOrderRefundOrFailure({
+          reference: String(order.reference),
+          phone: String(order.phone || ''),
+          bundleTitle: String(order.bundle_title || ''),
+          amount: Number(order.total_paid || 0),
+          status: 'REFUNDED',
+          reason: body.reason || 'Admin wallet refund',
+        }),
+      ]);
 
       return NextResponse.json({ ok: true, status: 'REFUNDED' });
     }
@@ -93,14 +104,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: statusErr.message }, { status: 500 });
     }
 
-    await logAdminAudit({
-      actorId: auth.actorId,
-      actorEmail: auth.actorEmail,
-      action: `ORDER_${body.action.toUpperCase()}`,
-      targetType: 'order',
-      targetId: String(order.reference),
-      reason: body.reason || `Status set to ${nextStatus}`,
-    });
+    await Promise.allSettled([
+      logAdminAudit({
+        actorId: auth.actorId,
+        actorEmail: auth.actorEmail,
+        action: `ORDER_${body.action.toUpperCase()}`,
+        targetType: 'order',
+        targetId: String(order.reference),
+        reason: body.reason || `Status set to ${nextStatus}`,
+      }),
+      nextStatus === 'ON HOLD'
+        ? notifyOrderRefundOrFailure({
+            reference: String(order.reference),
+            phone: String(order.phone || ''),
+            bundleTitle: String(order.bundle_title || ''),
+            amount: Number(order.total_paid || 0),
+            status: 'ON HOLD',
+            reason: body.reason || 'Order marked ON HOLD by admin',
+          })
+        : Promise.resolve(),
+    ]);
 
     return NextResponse.json({ ok: true, status: nextStatus });
   } catch (err) {
