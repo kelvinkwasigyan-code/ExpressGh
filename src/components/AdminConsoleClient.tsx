@@ -115,6 +115,7 @@ export function AdminConsoleClient() {
   const [priceDrafts, setPriceDrafts] = useState<Record<string, { retailPrice: string; agentPrice: string }>>(() =>
     Object.fromEntries(BUNDLES.map((b) => [b.id, { retailPrice: String(b.retailPrice), agentPrice: String(b.agentPrice) }]))
   );
+  const [wholesaleCosts, setWholesaleCosts] = useState<Record<string, number>>({});
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [profiles, setProfiles] = useState<Array<{ id: string; email?: string; full_name?: string; phone?: string; role: string; wallet_balance: number }>>([]);
   const [withdrawals, setWithdrawals] = useState<Array<{ id: string; agent_email?: string; momo_number: string; amount: number; status: string; transfer_reference?: string }>>([]);
@@ -344,6 +345,7 @@ export function AdminConsoleClient() {
         return false;
       }
 
+      let gotOverviewStock = false;
       if (overviewRes.ok) {
         const ov = await overviewRes.json();
         if (Array.isArray(ov.orders)) setOrders(ov.orders);
@@ -438,20 +440,31 @@ export function AdminConsoleClient() {
             if (typeof sec.value.twoFactorEnabled === 'boolean') setTwoFactorEnabled(sec.value.twoFactorEnabled);
           }
         }
-        let gotOverviewStock = false;
         if (typeof ov.stockWalletBalance === 'number') {
           setStockBalance(ov.stockWalletBalance);
           gotOverviewStock = true;
         }
-        if (!gotOverviewStock && pricingRes.ok) {
-          const pr = await pricingRes.json();
-          const liveBal = typeof pr.stockWalletBalance === 'number' ? pr.stockWalletBalance : pr.walletBalance;
-          if (typeof liveBal === 'number') setStockBalance(liveBal);
-        }
-      } else if (pricingRes.ok) {
+      }
+      if (pricingRes.ok) {
         const pr = await pricingRes.json();
         const liveBal = typeof pr.stockWalletBalance === 'number' ? pr.stockWalletBalance : pr.walletBalance;
-        if (typeof liveBal === 'number') setStockBalance(liveBal);
+        if (!gotOverviewStock && typeof liveBal === 'number') setStockBalance(liveBal);
+        const wsList = Array.isArray(pr.wholesaleBundles?.data)
+          ? pr.wholesaleBundles.data
+          : Array.isArray(pr.wholesaleBundles)
+            ? pr.wholesaleBundles
+            : [];
+        if (wsList.length > 0) {
+          const nextWs: Record<string, number> = {};
+          for (const item of wsList as Record<string, unknown>[]) {
+            const code = String(item.bundle_code || '').toUpperCase();
+            const cost = Number(item.wholesale_price_ghs ?? item.price ?? 0);
+            if (!code || !Number.isFinite(cost) || cost <= 0) continue;
+            const match = BUNDLES.find((b) => b.bundleCode.toUpperCase() === code);
+            if (match) nextWs[match.id] = cost;
+          }
+          setWholesaleCosts(nextWs);
+        }
       }
       try {
         window.sessionStorage.setItem('xdg_admin_session_pwd', cleanPwd);
@@ -524,6 +537,19 @@ export function AdminConsoleClient() {
     () => rangeOrders.filter((o) => o.tier === 'agent'),
     [rangeOrders]
   );
+  const { storefrontProfit, agentProfit } = useMemo(() => {
+    let store = 0;
+    let agent = 0;
+    for (const o of rangeOrders) {
+      if (o.status === 'REFUNDED') continue;
+      const ws = wholesaleCosts[o.bundleId] ?? 0;
+      if (ws <= 0) continue;
+      const profit = o.unitPrice - ws;
+      if (o.tier === 'agent') agent += profit;
+      else store += profit;
+    }
+    return { storefrontProfit: store, agentProfit: agent };
+  }, [rangeOrders, wholesaleCosts]);
 
   if (!unlocked) {
     return (
@@ -776,9 +802,11 @@ export function AdminConsoleClient() {
           .admin-stack-orders td:nth-child(7)::before { content: 'Actions'; }
           .admin-stack-pricing td:nth-child(1)::before { content: 'Network'; }
           .admin-stack-pricing td:nth-child(2)::before { content: 'Bundle'; }
-          .admin-stack-pricing td:nth-child(3)::before { content: 'Storefront'; }
-          .admin-stack-pricing td:nth-child(4)::before { content: 'Agent Cost'; }
-          .admin-stack-pricing td:nth-child(5)::before { content: 'Margin'; }
+          .admin-stack-pricing td:nth-child(3)::before { content: 'Wholesale'; }
+          .admin-stack-pricing td:nth-child(4)::before { content: 'Storefront'; }
+          .admin-stack-pricing td:nth-child(5)::before { content: 'Store Profit'; }
+          .admin-stack-pricing td:nth-child(6)::before { content: 'Agent Price'; }
+          .admin-stack-pricing td:nth-child(7)::before { content: 'Agent Profit'; }
           .admin-stack-agents td:nth-child(1)::before { content: 'User'; }
           .admin-stack-agents td:nth-child(2)::before { content: 'Role'; }
           .admin-stack-agents td:nth-child(3)::before { content: 'Wallet'; }
@@ -1232,6 +1260,24 @@ export function AdminConsoleClient() {
                 </div>
               </div>
 
+              {/* Profit Breakdown (Storefront vs Agents) */}
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-4 shadow-xs">
+                  <p className="text-[11px] font-bold uppercase text-slate-500">Storefront Profit</p>
+                  <p className="text-lg sm:text-xl font-extrabold mt-1 tabular-nums slashed-zero text-[#16A34A]">
+                    {formatGHS(storefrontProfit)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Retail minus wholesale</p>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-4 shadow-xs">
+                  <p className="text-[11px] font-bold uppercase text-slate-500">Agent Profit</p>
+                  <p className="text-lg sm:text-xl font-extrabold mt-1 tabular-nums slashed-zero text-[#1677FF]">
+                    {formatGHS(agentProfit)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Agent price minus wholesale</p>
+                </div>
+              </div>
+
               {/* Live Delivery Tracker (Bundle Server Realtime Sync) */}
               <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs px-3.5 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 shrink-0">
@@ -1628,14 +1674,16 @@ export function AdminConsoleClient() {
               )}
 
               <div className="overflow-x-auto">
-                <table className="admin-stack admin-stack-pricing w-full sm:min-w-[520px] text-left text-xs">
+                <table className="admin-stack admin-stack-pricing w-full sm:min-w-[680px] text-left text-xs">
                   <thead className="bg-[#F8FAFC] text-slate-400 uppercase text-[10px]">
                     <tr>
                       <th className="px-3 py-2">Network</th>
                       <th className="px-3 py-2">Bundle</th>
+                      <th className="px-3 py-2">Wholesale</th>
                       <th className="px-3 py-2">Storefront</th>
-                      <th className="px-3 py-2">Agent Cost</th>
-                      <th className="px-3 py-2">Margin</th>
+                      <th className="px-3 py-2">Store Profit</th>
+                      <th className="px-3 py-2">Agent Price</th>
+                      <th className="px-3 py-2">Agent Profit</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -1645,15 +1693,20 @@ export function AdminConsoleClient() {
                         retailPrice: String(entry.retailPrice),
                         agentPrice: String(entry.agentPrice),
                       };
+                      const wholesale = wholesaleCosts[b.id] ?? 0;
                       const retailNum = parseFloat(draft.retailPrice);
                       const agentNum = parseFloat(draft.agentPrice);
-                      const liveMargin =
-                        (Number.isFinite(retailNum) ? retailNum : entry.retailPrice) -
-                        (Number.isFinite(agentNum) ? agentNum : entry.agentPrice);
+                      const effRetail = Number.isFinite(retailNum) ? retailNum : entry.retailPrice;
+                      const effAgent = Number.isFinite(agentNum) ? agentNum : entry.agentPrice;
+                      const storeProfit = wholesale > 0 ? effRetail - wholesale : null;
+                      const agentProfitRow = wholesale > 0 ? effAgent - wholesale : null;
                       return (
                         <tr key={b.id}>
                           <td className="px-3 py-2.5 font-bold">{b.networkLabel}</td>
                           <td className="px-3 py-2.5">{b.volumeLabel}</td>
+                          <td className="px-3 py-2.5 font-semibold text-slate-500 slashed-zero">
+                            {wholesale > 0 ? formatGHS(wholesale) : '—'}
+                          </td>
                           <td className="px-3 py-2.5 font-bold slashed-zero">
                             {pricingUnlocked ? (
                               <input
@@ -1674,6 +1727,9 @@ export function AdminConsoleClient() {
                             ) : (
                               formatGHS(entry.retailPrice)
                             )}
+                          </td>
+                          <td className={`px-3 py-2.5 font-bold slashed-zero ${storeProfit !== null && storeProfit < 0 ? 'text-rose-600' : 'text-[#16A34A]'}`}>
+                            {storeProfit !== null ? `${storeProfit >= 0 ? '+' : ''}${formatGHS(storeProfit)}` : '—'}
                           </td>
                           <td className="px-3 py-2.5 text-[#1677FF] font-bold slashed-zero">
                             {pricingUnlocked ? (
@@ -1696,8 +1752,8 @@ export function AdminConsoleClient() {
                               formatGHS(entry.agentPrice)
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-[#16A34A] font-bold slashed-zero">
-                            +{formatGHS(liveMargin)}
+                          <td className={`px-3 py-2.5 font-bold slashed-zero ${agentProfitRow !== null && agentProfitRow < 0 ? 'text-rose-600' : 'text-[#1677FF]'}`}>
+                            {agentProfitRow !== null ? `${agentProfitRow >= 0 ? '+' : ''}${formatGHS(agentProfitRow)}` : '—'}
                           </td>
                         </tr>
                       );
