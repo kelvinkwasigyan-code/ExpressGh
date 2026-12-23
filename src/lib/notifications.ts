@@ -322,6 +322,7 @@ export async function notifyNewOrder(params: {
 
     const rowsHtml = `
       <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Order Ref</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${order.reference}</td></tr>
+      ${order.customerName ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Name</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${order.customerName}</td></tr>` : ''}
       <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Channel</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:600;text-align:right;">${channelLabel}</td></tr>
       <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Package</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${networkName} &bull; ${order.volumeLabel}</td></tr>
       <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Recipient</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${order.phone}</td></tr>
@@ -348,6 +349,7 @@ export async function notifyNewOrder(params: {
 
     const tgHtml = [
       tgHeader,
+      order.customerName ? `Name: <b>${escapeTelegramHtml(order.customerName)}</b>` : null,
       `Package: ${escapeTelegramHtml(networkName)} ${escapeTelegramHtml(order.volumeLabel)} (${escapeTelegramHtml(order.bundleTitle)})`,
       `Recipient: <code>${escapeTelegramHtml(order.phone)}</code>`,
       `Amount Paid: <b>${escapeTelegramHtml(formatGHS(order.totalPaid))}</b>`,
@@ -355,7 +357,7 @@ export async function notifyNewOrder(params: {
       `Ref: <code>${escapeTelegramHtml(order.reference)}</code>`,
       `Status: <b>${escapeTelegramHtml(order.status)}</b>`,
       `Time: ${escapeTelegramHtml(formatAccraTime())}`,
-    ].join('\n');
+    ].filter(Boolean).join('\n');
 
     const meta = {
       reference: order.reference,
@@ -623,28 +625,45 @@ export async function notifyWebhookOrderUpdate(params: {
   reference: string;
   event: string;
   status: string;
+  customerName?: string;
+  phone?: string;
+  bundleTitle?: string;
+  volumeLabel?: string;
+  network?: string;
+  totalPaid?: number;
+  tier?: string;
 }): Promise<void> {
   try {
     const cfg = await getNotificationConfig();
     const isDelivered = params.status === 'DELIVERED';
-    const subject = `[Order ${params.status}] ${params.reference} (${params.event})`;
+    const subject = `[Order ${params.status}] ${params.bundleTitle || params.reference}${params.phone ? ` — ${params.phone}` : ''}`;
     const html = wrapAdminEmailCard({
       badge: 'Bundle Server Update',
       title: `Order ${params.reference} is ${params.status}`,
-      subtitle: `Webhook event: ${params.event}`,
+      subtitle: `${params.bundleTitle || 'Data Bundle'}${params.phone ? ` for ${params.phone}` : ''}`,
       accentColor: isDelivered ? '#16a34a' : '#e11d48',
       rowsHtml: `
         <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Order Ref</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.reference}</td></tr>
+        ${params.customerName ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Name</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.customerName}</td></tr>` : ''}
+        ${params.phone ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Recipient</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.phone}</td></tr>` : ''}
+        ${params.bundleTitle ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Package</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.bundleTitle}${params.volumeLabel ? ` (${params.volumeLabel})` : ''}</td></tr>` : ''}
+        ${typeof params.totalPaid === 'number' && params.totalPaid > 0 ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Amount Paid</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#16a34a;text-align:right;">${formatGHS(params.totalPaid)}</td></tr>` : ''}
+        ${params.tier ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Channel</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:600;text-align:right;">${params.tier}</td></tr>` : ''}
         <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Status</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.status}</td></tr>
         <tr><td style="padding:9px 0;color:#64748b;">Event</td><td style="padding:9px 0;font-weight:600;text-align:right;font-family:monospace;">${params.event}</td></tr>
       `,
     });
     const tgHtml = [
       `<b>Order ${escapeTelegramHtml(params.status)}</b>`,
+      params.customerName ? `Name: <b>${escapeTelegramHtml(params.customerName)}</b>` : null,
+      params.bundleTitle ? `Package: ${escapeTelegramHtml(params.bundleTitle)}${params.volumeLabel ? ` (${escapeTelegramHtml(params.volumeLabel)})` : ''}` : null,
+      params.phone ? `Recipient: <code>${escapeTelegramHtml(params.phone)}</code>` : null,
+      typeof params.totalPaid === 'number' && params.totalPaid > 0 ? `Amount Paid: <b>${escapeTelegramHtml(formatGHS(params.totalPaid))}</b>` : null,
+      params.tier ? `Channel: ${escapeTelegramHtml(params.tier)}` : null,
       `Ref: <code>${escapeTelegramHtml(params.reference)}</code>`,
       `Event: <code>${escapeTelegramHtml(params.event)}</code>`,
       `Time: ${escapeTelegramHtml(formatAccraTime())}`,
-    ].join('\n');
+    ].filter(Boolean).join('\n');
 
     await Promise.allSettled([
       dispatchLoggedEmail({

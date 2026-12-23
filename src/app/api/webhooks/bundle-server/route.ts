@@ -31,6 +31,19 @@ export async function POST(request: Request) {
           ? 'REFUNDED'
           : null;
 
+    let orderMeta: {
+      customerName?: string;
+      phone?: string;
+      bundleTitle?: string;
+      volumeLabel?: string;
+      network?: string;
+      totalPaid?: number;
+      tier?: string;
+    } = {
+      phone: payload?.data?.recipient_phone ? String(payload.data.recipient_phone) : undefined,
+      bundleTitle: payload?.data?.bundle_code ? String(payload.data.bundle_code) : undefined,
+    };
+
     if (isSupabaseAdminConfigured()) {
       const admin = createAdminClient();
       await admin
@@ -45,13 +58,26 @@ export async function POST(request: Request) {
         .then(() => null, () => null);
 
       if (mappedStatus) {
-        await admin
+        const { data: updatedOrder } = await admin
           .from('orders')
           .update({
             status: mappedStatus,
             updated_at: new Date().toISOString(),
           })
-          .eq('reference', reference);
+          .eq('reference', reference)
+          .select('*')
+          .maybeSingle();
+
+        if (updatedOrder) {
+          orderMeta = {
+            phone: String(updatedOrder.phone || orderMeta.phone || '') || undefined,
+            bundleTitle: String(updatedOrder.bundle_title || orderMeta.bundleTitle || '') || undefined,
+            volumeLabel: String(updatedOrder.volume_label || '') || undefined,
+            network: String(updatedOrder.network || '') || undefined,
+            totalPaid: typeof updatedOrder.total_paid === 'number' ? updatedOrder.total_paid : Number(updatedOrder.total_paid || 0),
+            tier: updatedOrder.tier === 'agent' ? 'Agent Store' : 'Storefront',
+          };
+        }
       }
     }
 
@@ -60,6 +86,7 @@ export async function POST(request: Request) {
         reference,
         event,
         status: mappedStatus,
+        ...orderMeta,
       });
     }
 
