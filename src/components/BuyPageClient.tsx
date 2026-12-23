@@ -147,7 +147,7 @@ function getServiceVisual(category: ProductCategory) {
   }
 }
 
-export function BuyPageClient() {
+export function BuyPageClient({ initialBundles }: { initialBundles?: DataBundle[] } = {}) {
   const [tier, setTier] = useState<'retail' | 'agent'>('retail');
   const [activeTab, setActiveTab] = useState<StoreTab>('DATA');
   const [selectedNetwork, setSelectedNetwork] = useState<DataNetwork>('YELLO');
@@ -155,7 +155,9 @@ export function BuyPageClient() {
   const [digitalFilter, setDigitalFilter] = useState<'ALL_DIGITAL' | ProductCategory>('ALL_DIGITAL');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const [bundles, setBundles] = useState<DataBundle[]>(BUNDLES);
+  const [bundles, setBundles] = useState<DataBundle[]>(
+    initialBundles && initialBundles.length > 0 ? initialBundles : BUNDLES
+  );
   const [sheetBundle, setSheetBundle] = useState<DataBundle | null>(null);
   const [walletBalance, setWalletBalance] = useState(() => getWalletBalance());
   const [trackOpen, setTrackOpen] = useState(false);

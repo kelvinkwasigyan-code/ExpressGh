@@ -112,6 +112,9 @@ export function AdminConsoleClient() {
   const [customPrices, setCustomPrices] = useState<Record<string, { retailPrice: number; agentPrice: number; isActive?: boolean }>>(() =>
     Object.fromEntries(BUNDLES.map((b) => [b.id, { retailPrice: b.retailPrice, agentPrice: b.agentPrice, isActive: true }]))
   );
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, { retailPrice: string; agentPrice: string }>>(() =>
+    Object.fromEntries(BUNDLES.map((b) => [b.id, { retailPrice: String(b.retailPrice), agentPrice: String(b.agentPrice) }]))
+  );
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [profiles, setProfiles] = useState<Array<{ id: string; email?: string; full_name?: string; phone?: string; role: string; wallet_balance: number }>>([]);
   const [withdrawals, setWithdrawals] = useState<Array<{ id: string; agent_email?: string; momo_number: string; amount: number; status: string; transfer_reference?: string }>>([]);
@@ -357,29 +360,41 @@ export function AdminConsoleClient() {
           }
         }
         if (Array.isArray(ov.catalogBundles) && ov.catalogBundles.length > 0) {
+          const nextDrafts: Record<string, { retailPrice: string; agentPrice: string }> = {};
           setCustomPrices((prev) => {
             const next = { ...prev };
             for (const b of ov.catalogBundles) {
-              next[String(b.id)] = {
-                retailPrice: Number(b.retailPrice ?? prev[String(b.id)]?.retailPrice ?? 0),
-                agentPrice: Number(b.agentPrice ?? prev[String(b.id)]?.agentPrice ?? 0),
+              const id = String(b.id);
+              const r = Number(b.retailPrice ?? prev[id]?.retailPrice ?? 0);
+              const a = Number(b.agentPrice ?? prev[id]?.agentPrice ?? 0);
+              next[id] = {
+                retailPrice: r,
+                agentPrice: a,
                 isActive: b.isActive !== false,
               };
+              nextDrafts[id] = { retailPrice: String(r), agentPrice: String(a) };
             }
             return next;
           });
+          setPriceDrafts((prev) => ({ ...prev, ...nextDrafts }));
         } else if (Array.isArray(ov.products) && ov.products.length > 0) {
+          const nextDrafts: Record<string, { retailPrice: string; agentPrice: string }> = {};
           setCustomPrices((prev) => {
             const next = { ...prev };
             for (const p of ov.products) {
-              next[String(p.id)] = {
-                retailPrice: Number(p.retail_price ?? prev[String(p.id)]?.retailPrice ?? 0),
-                agentPrice: Number(p.agent_price ?? prev[String(p.id)]?.agentPrice ?? 0),
+              const id = String(p.id);
+              const r = Number(p.retail_price ?? prev[id]?.retailPrice ?? 0);
+              const a = Number(p.agent_price ?? prev[id]?.agentPrice ?? 0);
+              next[id] = {
+                retailPrice: r,
+                agentPrice: a,
                 isActive: p.is_active !== false,
               };
+              nextDrafts[id] = { retailPrice: String(r), agentPrice: String(a) };
             }
             return next;
           });
+          setPriceDrafts((prev) => ({ ...prev, ...nextDrafts }));
         }
         if (Array.isArray(ov.platformSettings)) {
           const maint = ov.platformSettings.find((s: { key: string; value?: { enabled?: boolean } }) => s.key === 'maintenance');
@@ -1472,13 +1487,18 @@ export function AdminConsoleClient() {
                       <button
                         type="button"
                         onClick={async () => {
-                          const items = Object.entries(customPrices).map(([productId, val]) => ({
-                            productId,
-                            retailPrice: val.retailPrice,
-                            agentPrice: val.agentPrice,
-                            promoPrice: null,
-                            isActive: val.isActive !== false,
-                          }));
+                          const items = Object.entries(customPrices).map(([productId, val]) => {
+                            const draft = priceDrafts[productId];
+                            const parsedRetail = draft ? parseFloat(draft.retailPrice) : NaN;
+                            const parsedAgent = draft ? parseFloat(draft.agentPrice) : NaN;
+                            return {
+                              productId,
+                              retailPrice: Number.isFinite(parsedRetail) && parsedRetail > 0 ? parsedRetail : val.retailPrice,
+                              agentPrice: Number.isFinite(parsedAgent) && parsedAgent > 0 ? parsedAgent : val.agentPrice,
+                              promoPrice: null,
+                              isActive: val.isActive !== false,
+                            };
+                          });
                           const res = await fetch('/api/admin/products/update', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'x-admin-password': pin, 'x-admin-pin': pin },
@@ -1584,6 +1604,15 @@ export function AdminConsoleClient() {
                   <tbody className="divide-y divide-slate-100">
                     {BUNDLES.filter((b) => b.category === 'non_expiry_data').map((b) => {
                       const entry = customPrices[b.id] ?? { retailPrice: b.retailPrice, agentPrice: b.agentPrice };
+                      const draft = priceDrafts[b.id] ?? {
+                        retailPrice: String(entry.retailPrice),
+                        agentPrice: String(entry.agentPrice),
+                      };
+                      const retailNum = parseFloat(draft.retailPrice);
+                      const agentNum = parseFloat(draft.agentPrice);
+                      const liveMargin =
+                        (Number.isFinite(retailNum) ? retailNum : entry.retailPrice) -
+                        (Number.isFinite(agentNum) ? agentNum : entry.agentPrice);
                       return (
                         <tr key={b.id}>
                           <td className="px-3 py-2.5 font-bold">{b.networkLabel}</td>
@@ -1591,18 +1620,19 @@ export function AdminConsoleClient() {
                           <td className="px-3 py-2.5 font-bold slashed-zero">
                             {pricingUnlocked ? (
                               <input
-                                type="number"
-                                step="0.10"
-                                min="0"
-                                value={entry.retailPrice}
+                                type="text"
+                                inputMode="decimal"
+                                value={draft.retailPrice}
                                 onChange={(e) => {
-                                  const val = Number(e.target.value) || 0;
-                                  setCustomPrices((prev) => ({
+                                  const raw = e.target.value;
+                                  if (raw !== '' && !/^\d*\.?\d{0,2}$/.test(raw)) return;
+                                  setPriceDrafts((prev) => ({
                                     ...prev,
-                                    [b.id]: { ...entry, retailPrice: val },
+                                    [b.id]: { ...draft, retailPrice: raw },
                                   }));
                                 }}
-                                className="w-24 h-8 px-2 rounded-lg bg-[#F3F6FA] border border-slate-200 text-xs font-bold text-[#071B3A] slashed-zero"
+                                placeholder="0.00"
+                                className="w-24 h-8 px-2 rounded-lg bg-[#F3F6FA] border border-slate-200 text-xs font-bold text-[#071B3A] slashed-zero focus:outline-none focus:ring-2 focus:ring-[#1677FF]"
                               />
                             ) : (
                               formatGHS(entry.retailPrice)
@@ -1611,25 +1641,26 @@ export function AdminConsoleClient() {
                           <td className="px-3 py-2.5 text-[#1677FF] font-bold slashed-zero">
                             {pricingUnlocked ? (
                               <input
-                                type="number"
-                                step="0.10"
-                                min="0"
-                                value={entry.agentPrice}
+                                type="text"
+                                inputMode="decimal"
+                                value={draft.agentPrice}
                                 onChange={(e) => {
-                                  const val = Number(e.target.value) || 0;
-                                  setCustomPrices((prev) => ({
+                                  const raw = e.target.value;
+                                  if (raw !== '' && !/^\d*\.?\d{0,2}$/.test(raw)) return;
+                                  setPriceDrafts((prev) => ({
                                     ...prev,
-                                    [b.id]: { ...entry, agentPrice: val },
+                                    [b.id]: { ...draft, agentPrice: raw },
                                   }));
                                 }}
-                                className="w-24 h-8 px-2 rounded-lg bg-[#F3F6FA] border border-slate-200 text-xs font-bold text-[#1677FF] slashed-zero"
+                                placeholder="0.00"
+                                className="w-24 h-8 px-2 rounded-lg bg-[#F3F6FA] border border-slate-200 text-xs font-bold text-[#1677FF] slashed-zero focus:outline-none focus:ring-2 focus:ring-[#1677FF]"
                               />
                             ) : (
                               formatGHS(entry.agentPrice)
                             )}
                           </td>
                           <td className="px-3 py-2.5 text-[#16A34A] font-bold slashed-zero">
-                            +{formatGHS(entry.retailPrice - entry.agentPrice)}
+                            +{formatGHS(liveMargin)}
                           </td>
                         </tr>
                       );
