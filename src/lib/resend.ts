@@ -17,12 +17,15 @@ export async function sendResendEmail(params: {
   to: string | string[];
   subject: string;
   html: string;
-}): Promise<{ ok: boolean; id?: string; error?: string }> {
+  allowSandboxFallback?: boolean;
+}): Promise<{ ok: boolean; id?: string; actualRecipient?: string; error?: string }> {
   if (!isResendConfigured()) {
     return { ok: false, error: 'RESEND_API_KEY is not configured.' };
   }
 
   const apiKey = process.env.RESEND_API_KEY!.trim();
+  const recipients = Array.isArray(params.to) ? params.to : [params.to];
+
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -32,7 +35,7 @@ export async function sendResendEmail(params: {
       },
       body: JSON.stringify({
         from: getFromEmail(),
-        to: Array.isArray(params.to) ? params.to : [params.to],
+        to: recipients,
         subject: params.subject,
         html: params.html,
       }),
@@ -40,9 +43,38 @@ export async function sendResendEmail(params: {
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, error: data?.message || `Resend error (${res.status})` };
+      const msg = String(data?.message || '');
+      const sandboxMatch = msg.match(/own email address \(([^@\s)]+@[^@\s)]+)\)/i);
+      const fallbackOwner = sandboxMatch?.[1]?.trim();
+
+      // When Resend is still in onboarding@resend.dev sandbox mode, automatically deliver admin alerts to the verified Resend owner email!
+      if (
+        fallbackOwner &&
+        params.allowSandboxFallback !== false &&
+        !recipients.every((r) => r.trim().toLowerCase() === fallbackOwner.toLowerCase())
+      ) {
+        const retryRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: getFromEmail(),
+            to: [fallbackOwner],
+            subject: params.subject,
+            html: params.html,
+          }),
+        });
+        const retryData = await retryRes.json().catch(() => ({}));
+        if (retryRes.ok) {
+          return { ok: true, id: retryData?.id, actualRecipient: fallbackOwner };
+        }
+      }
+
+      return { ok: false, error: msg || `Resend error (${res.status})` };
     }
-    return { ok: true, id: data?.id };
+    return { ok: true, id: data?.id, actualRecipient: recipients.join(', ') };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Resend request failed' };
   }

@@ -5,6 +5,7 @@ import { logAdminAudit, requireAdminApi } from '@/lib/admin-auth';
 import { bsFetchWalletBalance, isBundleServerConfigured } from '@/lib/bundle-server';
 import { evaluateStockWalletBalance, getNotificationConfig } from '@/lib/notifications';
 import { getMergedCatalogBundles } from '@/lib/catalog';
+import { paystackFetchRecentXdgOrders } from '@/lib/paystack';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,20 @@ export async function GET(request: Request) {
     } catch {
       // non-blocking
     }
+  }
+
+  // Recover paid-but-unrecorded orders straight from Paystack (shown as ON HOLD until dispatched)
+  try {
+    const psOrders = await paystackFetchRecentXdgOrders(40);
+    const known = new Set(orders.map((o) => o.reference.toUpperCase()));
+    const missing = psOrders.filter((o) => !known.has(o.reference.toUpperCase()));
+    if (missing.length > 0) {
+      orders = [...orders, ...missing].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+  } catch {
+    // non-blocking
   }
 
   const [notificationState, catalogBundles] = await Promise.all([

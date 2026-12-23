@@ -165,18 +165,29 @@ export async function logAdminAudit(params: {
       });
     }
 
-    if (!isSupabaseAdminConfigured()) return;
+    let securityEmailAlertsEnabled = true;
+    if (isSupabaseAdminConfigured()) {
+      const admin = createAdminClient();
+      await admin.from('admin_audit_logs').insert({
+        actor_id: params.actorId,
+        actor_email: params.actorEmail,
+        action: params.action,
+        target_type: params.targetType ?? null,
+        target_id: params.targetId ?? null,
+        reason: params.reason ?? null,
+        metadata: params.metadata ?? {},
+      });
 
-    const admin = createAdminClient();
-    await admin.from('admin_audit_logs').insert({
-      actor_id: params.actorId,
-      actor_email: params.actorEmail,
-      action: params.action,
-      target_type: params.targetType ?? null,
-      target_id: params.targetId ?? null,
-      reason: params.reason ?? null,
-      metadata: params.metadata ?? {},
-    });
+      const { data: secRow } = await admin
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'security_policy')
+        .single();
+      const policy = (secRow?.value || {}) as { securityEmailAlerts?: boolean };
+      if (typeof policy.securityEmailAlerts === 'boolean') {
+        securityEmailAlertsEnabled = policy.securityEmailAlerts;
+      }
+    }
 
     const sensitiveActions = new Set([
       'ADMIN_LOGIN',
@@ -187,26 +198,31 @@ export async function logAdminAudit(params: {
       'SESSION_SIGN_OUT_OTHERS',
       'ADMIN_PASSWORD_CHANGED',
     ]);
-    if (isResendConfigured() && (sensitiveActions.has(params.action) || isSecurityChange)) {
-      const { data: secRow } = await admin
-        .from('platform_settings')
-        .select('value')
-        .eq('key', 'security_policy')
-        .single();
-      const policy = (secRow?.value || {}) as { securityEmailAlerts?: boolean };
-      if (policy.securityEmailAlerts) {
-        const alertTo = process.env.ADMIN_ALERT_EMAIL?.trim() || 'support@xpressdatagh.com';
-        await sendResendEmail({
-          to: alertTo,
-          subject: `[Security Alert] ${params.action} on XpressDataGH`,
-          html: `<div style="font-family:Inter,Arial,sans-serif;padding:20px;background:#f8fafc;border-radius:12px;color:#071b3a;">
-            <h3 style="margin:0 0 8px;">Admin Security Event: ${params.action}</h3>
-            <p style="margin:4px 0;font-size:13px;"><strong>Actor:</strong> ${params.actorEmail}</p>
-            <p style="margin:4px 0;font-size:13px;"><strong>Target:</strong> ${params.targetId || '—'}</p>
-            <p style="margin:4px 0;font-size:13px;"><strong>Reason:</strong> ${params.reason || '—'}</p>
-          </div>`,
-        });
-      }
+    if (
+      isResendConfigured() &&
+      securityEmailAlertsEnabled &&
+      (sensitiveActions.has(params.action) || isSecurityChange)
+    ) {
+      const alertTo = process.env.ADMIN_ALERT_EMAIL?.trim() || 'support@xpressdatagh.com';
+      await sendResendEmail({
+        to: alertTo,
+        subject: `🔐🛡️ [HIGH-PRIORITY SECURITY ALERT] ${params.action} — XpressDataGH`,
+        html: `
+          <div style="font-family:Inter,Arial,sans-serif;max-width:540px;margin:0 auto;background:#f3f6fa;padding:20px;border-radius:20px;color:#071b3a;">
+            <div style="background:linear-gradient(135deg,#071b3a 0%,#145da0 55%,#1677ff 100%);color:#ffffff;padding:20px 24px;border-radius:16px 16px 0 0;">
+              <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);font-size:11px;font-weight:800;text-transform:uppercase;">
+                🔐🛡️ High-Priority Security Event
+              </div>
+              <h2 style="margin:10px 0 0;font-size:18px;font-weight:800;color:#ffffff;">${params.action}</h2>
+            </div>
+            <div style="background:#ffffff;padding:18px 24px;border:1px solid #e2e8f0;border-top:3px solid #e11d48;border-radius:0 0 16px 16px;font-size:13px;">
+              <p style="margin:6px 0;">👤 <strong>Actor:</strong> ${params.actorEmail}</p>
+              <p style="margin:6px 0;">🎯 <strong>Target:</strong> ${params.targetId || '—'}</p>
+              <p style="margin:6px 0;">📝 <strong>Detail:</strong> ${params.reason || '—'}</p>
+            </div>
+          </div>
+        `,
+      });
     }
   } catch (err) {
     console.error('Failed to write admin_audit_logs:', err);

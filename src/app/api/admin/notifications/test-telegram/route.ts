@@ -1,6 +1,6 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/admin-auth';
-import { escapeTelegramHtml, getNotificationConfig, sendTelegramAlert } from '@/lib/notifications';
+import { escapeTelegramHtml, formatAccraTime, getNotificationConfig, sendTelegramAlert } from '@/lib/notifications';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,11 +10,14 @@ export async function POST(request: Request) {
 
   const cfg = await getNotificationConfig();
   const msg = [
-    `✅ <b>XpressDataGH Telegram Alerts Online</b>`,
-    `<b>Actor:</b> ${escapeTelegramHtml(auth.actorEmail)}`,
-    `<b>Warning Threshold:</b> GHS ${escapeTelegramHtml(cfg.warningThreshold)}`,
-    `<b>Critical Threshold:</b> GHS ${escapeTelegramHtml(cfg.criticalThreshold)}`,
-    `<b>Time:</b> ${escapeTelegramHtml(new Date().toISOString())}`,
+    `🚀🔔 <b>XPRESSDATAGH COMMAND ALERTS ONLINE!</b> 🔔🚀`,
+    `━━━━━━━━━━━━━━━━━━━━━━`,
+    `👤 <b>Triggered By:</b> ${escapeTelegramHtml(auth.actorEmail)}`,
+    `⚠️ <b>Warning Limit:</b> GHS ${escapeTelegramHtml(cfg.warningThreshold)}`,
+    `🚨 <b>Critical Limit:</b> GHS ${escapeTelegramHtml(cfg.criticalThreshold)}`,
+    `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
+    `━━━━━━━━━━━━━━━━━━━━━━`,
+    `⚡ <i>Real-time Orders, Stock Deposits, Payouts &amp; Security alerts are armed!</i>`,
   ].join('\n');
 
   const res = await sendTelegramAlert(msg, {
