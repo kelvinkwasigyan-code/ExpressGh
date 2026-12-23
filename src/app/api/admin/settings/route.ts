@@ -1,16 +1,13 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 import { logAdminAudit, requireAdminApi } from '@/lib/admin-auth';
+import { setMemoryServiceKillswitches, type ServiceKillswitches } from '@/lib/catalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   const auth = await requireAdminApi(request);
   if (!auth.ok) return auth.response;
-
-  if (!isSupabaseAdminConfigured()) {
-    return NextResponse.json({ error: 'Supabase admin not configured.' }, { status: 500 });
-  }
 
   try {
     const body = (await request.json()) as {
@@ -22,15 +19,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'key and value are required.' }, { status: 400 });
     }
 
-    const admin = createAdminClient();
-    const { error } = await admin.from('platform_settings').upsert({
-      key: body.key,
-      value: body.value,
-      updated_at: new Date().toISOString(),
-    });
+    if (body.key === 'service_killswitches') {
+      setMemoryServiceKillswitches(body.value as Partial<ServiceKillswitches>);
+    }
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (isSupabaseAdminConfigured()) {
+      const admin = createAdminClient();
+      const { error } = await admin.from('platform_settings').upsert({
+        key: body.key,
+        value: body.value,
+        updated_at: new Date().toISOString(),
+      });
+
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+    } else if (body.key !== 'service_killswitches') {
+      return NextResponse.json({ error: 'Supabase admin not configured.' }, { status: 500 });
     }
 
     await logAdminAudit({

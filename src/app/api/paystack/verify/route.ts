@@ -1,5 +1,8 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { isPaystackConfigured, paystackVerifyTransaction } from '@/lib/paystack';
+import { fulfillStoreOrder } from '@/lib/order-fulfillment';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
@@ -25,12 +28,39 @@ export async function GET(request: Request) {
     }
 
     const tx = result.data?.data || {};
+    const paid = tx.status === 'success';
+    const verifiedRef = String(tx.reference || reference).trim();
+    const meta = (tx.metadata && typeof tx.metadata === 'object' ? tx.metadata : {}) as {
+      customerName?: string;
+      phone?: string;
+      bundleId?: string;
+      tier?: string;
+    };
+
+    let fulfilledOrder = null;
+    if (paid && meta.phone && meta.bundleId) {
+      const fulfillRes = await fulfillStoreOrder({
+        customerName: String(meta.customerName || '').trim() || undefined,
+        phone: String(meta.phone).trim(),
+        bundleId: String(meta.bundleId).trim(),
+        method: 'momo',
+        tier: meta.tier === 'agent' ? 'agent' : 'retail',
+        reference: verifiedRef,
+        bypassKillswitchForPaidOrder: true,
+      });
+      if (fulfillRes.ok && fulfillRes.order) {
+        fulfilledOrder = fulfillRes.order;
+      }
+    }
+
     return NextResponse.json({
-      paid: tx.status === 'success',
+      paid,
       status: tx.status,
-      reference: tx.reference,
+      reference: verifiedRef,
       amountGhs: typeof tx.amount === 'number' ? tx.amount / 100 : null,
       channel: tx.channel || null,
+      metadata: meta,
+      order: fulfilledOrder,
     });
   } catch {
     return NextResponse.json(

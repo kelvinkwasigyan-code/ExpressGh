@@ -93,6 +93,7 @@ export function AgentDashboardClient() {
   const router = useRouter();
   const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [catalogBundles, setCatalogBundles] = useState(BUNDLES);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -209,6 +210,9 @@ export function AgentDashboardClient() {
         if (typeof data.walletBalance === 'number') {
           setWalletBalance(data.walletBalance);
         }
+        if (Array.isArray(data.bundles) && data.bundles.length > 0) {
+          setCatalogBundles(data.bundles);
+        }
       })
       .catch(() => {
         // Keep initial fallback wallet balance
@@ -247,12 +251,12 @@ export function AgentDashboardClient() {
     };
   }, []);
   const dataProducts = useMemo(
-    () => BUNDLES.filter((b) => b.category === 'non_expiry_data' || b.category === '90_day_data'),
-    []
+    () => catalogBundles.filter((b) => b.category === 'non_expiry_data' || b.category === '90_day_data'),
+    [catalogBundles]
   );
   const checkerProducts = useMemo(
-    () => BUNDLES.filter((b) => b.category === 'result_checker'),
-    []
+    () => catalogBundles.filter((b) => b.category === 'result_checker'),
+    [catalogBundles]
   );
 
   async function handleSignOut() {

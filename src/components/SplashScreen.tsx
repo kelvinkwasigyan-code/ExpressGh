@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 export function SplashScreen() {
+  const pathname = usePathname();
+  const isAdminRoute = Boolean(pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin'));
   const [fading, setFading] = useState(false);
   const [gone, setGone] = useState(false);
 
@@ -30,7 +33,7 @@ export function SplashScreen() {
           fading ? 'scale-105' : 'scale-100'
         }`}
       >
-        <div className="animate-splash-pulse">
+        <div className="animate-splash-pulse flex flex-col items-center gap-2">
           <Image
             src="/logo.png"
             alt="XpressDataGH"
@@ -39,6 +42,11 @@ export function SplashScreen() {
             className="h-14 sm:h-16 w-auto object-contain"
             priority
           />
+          {isAdminRoute && (
+            <span className="px-3 py-1 rounded-full bg-[#071B3A] text-[#00D9FF] text-xs font-extrabold tracking-wide uppercase">
+              Administrative Console
+            </span>
+          )}
         </div>
 
         {/* Sleek Apple-style progress bar */}

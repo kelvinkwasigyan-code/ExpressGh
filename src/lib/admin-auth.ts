@@ -55,9 +55,45 @@ export async function verifyAdminPassword(candidate: string): Promise<boolean> {
  * Returns 401 if unauthenticated, 403 if authenticated non-admin.
  */
 export async function requireAdminApi(request: Request): Promise<AdminAuthResult | AdminAuthFailure> {
+  const hasPasswordHeader =
+    request.headers.has('x-admin-password') || request.headers.has('x-admin-pin');
   const pwd = (request.headers.get('x-admin-password') || request.headers.get('x-admin-pin') || '').trim();
-  const passwordValid = pwd ? await verifyAdminPassword(pwd) : false;
 
+  // Whenever a password header is sent (Admin Console gate), it MUST match the valid admin password.
+  if (hasPasswordHeader) {
+    const passwordValid = pwd ? await verifyAdminPassword(pwd) : false;
+    if (!passwordValid) {
+      return {
+        ok: false,
+        response: NextResponse.json({ error: 'Invalid admin password.' }, { status: 401 }),
+      };
+    }
+
+    let actorId: string | null = null;
+    let actorEmail = 'console-admin';
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          actorId = user.id;
+          actorEmail = user.email || 'console-admin';
+        }
+      } catch {
+        // ignore optional session enrichment
+      }
+    }
+
+    return {
+      ok: true,
+      actorId,
+      actorEmail,
+    };
+  }
+
+  // Fallback for server/API requests without password header: require authenticated Supabase user with role = 'admin'.
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
@@ -81,29 +117,19 @@ export async function requireAdminApi(request: Request): Promise<AdminAuthResult
           };
         }
 
-        if (!passwordValid) {
-          return {
-            ok: false,
-            response: NextResponse.json({ error: 'Forbidden: admin role required.' }, { status: 403 }),
-          };
-        }
+        return {
+          ok: false,
+          response: NextResponse.json({ error: 'Forbidden: admin role required.' }, { status: 403 }),
+        };
       }
     } catch {
-      // Fall through to password check
+      // Fall through to 401
     }
-  }
-
-  if (passwordValid) {
-    return {
-      ok: true,
-      actorId: null,
-      actorEmail: 'console-admin',
-    };
   }
 
   return {
     ok: false,
-    response: NextResponse.json({ error: 'Unauthorized: invalid admin password.' }, { status: 401 }),
+    response: NextResponse.json({ error: 'Unauthorized: admin authentication required.' }, { status: 401 }),
   };
 }
 

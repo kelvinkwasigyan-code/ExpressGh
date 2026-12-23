@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
-import { BUNDLES, PROMO_UNTIL, getWalletBalance } from '@/lib/store';
+import { PROMO_UNTIL, getWalletBalance } from '@/lib/store';
+import { getMergedCatalogBundles } from '@/lib/catalog';
 import {
   bsFetchBundles,
   bsFetchWalletBalance,
   isBundleServerConfigured,
 } from '@/lib/bundle-server';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   let wholesaleBundles: unknown = null;
@@ -28,12 +31,14 @@ export async function GET() {
     }
   }
 
+  const liveBundles = await getMergedCatalogBundles({ includeInactive: false });
+
   return NextResponse.json({
     promoUntil: PROMO_UNTIL,
     walletBalance: stockWalletBalance ?? getWalletBalance(),
     stockApiWalletActive,
     stockWalletBalance,
-    bundles: BUNDLES,
+    bundles: liveBundles,
     wholesaleBundles,
   });
 }

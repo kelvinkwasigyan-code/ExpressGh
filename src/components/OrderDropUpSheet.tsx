@@ -173,13 +173,17 @@ export function OrderDropUpSheet({
     setSubmitting(true);
     try {
       if (method === 'momo') {
+        const now = new Date();
+        const ymd = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}`;
+        const clientRef = `XDG-${ymd}-${Math.floor(1000 + Math.random() * 9000)}`;
         const initRes = await fetch('/api/paystack/initialize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: 'customer@xpressdatagh.com',
             amountGhs: payableAmount,
-            callbackUrl: `${window.location.origin}/buy`,
+            reference: clientRef,
+            callbackUrl: `${window.location.origin}/store`,
             metadata: {
               customerName: trimmedName,
               phone: normalized,

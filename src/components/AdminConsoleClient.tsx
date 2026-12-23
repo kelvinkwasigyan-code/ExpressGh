@@ -28,6 +28,8 @@ import {
   Sun,
   Moon,
   CreditCard,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { BUNDLES, formatGHS, type DataOrder } from '@/lib/store';
 import { createClient as createBrowserSupabase } from '@/lib/supabase/client';
@@ -67,6 +69,9 @@ export function AdminConsoleClient() {
   const [newPwd, setNewPwd] = useState('');
   const [confirmNewPwd, setConfirmNewPwd] = useState('');
   const [changingPwd, setChangingPwd] = useState(false);
+  const [showLoginPwd, setShowLoginPwd] = useState(false);
+  const [showPricingPwd, setShowPricingPwd] = useState(false);
+  const [showChangePwd, setShowChangePwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -164,6 +169,18 @@ export function AdminConsoleClient() {
   const [telegramAlertsEnabled, setTelegramAlertsEnabled] = useState(true);
   const [togglingTelegram, setTogglingTelegram] = useState(false);
   const [testingTelegram, setTestingTelegram] = useState(false);
+  const [savingKillswitch, setSavingKillswitch] = useState(false);
+  const [killswitches, setKillswitches] = useState({
+    all_services: false,
+    mtn_data: false,
+    telecel_data: false,
+    at_data: false,
+    mashup: false,
+    airtime: false,
+    result_checker: false,
+    tv_subscription: true,
+    restockLabel: 'Now Restocking...',
+  });
 
   useEffect(() => {
     try {
@@ -182,6 +199,7 @@ export function AdminConsoleClient() {
     const resetTimer = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
+        setPin('');
         setUnlocked(false);
       }, idleTimeoutMins * 60 * 1000);
     };
@@ -217,21 +235,29 @@ export function AdminConsoleClient() {
         { code: 'TELECEL', label: 'Telecel' },
         { code: 'AIRTELTIGO', label: 'AirtelTigo' },
       ];
-      const results = await Promise.all(
-        nets.map(async (n) => {
-          const res = await fetch(`/api/delivery-status?network=${n.code}`, { cache: 'no-store' });
-          const data = res.ok ? await res.json() : null;
-          return {
-            network: n.code,
-            label: n.label,
-            status: data?.status || 'UNKNOWN',
-            detail: data?.detail || 'Checking Bundle Server...',
-            eta: data?.eta || '—',
-            portalName: data?.portalName || 'Bundle Server',
-          };
-        })
-      );
+      const [results, pricingRes] = await Promise.all([
+        Promise.all(
+          nets.map(async (n) => {
+            const res = await fetch(`/api/delivery-status?network=${n.code}`, { cache: 'no-store' });
+            const data = res.ok ? await res.json() : null;
+            return {
+              network: n.code,
+              label: n.label,
+              status: data?.status || 'UNKNOWN',
+              detail: data?.detail || 'Checking Bundle Server...',
+              eta: data?.eta || '—',
+              portalName: data?.portalName || 'Bundle Server',
+            };
+          })
+        ),
+        fetch('/api/pricing', { cache: 'no-store' }).catch(() => null),
+      ]);
       setDeliveryFeeds(results);
+      if (pricingRes?.ok) {
+        const pr = await pricingRes.json().catch(() => null);
+        const liveBal = typeof pr?.stockWalletBalance === 'number' ? pr.stockWalletBalance : pr?.walletBalance;
+        if (typeof liveBal === 'number') setStockBalance(liveBal);
+      }
     } finally {
       setSyncingDelivery(false);
     }
@@ -276,19 +302,31 @@ export function AdminConsoleClient() {
   }, [addAudit]);
 
   const loadConsoleData = useCallback(async (adminPin: string, isUnlock?: boolean) => {
+    const cleanPwd = adminPin.trim();
+    if (!cleanPwd) {
+      setAuthError('Admin password is required.');
+      setUnlocked(false);
+      return false;
+    }
+
     setLoading(true);
     setAuthError(null);
     try {
       const [overviewRes, pricingRes] = await Promise.all([
         fetch(`/api/admin/overview${isUnlock ? '?unlock=1' : ''}`, {
-          headers: { 'x-admin-pin': adminPin },
+          headers: { 'x-admin-password': cleanPwd, 'x-admin-pin': cleanPwd },
           cache: 'no-store',
         }),
         fetch('/api/pricing', { cache: 'no-store' }),
       ]);
 
-      if (overviewRes.status === 401) {
-        setAuthError('Invalid admin password.');
+      if (!overviewRes.ok) {
+        const errBody = await overviewRes.json().catch(() => ({}));
+        setAuthError(
+          overviewRes.status === 401 || overviewRes.status === 403
+            ? 'Invalid admin password.'
+            : String(errBody?.error || 'Failed to authenticate admin session.')
+        );
         setUnlocked(false);
         return false;
       }
@@ -318,7 +356,19 @@ export function AdminConsoleClient() {
             setNotifLowBalState(ov.notificationState.lowBalanceAlertState);
           }
         }
-        if (Array.isArray(ov.products) && ov.products.length > 0) {
+        if (Array.isArray(ov.catalogBundles) && ov.catalogBundles.length > 0) {
+          setCustomPrices((prev) => {
+            const next = { ...prev };
+            for (const b of ov.catalogBundles) {
+              next[String(b.id)] = {
+                retailPrice: Number(b.retailPrice ?? prev[String(b.id)]?.retailPrice ?? 0),
+                agentPrice: Number(b.agentPrice ?? prev[String(b.id)]?.agentPrice ?? 0),
+                isActive: b.isActive !== false,
+              };
+            }
+            return next;
+          });
+        } else if (Array.isArray(ov.products) && ov.products.length > 0) {
           setCustomPrices((prev) => {
             const next = { ...prev };
             for (const p of ov.products) {
@@ -336,6 +386,13 @@ export function AdminConsoleClient() {
           if (maint?.value) setMaintenanceMode(Boolean(maint.value.enabled));
           const tg = ov.platformSettings.find((s: { key: string; value?: { enabled?: boolean } }) => s.key === 'telegram_alerts');
           if (tg?.value && typeof tg.value.enabled === 'boolean') setTelegramAlertsEnabled(tg.value.enabled);
+          const ksRow = ov.platformSettings.find((s: { key: string; value?: Record<string, unknown> }) => s.key === 'service_killswitches');
+          if (ksRow?.value && typeof ksRow.value === 'object') {
+            setKillswitches((prev) => ({
+              ...prev,
+              ...ksRow.value,
+            }));
+          }
           const sec = ov.platformSettings.find(
             (s: {
               key: string;
@@ -356,10 +413,20 @@ export function AdminConsoleClient() {
             if (typeof sec.value.twoFactorEnabled === 'boolean') setTwoFactorEnabled(sec.value.twoFactorEnabled);
           }
         }
-      }
-      if (pricingRes.ok) {
+        let gotOverviewStock = false;
+        if (typeof ov.stockWalletBalance === 'number') {
+          setStockBalance(ov.stockWalletBalance);
+          gotOverviewStock = true;
+        }
+        if (!gotOverviewStock && pricingRes.ok) {
+          const pr = await pricingRes.json();
+          const liveBal = typeof pr.stockWalletBalance === 'number' ? pr.stockWalletBalance : pr.walletBalance;
+          if (typeof liveBal === 'number') setStockBalance(liveBal);
+        }
+      } else if (pricingRes.ok) {
         const pr = await pricingRes.json();
-        if (typeof pr.walletBalance === 'number') setStockBalance(pr.walletBalance);
+        const liveBal = typeof pr.stockWalletBalance === 'number' ? pr.stockWalletBalance : pr.walletBalance;
+        if (typeof liveBal === 'number') setStockBalance(liveBal);
       }
       setUnlocked(true);
       void syncLiveDelivery();
@@ -441,7 +508,7 @@ export function AdminConsoleClient() {
 
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-[#071B3A]">
-              Admin Command Center
+              Administrative Console
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
               Enter your admin password to manage live orders, stock wallet, and pricing.
@@ -452,15 +519,26 @@ export function AdminConsoleClient() {
             <label htmlFor="adminPin" className="block text-xs font-bold text-slate-600 mb-1.5">
               Admin Password
             </label>
-            <input
-              id="adminPin"
-              type="password"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              placeholder="Enter admin password..."
-              className="w-full h-11 px-4 rounded-2xl bg-[#F3F6FA] border border-slate-200 text-sm font-mono slashed-zero"
-              required
-            />
+            <div className="relative">
+              <input
+                id="adminPin"
+                type={showLoginPwd ? 'text' : 'password'}
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="Enter admin password..."
+                className="w-full h-11 pl-4 pr-11 rounded-2xl bg-[#F3F6FA] border border-slate-200 text-sm font-mono slashed-zero focus:outline-none focus:ring-2 focus:ring-[#1677FF]"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowLoginPwd((v) => !v)}
+                aria-label={showLoginPwd ? 'Hide password' : 'Show password'}
+                title={showLoginPwd ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl flex items-center justify-center text-slate-500 hover:text-[#071B3A] hover:bg-slate-200/70 transition-colors"
+              >
+                {showLoginPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {authError && (
@@ -492,6 +570,140 @@ export function AdminConsoleClient() {
   const selectTab = (tab: AdminTab) => {
     setActiveTab(tab);
     setDrawerOpen(false);
+  };
+
+  const persistKillswitches = async (nextKs: typeof killswitches, summary: string) => {
+    setKillswitches(nextKs);
+    setSavingKillswitch(true);
+    const res = await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': pin, 'x-admin-pin': pin },
+      body: JSON.stringify({
+        key: 'service_killswitches',
+        value: nextKs,
+      }),
+    });
+    setSavingKillswitch(false);
+    if (res.ok) {
+      showToast('ok', summary);
+      addAudit('KILLSWITCH_UPDATED', summary);
+      void loadConsoleData(pin);
+    } else {
+      showToast('err', 'Failed to update service killswitch');
+    }
+  };
+
+  const renderServiceKillswitchesCard = () => {
+    const items: Array<{ key: keyof Omit<typeof killswitches, 'restockLabel' | 'all_services'>; label: string; sub: string }> = [
+      { key: 'mtn_data', label: 'MTN Data Bundles', sub: 'All MTN 90-Day bundles' },
+      { key: 'telecel_data', label: 'Telecel Data Bundles', sub: 'All Telecel bundles' },
+      { key: 'at_data', label: 'AirtelTigo Data Bundles', sub: 'All AirtelTigo bundles' },
+      { key: 'mashup', label: 'MTN MashUp Packs', sub: 'Data + Voice Mashup' },
+      { key: 'airtime', label: 'Instant Airtime Top-Up', sub: 'All-network airtime' },
+      { key: 'result_checker', label: 'WAEC / BECE Checkers', sub: 'Exam result PINs' },
+      { key: 'tv_subscription', label: 'TV Subscriptions', sub: 'DStv, GOtv & StarTimes' },
+    ];
+
+    return (
+      <div className="rounded-[24px] bg-white border border-slate-200/80 shadow-xs p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-extrabold text-[#071B3A]">Master Service Killswitches</h3>
+            <p className="text-xs text-slate-500">
+              Instantly lock any storefront service with a &ldquo;{killswitches.restockLabel || 'Now Restocking...'}&rdquo; badge.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={savingKillswitch}
+            onClick={() => {
+              const nextAll = !killswitches.all_services;
+              void persistKillswitches(
+                { ...killswitches, all_services: nextAll },
+                nextAll
+                  ? `Entire Storefront LOCKED (${killswitches.restockLabel || 'Now Restocking...'})`
+                  : 'Entire Storefront UNLOCKED (Live)'
+              );
+            }}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+              killswitches.all_services
+                ? 'bg-rose-600 text-white'
+                : 'bg-[#071B3A] hover:bg-[#145DA0] text-white'
+            }`}
+          >
+            <Lock className="w-3.5 h-3.5" />
+            {killswitches.all_services ? 'Master Lock: ACTIVE (Tap to Unlock)' : 'Lock Entire Storefront'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <label className="font-bold text-slate-600">Lock Badge Text:</label>
+          <input
+            type="text"
+            value={killswitches.restockLabel}
+            onChange={(e) => setKillswitches((prev) => ({ ...prev, restockLabel: e.target.value }))}
+            placeholder="Now Restocking..."
+            className="flex-1 min-w-[180px] max-w-xs h-9 px-3 rounded-xl bg-[#F3F6FA] border border-slate-200 text-[#071B3A] font-semibold"
+          />
+          <button
+            type="button"
+            disabled={savingKillswitch}
+            onClick={() =>
+              void persistKillswitches(
+                killswitches,
+                `Updated restock badge to "${killswitches.restockLabel || 'Now Restocking...'}"`
+              )
+            }
+            className="h-9 px-3.5 rounded-xl bg-[#EAF4FF] hover:bg-blue-100 border border-blue-200 text-[#1677FF] font-bold whitespace-nowrap"
+          >
+            Save Label
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          {items.map((svc) => {
+            const isLocked = Boolean(killswitches.all_services || killswitches[svc.key]);
+            return (
+              <div
+                key={svc.key}
+                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+                  isLocked
+                    ? 'bg-amber-50/70 border-amber-200'
+                    : 'bg-[#F3F6FA] border-slate-200/80'
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="font-bold text-[#071B3A] truncate">{svc.label}</p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {isLocked ? (killswitches.restockLabel || 'Now Restocking...') : svc.sub}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingKillswitch || killswitches.all_services}
+                  onClick={() => {
+                    const nextLocked = !killswitches[svc.key];
+                    void persistKillswitches(
+                      { ...killswitches, [svc.key]: nextLocked },
+                      nextLocked
+                        ? `${svc.label} locked (${killswitches.restockLabel || 'Now Restocking...'})`
+                        : `${svc.label} unlocked (Live)`
+                    );
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 ${
+                    isLocked
+                      ? 'bg-amber-500 text-white'
+                      : 'bg-[#16A34A]/15 text-[#15803D] border border-[#16A34A]/30'
+                  }`}
+                >
+                  {isLocked ? 'Locked (Restocking)' : 'Live'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -555,7 +767,10 @@ export function AdminConsoleClient() {
             </Link>
             <button
               type="button"
-              onClick={() => setUnlocked(false)}
+              onClick={() => {
+                setPin('');
+                setUnlocked(false);
+              }}
               aria-label="Lock admin session"
               className="inline-flex items-center justify-center gap-1 w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold whitespace-nowrap"
             >
@@ -796,6 +1011,7 @@ export function AdminConsoleClient() {
                 onClick={() => {
                   addAudit('Session Locked', 'Admin manually locked console');
                   setDrawerOpen(false);
+                  setPin('');
                   setUnlocked(false);
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 transition-colors whitespace-nowrap"
@@ -1221,27 +1437,25 @@ export function AdminConsoleClient() {
                       <button
                         type="button"
                         onClick={async () => {
-                          const entries = Object.entries(customPrices);
-                          const results = await Promise.all(
-                            entries.map(([productId, val]) =>
-                              fetch('/api/admin/products/update', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
-                                body: JSON.stringify({
-                                  productId,
-                                  retailPrice: val.retailPrice,
-                                  agentPrice: val.agentPrice,
-                                  isActive: val.isActive !== false,
-                                }),
-                              })
-                            )
-                          );
-                          if (results.every((r) => r.ok)) {
-                            showToast('ok', 'Prices saved to Supabase');
-                            addAudit('Pricing Saved', 'Persisted storefront & agent prices to Supabase');
+                          const items = Object.entries(customPrices).map(([productId, val]) => ({
+                            productId,
+                            retailPrice: val.retailPrice,
+                            agentPrice: val.agentPrice,
+                            promoPrice: null,
+                            isActive: val.isActive !== false,
+                          }));
+                          const res = await fetch('/api/admin/products/update', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'x-admin-password': pin, 'x-admin-pin': pin },
+                            body: JSON.stringify({ items }),
+                          });
+                          if (res.ok) {
+                            showToast('ok', 'Prices saved & synced to Storefront');
+                            addAudit('Pricing Saved', 'Persisted & synced storefront/agent prices');
                             void loadConsoleData(pin);
                           } else {
-                            showToast('err', 'Some prices failed to save');
+                            const err = await res.json().catch(() => ({}));
+                            showToast('err', err.error || 'Failed to save prices');
                           }
                         }}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold whitespace-nowrap"
@@ -1293,14 +1507,24 @@ export function AdminConsoleClient() {
                   }}
                   className="p-3.5 rounded-2xl bg-[#F3F6FA] border border-slate-200/80 flex flex-wrap items-center gap-2.5"
                 >
-                  <input
-                    type="password"
-                    value={pricingPinInput}
-                    onChange={(e) => setPricingPinInput(e.target.value)}
-                    placeholder="Enter admin PIN / password..."
-                    className="h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs text-[#071B3A] focus:outline-none focus:ring-2 focus:ring-[#1677FF]"
-                    required
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPricingPwd ? 'text' : 'password'}
+                      value={pricingPinInput}
+                      onChange={(e) => setPricingPinInput(e.target.value)}
+                      placeholder="Enter admin password..."
+                      className="h-9 pl-3 pr-9 rounded-xl bg-white border border-slate-200 text-xs font-mono text-[#071B3A] focus:outline-none focus:ring-2 focus:ring-[#1677FF]"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPricingPwd((v) => !v)}
+                      aria-label={showPricingPwd ? 'Hide password' : 'Show password'}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#071B3A]"
+                    >
+                      {showPricingPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
                   <button
                     type="submit"
                     className="h-9 px-4 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap"
@@ -1880,7 +2104,9 @@ export function AdminConsoleClient() {
           )}
 
           {activeTab === 'settings' && (
-            <div className="rounded-[24px] bg-white border border-slate-200/80 shadow-xs p-5 space-y-4">
+            <div className="space-y-4">
+              {renderServiceKillswitchesCard()}
+              <div className="rounded-[24px] bg-white border border-slate-200/80 shadow-xs p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-extrabold text-[#071B3A]">Business Controls &amp; Settings</h2>
@@ -2193,7 +2419,7 @@ export function AdminConsoleClient() {
                   </div>
                 </div>
 
-                {/* Recent Notification Delivery Logs */}
+              {/* Recent Notification Delivery Logs */}
                 <div className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-3.5 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-extrabold text-[#071B3A]">Recent Notification Logs</span>
@@ -2228,6 +2454,7 @@ export function AdminConsoleClient() {
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           )}
 
@@ -2284,6 +2511,7 @@ export function AdminConsoleClient() {
 
           {activeTab === 'security' && (
             <div className="space-y-4">
+              {renderServiceKillswitchesCard()}
               <div className="rounded-[24px] bg-white border border-slate-200/80 shadow-xs p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -2449,6 +2677,7 @@ export function AdminConsoleClient() {
                   type="button"
                   onClick={() => {
                     addAudit('Session Locked', 'Locked from Security Center');
+                    setPin('');
                     setUnlocked(false);
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold whitespace-nowrap"
@@ -2505,7 +2734,7 @@ export function AdminConsoleClient() {
                   <div>
                     <label className="block font-bold text-slate-600 mb-1">Current Password</label>
                     <input
-                      type="password"
+                      type={showChangePwd ? 'text' : 'password'}
                       value={currentPwd}
                       onChange={(e) => setCurrentPwd(e.target.value)}
                       placeholder="Current password"
@@ -2516,7 +2745,7 @@ export function AdminConsoleClient() {
                   <div>
                     <label className="block font-bold text-slate-600 mb-1">New Password</label>
                     <input
-                      type="password"
+                      type={showChangePwd ? 'text' : 'password'}
                       value={newPwd}
                       onChange={(e) => setNewPwd(e.target.value)}
                       placeholder="Min 8 characters"
@@ -2527,7 +2756,7 @@ export function AdminConsoleClient() {
                   <div>
                     <label className="block font-bold text-slate-600 mb-1">Confirm New Password</label>
                     <input
-                      type="password"
+                      type={showChangePwd ? 'text' : 'password'}
                       value={confirmNewPwd}
                       onChange={(e) => setConfirmNewPwd(e.target.value)}
                       placeholder="Repeat new password"
@@ -2535,13 +2764,21 @@ export function AdminConsoleClient() {
                       required
                     />
                   </div>
-                  <div className="sm:col-span-3">
+                  <div className="sm:col-span-3 flex flex-wrap items-center gap-2">
                     <button
                       type="submit"
                       disabled={changingPwd}
                       className="px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap"
                     >
                       {changingPwd ? 'Updating...' : 'Update Admin Password'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePwd((v) => !v)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F3F6FA] hover:bg-slate-200/70 border border-slate-200 text-[#071B3A] text-xs font-bold whitespace-nowrap"
+                    >
+                      {showChangePwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {showChangePwd ? 'Hide Passwords' : 'Show Passwords'}
                     </button>
                   </div>
                 </form>

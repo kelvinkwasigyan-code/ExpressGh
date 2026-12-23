@@ -197,6 +197,20 @@ export function BuyPageClient() {
           .then((r) => (r.ok ? r.json() : null))
           .then(async (v) => {
             if (!v?.paid) return;
+            window.sessionStorage.removeItem('xdg_pending_paystack_order');
+            window.history.replaceState({}, '', '/store');
+
+            if (v.order?.reference) {
+              setTrackRef(v.order.reference);
+              setPaymentSuccessOrder({
+                reference: v.order.reference,
+                bundleTitle: v.order.bundleTitle || 'Data Bundle',
+                phone: v.order.phone || pending?.phone || '',
+                amount: formatGHS(Number(v.order.totalPaid || v.amountGhs || 0)),
+              });
+              return;
+            }
+
             if (pending) {
               const ordRes = await fetch('/api/orders', {
                 method: 'POST',
@@ -207,11 +221,10 @@ export function BuyPageClient() {
                   bundleId: pending.bundleId,
                   method: 'momo',
                   tier: pending.tier,
+                  reference: psRef,
                 }),
               });
               const ordData = await ordRes.json().catch(() => ({}));
-              window.sessionStorage.removeItem('xdg_pending_paystack_order');
-              window.history.replaceState({}, '', '/store');
               if (ordRes.ok && ordData.order?.reference) {
                 setTrackRef(ordData.order.reference);
                 setPaymentSuccessOrder({
@@ -223,7 +236,6 @@ export function BuyPageClient() {
                 return;
               }
             }
-            window.history.replaceState({}, '', '/store');
             setTrackRef(psRef);
             setPaymentSuccessOrder({
               reference: psRef,
@@ -248,68 +260,8 @@ export function BuyPageClient() {
         if (typeof data.walletBalance === 'number') {
           setWalletBalance(data.walletBalance);
         }
-        const rawList = Array.isArray(data.wholesaleBundles)
-          ? data.wholesaleBundles
-          : Array.isArray(data.wholesaleBundles?.data)
-            ? data.wholesaleBundles.data
-            : Array.isArray(data.wholesaleBundles?.bundles)
-              ? data.wholesaleBundles.bundles
-              : null;
-
-        if (rawList && rawList.length > 0) {
-          const merged = [...BUNDLES];
-          for (const item of rawList as Record<string, unknown>[]) {
-            const code = String(item.bundle_code || item.code || item.id || '').trim();
-            const rawNet = String(item.network || '').toUpperCase();
-            const network: NetworkId =
-              rawNet === 'MTN' || rawNet === 'YELLO'
-                ? 'YELLO'
-                : rawNet === 'TELECEL'
-                  ? 'TELECEL'
-                  : rawNet === 'AIRTELTIGO' || rawNet === 'AT'
-                    ? 'AIRTELTIGO'
-                    : 'OTHER';
-            if (!code || network === 'OTHER') continue;
-
-            const wholesale = Number(item.price ?? item.agent_price ?? item.amount ?? 0);
-            if (!Number.isFinite(wholesale) || wholesale <= 0) continue;
-
-            const volumeLabel = String(item.volume || item.volume_label || item.name || code);
-            const validity = String(item.validity || 'Non-Expiry');
-            const existingIdx = merged.findIndex(
-              (b) => b.bundleCode.toUpperCase() === code.toUpperCase()
-            );
-
-            if (existingIdx >= 0) {
-              merged[existingIdx] = {
-                ...merged[existingIdx],
-                agentPrice: wholesale,
-              };
-            } else {
-              const retailMarkup = Number((wholesale * 1.12).toFixed(2));
-              merged.push({
-                id: code.toLowerCase(),
-                bundleCode: code,
-                network,
-                networkLabel:
-                  network === 'YELLO'
-                    ? 'MTN'
-                    : network === 'TELECEL'
-                      ? 'Telecel'
-                      : 'AirtelTigo',
-                category: validity.toLowerCase().includes('90')
-                  ? '90_day_data'
-                  : 'non_expiry_data',
-                volumeLabel,
-                title: `${network === 'YELLO' ? 'MTN' : network === 'TELECEL' ? 'Telecel' : 'AirtelTigo'} ${volumeLabel}`,
-                validity,
-                retailPrice: retailMarkup,
-                agentPrice: wholesale,
-                promoPrice: null,
-              });
-            }
-          }
-          setBundles(merged);
+        if (Array.isArray(data.bundles) && data.bundles.length > 0) {
+          setBundles(data.bundles);
         }
       })
       .catch(() => {
@@ -539,11 +491,11 @@ export function BuyPageClient() {
                     <span
                       className={`self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold whitespace-nowrap ${
                         bundle.outOfStock
-                          ? 'bg-rose-500/10 text-rose-600'
+                          ? 'bg-amber-500/15 text-amber-700'
                           : 'bg-[#F3F6FA] text-slate-600'
                       }`}
                     >
-                      {bundle.outOfStock ? 'Out of Stock' : bundle.validity}
+                      {bundle.outOfStock ? (bundle.restockLabel || 'Now Restocking...') : bundle.validity}
                     </span>
                   </div>
 
@@ -563,11 +515,11 @@ export function BuyPageClient() {
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors ${
                         bundle.outOfStock
-                          ? 'bg-slate-100 text-slate-400'
+                          ? 'bg-amber-50 text-amber-700 border border-amber-200'
                           : 'bg-[#F3F6FA] group-hover:bg-[#1677FF] text-[#071B3A] group-hover:text-white'
                       }`}
                     >
-                      {bundle.outOfStock ? 'Out of Stock' : 'Select'}
+                      {bundle.outOfStock ? (bundle.restockLabel || 'Now Restocking...') : 'Select'}
                       {!bundle.outOfStock && (
                         <ArrowRight className="hidden sm:inline w-3.5 h-3.5" />
                       )}
@@ -578,43 +530,65 @@ export function BuyPageClient() {
             })}
           </div>
         ) : (
-          <div
-            key={`${activeTab}-${selectedNetwork}`}
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 animate-tab-enter"
-          >
-            {visibleBundles.map((bundle) => {
-              const price = getPrice(bundle);
-              const theme = NETWORK_CARD_THEME[bundle.network];
-              return (
-                <button
-                  key={bundle.id}
-                  type="button"
-                  onClick={() => setSheetBundle(bundle)}
-                  className={`relative p-4 rounded-[20px] border text-left transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] flex flex-col justify-between gap-3 ${theme.card}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-[11px] font-extrabold uppercase tracking-wide ${theme.label}`}>
-                      {bundle.networkLabel}
-                    </span>
-                    <span className={`text-[11px] font-medium ${theme.subtext}`}>
-                      {bundle.validity}
-                    </span>
-                  </div>
+          <div key={`${activeTab}-${selectedNetwork}`} className="space-y-3 animate-tab-enter">
+            {visibleBundles.length > 0 && visibleBundles.every((b) => b.outOfStock) && (
+              <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-amber-900">
+                <span>
+                  {DATA_NETWORKS.find((n) => n.key === selectedNetwork)?.label} &mdash;{' '}
+                  {visibleBundles[0]?.restockLabel || 'Now Restocking...'}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-200/70 text-[10px] uppercase whitespace-nowrap">
+                  Paused
+                </span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+              {visibleBundles.map((bundle) => {
+                const price = getPrice(bundle);
+                const theme = NETWORK_CARD_THEME[bundle.network];
+                return (
+                  <button
+                    key={bundle.id}
+                    type="button"
+                    disabled={bundle.outOfStock}
+                    onClick={() => {
+                      if (!bundle.outOfStock) setSheetBundle(bundle);
+                    }}
+                    className={`relative p-4 rounded-[20px] border text-left transition-all duration-200 ease-out flex flex-col justify-between gap-3 ${theme.card} ${
+                      bundle.outOfStock
+                        ? 'opacity-70 cursor-not-allowed'
+                        : 'hover:-translate-y-0.5 active:scale-[0.98]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`text-[11px] font-extrabold uppercase tracking-wide ${theme.label}`}>
+                        {bundle.networkLabel}
+                      </span>
+                      <span className={`text-[11px] font-semibold whitespace-nowrap ${theme.subtext}`}>
+                        {bundle.outOfStock ? (bundle.restockLabel || 'Now Restocking...') : bundle.validity}
+                      </span>
+                    </div>
 
-                  <div>
-                    <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">
-                      {bundle.volumeLabel}
-                    </p>
-                  </div>
+                    <div>
+                      <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">
+                        {bundle.volumeLabel}
+                      </p>
+                    </div>
 
-                  <div className={`pt-2 border-t flex items-baseline justify-between gap-2 ${theme.divider}`}>
-                    <span className={`text-sm sm:text-base font-extrabold tabular-nums slashed-zero ${theme.price}`}>
-                      {formatGHS(price)}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+                    <div className={`pt-2 border-t flex items-center justify-between gap-2 ${theme.divider}`}>
+                      <span className={`text-sm sm:text-base font-extrabold tabular-nums slashed-zero ${theme.price}`}>
+                        {formatGHS(price)}
+                      </span>
+                      {bundle.outOfStock && (
+                        <span className="px-2 py-0.5 rounded-full bg-black/20 text-[10px] font-bold whitespace-nowrap">
+                          {bundle.restockLabel || 'Now Restocking...'}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

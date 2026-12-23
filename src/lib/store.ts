@@ -27,6 +27,7 @@ export interface DataBundle {
   requiresSmartcard?: boolean;
   image?: string;
   outOfStock?: boolean;
+  restockLabel?: string;
 }
 
 export interface DataOrder {
@@ -95,12 +96,12 @@ export const BUNDLES: DataBundle[] = [
   { id: 'mtn-50gb', bundleCode: 'MTN-50GB', network: 'YELLO', networkLabel: 'MTN', category: 'non_expiry_data', volumeLabel: '50GB', title: 'MTN 50GB 90-Day', validity: '90 Days', retailPrice: 203.0, agentPrice: 194.0, promoPrice: null },
 
   // Telecel 90-Day
-  { id: 'tel-10gb', bundleCode: 'TEL-10GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '10GB', title: 'Telecel 10GB 90-Day', validity: '90 Days', retailPrice: 40.7, agentPrice: 38.5, promoPrice: null },
-  { id: 'tel-15gb', bundleCode: 'TEL-15GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '15GB', title: 'Telecel 15GB 90-Day', validity: '90 Days', retailPrice: 58.0, agentPrice: 55.0, promoPrice: null },
-  { id: 'tel-20gb', bundleCode: 'TEL-20GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '20GB', title: 'Telecel 20GB 90-Day', validity: '90 Days', retailPrice: 76.0, agentPrice: 72.0, promoPrice: null },
-  { id: 'tel-30gb', bundleCode: 'TEL-30GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '30GB', title: 'Telecel 30GB 90-Day', validity: '90 Days', retailPrice: 112.0, agentPrice: 106.0, promoPrice: null },
-  { id: 'tel-40gb', bundleCode: 'TEL-40GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '40GB', title: 'Telecel 40GB 90-Day', validity: '90 Days', retailPrice: 146.5, agentPrice: 139.0, promoPrice: null },
-  { id: 'tel-50gb', bundleCode: 'TEL-50GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '50GB', title: 'Telecel 50GB 90-Day', validity: '90 Days', retailPrice: 183.0, agentPrice: 174.0, promoPrice: null },
+  { id: 'tel-10gb', bundleCode: 'TELECEL-10GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '10GB', title: 'Telecel 10GB 90-Day', validity: '90 Days', retailPrice: 40.7, agentPrice: 38.5, promoPrice: null },
+  { id: 'tel-15gb', bundleCode: 'TELECEL-15GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '15GB', title: 'Telecel 15GB 90-Day', validity: '90 Days', retailPrice: 58.0, agentPrice: 55.0, promoPrice: null },
+  { id: 'tel-20gb', bundleCode: 'TELECEL-20GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '20GB', title: 'Telecel 20GB 90-Day', validity: '90 Days', retailPrice: 76.0, agentPrice: 72.0, promoPrice: null },
+  { id: 'tel-30gb', bundleCode: 'TELECEL-30GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '30GB', title: 'Telecel 30GB 90-Day', validity: '90 Days', retailPrice: 112.0, agentPrice: 106.0, promoPrice: null },
+  { id: 'tel-40gb', bundleCode: 'TELECEL-40GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '40GB', title: 'Telecel 40GB 90-Day', validity: '90 Days', retailPrice: 146.5, agentPrice: 139.0, promoPrice: null },
+  { id: 'tel-50gb', bundleCode: 'TELECEL-50GB', network: 'TELECEL', networkLabel: 'Telecel', category: 'non_expiry_data', volumeLabel: '50GB', title: 'Telecel 50GB 90-Day', validity: '90 Days', retailPrice: 183.0, agentPrice: 174.0, promoPrice: null },
 
   // AirtelTigo 90-Day
   { id: 'at-1gb', bundleCode: 'AT-1GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '1GB', title: 'AirtelTigo 1GB BigTime', validity: '90 Days', retailPrice: 4.4, agentPrice: 4.0, promoPrice: null },
@@ -110,9 +111,6 @@ export const BUNDLES: DataBundle[] = [
   { id: 'at-20gb', bundleCode: 'AT-20GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '20GB', title: 'AirtelTigo 20GB BigTime', validity: '90 Days', retailPrice: 80.0, agentPrice: 75.5, promoPrice: null },
   { id: 'at-30gb', bundleCode: 'AT-30GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '30GB', title: 'AirtelTigo 30GB BigTime', validity: '90 Days', retailPrice: 179.0, agentPrice: 169.0, promoPrice: null },
   { id: 'at-50gb', bundleCode: 'AT-50GB', network: 'AIRTELTIGO', networkLabel: 'AirtelTigo', category: 'non_expiry_data', volumeLabel: '50GB', title: 'AirtelTigo 50GB BigTime', validity: '90 Days', retailPrice: 190.0, agentPrice: 180.0, promoPrice: null },
-
-  // 90 Day Validity
-  { id: 'tel-90d-25gb', bundleCode: 'TEL-90D-25GB', network: 'TELECEL', networkLabel: 'Telecel', category: '90_day_data', volumeLabel: '25GB', title: 'Telecel 25GB (90-Day)', validity: '90 Days', retailPrice: 98.0, agentPrice: 90.0, promoPrice: null },
 
   // Mashup
   { id: 'mashup-mtn-1', bundleCode: 'MTN-MASHUP-1', network: 'YELLO', networkLabel: 'MTN', category: 'mashup', volumeLabel: 'Mashup', title: 'MTN Mashup Data + Voice', validity: '30 Days', retailPrice: 15.0, agentPrice: 13.5, promoPrice: null, image: '/networks/mtn.jpg' },
@@ -246,8 +244,10 @@ export function createDataOrder(params: {
   method: 'wallet' | 'momo';
   tier?: 'retail' | 'agent';
   useStockApiWallet?: boolean;
+  bundleOverride?: DataBundle;
+  customReference?: string;
 }): { order?: DataOrder; error?: string; walletBalance: number } {
-  const bundle = BUNDLES.find((b) => b.id === params.bundleId);
+  const bundle = params.bundleOverride ?? BUNDLES.find((b) => b.id === params.bundleId);
   if (!bundle) {
     return { error: 'Selected product was not found.', walletBalance: getWalletBalance() };
   }
@@ -291,9 +291,10 @@ export function createDataOrder(params: {
   const rand = Math.floor(1000 + Math.random() * 9000);
   const now = new Date();
   const ymd = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}`;
+  const finalRef = params.customReference?.trim() || `XDG-${ymd}-${rand}`;
   const order: DataOrder = {
     id: `ord-${Date.now()}-${rand}`,
-    reference: `XDG-${ymd}-${rand}`,
+    reference: finalRef,
     customerName: params.customerName?.trim() || undefined,
     phone: normalized,
     network: bundle.network,

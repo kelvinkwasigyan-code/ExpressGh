@@ -26,7 +26,13 @@ export async function bsFetchWalletBalance() {
     cache: 'no-store',
   });
   const data = await res.json().catch(() => ({}));
-  const rawBalance = data?.data?.balance ?? data?.balance ?? null;
+  const rawBalance =
+    data?.data?.stock_balance_ghs ??
+    data?.stock_balance_ghs ??
+    data?.data?.wallet_balance ??
+    data?.data?.balance ??
+    data?.balance ??
+    null;
   const parsedBalance =
     typeof rawBalance === 'number'
       ? rawBalance
@@ -37,6 +43,12 @@ export async function bsFetchWalletBalance() {
   return {
     ok: res.ok,
     balance: Number.isFinite(parsedBalance) ? parsedBalance : null,
+    monthlyDepositsGhs:
+      typeof data?.data?.monthly_deposits_ghs === 'number'
+        ? data.data.monthly_deposits_ghs
+        : null,
+    apiTier: typeof data?.data?.api_tier === 'string' ? data.data.api_tier : null,
+    businessName: typeof data?.data?.business_name === 'string' ? data.data.business_name : null,
     data,
   };
 }
@@ -72,6 +84,11 @@ export async function bsPlaceDataOrder(params: {
   recipientPhone: string;
   reference: string;
 }) {
+  const mappedNetwork = params.network === 'AIRTELTIGO' ? 'AT_PREMIUM' : params.network;
+  const normalizedCode = params.bundleCode.startsWith('TEL-')
+    ? params.bundleCode.replace(/^TEL-/, 'TELECEL-')
+    : params.bundleCode;
+
   const res = await fetch(`${getBaseUrl()}/orders`, {
     method: 'POST',
     headers: {
@@ -79,8 +96,8 @@ export async function bsPlaceDataOrder(params: {
       'Idempotency-Key': params.reference,
     },
     body: JSON.stringify({
-      network: params.network,
-      bundle_code: params.bundleCode,
+      network: mappedNetwork,
+      bundle_code: normalizedCode,
       recipient_phone: params.recipientPhone,
       reference: params.reference,
     }),

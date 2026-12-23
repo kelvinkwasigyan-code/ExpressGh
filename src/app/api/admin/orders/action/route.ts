@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 import { logAdminAudit, requireAdminApi } from '@/lib/admin-auth';
 import { notifyOrderRefundOrFailure } from '@/lib/notifications';
+import { BUNDLES } from '@/lib/store';
+import { bsPlaceCheckerOrder, bsPlaceDataOrder, isBundleServerConfigured } from '@/lib/bundle-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,12 +90,52 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, status: 'REFUNDED' });
     }
 
-    const nextStatus =
+    let nextStatus =
       body.action === 'mark_delivered'
         ? 'DELIVERED'
         : body.action === 'mark_on_hold'
         ? 'ON HOLD'
         : 'PROCESSING';
+
+    if (body.action === 'retry' && isBundleServerConfigured()) {
+      const bundle = BUNDLES.find((b) => b.id === String(order.bundle_id || ''));
+      const retryRef = `${String(order.reference)}-R${Date.now().toString().slice(-4)}`;
+      if (
+        bundle &&
+        (bundle.category === 'non_expiry_data' || bundle.category === '90_day_data') &&
+        (order.network === 'YELLO' || order.network === 'TELECEL' || order.network === 'AIRTELTIGO')
+      ) {
+        const bsRes = await bsPlaceDataOrder({
+          network: order.network,
+          bundleCode: bundle.bundleCode,
+          recipientPhone: String(order.phone),
+          reference: retryRef,
+        });
+        if (!bsRes.ok) {
+          return NextResponse.json(
+            { error: bsRes.data?.message || `Bundle Server rejected retry (${bsRes.status})` },
+            { status: 400 }
+          );
+        }
+        const remoteStatus = String(bsRes.data?.data?.status || bsRes.data?.status || '').toUpperCase();
+        nextStatus = remoteStatus === 'DELIVERED' || remoteStatus === 'COMPLETED' ? 'DELIVERED' : 'PROCESSING';
+      } else if (bundle && bundle.category === 'result_checker') {
+        const checkerType = bundle.bundleCode === 'BECE' ? 'BECE' : 'WAEC';
+        const bsRes = await bsPlaceCheckerOrder({
+          checkerType,
+          recipientPhone: String(order.phone),
+          reference: retryRef,
+        });
+        if (!bsRes.ok) {
+          return NextResponse.json(
+            { error: bsRes.data?.message || `Bundle Server rejected retry (${bsRes.status})` },
+            { status: 400 }
+          );
+        }
+        const remoteStatus = String(bsRes.data?.data?.status || bsRes.data?.status || '').toUpperCase();
+        nextStatus = remoteStatus === 'DELIVERED' || remoteStatus === 'COMPLETED' ? 'DELIVERED' : 'PROCESSING';
+      }
+    }
 
     const { error: statusErr } = await admin
       .from('orders')

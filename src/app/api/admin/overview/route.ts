@@ -4,6 +4,7 @@ import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/ser
 import { logAdminAudit, requireAdminApi } from '@/lib/admin-auth';
 import { bsFetchWalletBalance, isBundleServerConfigured } from '@/lib/bundle-server';
 import { evaluateStockWalletBalance, getNotificationConfig } from '@/lib/notifications';
+import { getMergedCatalogBundles } from '@/lib/catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,11 +32,13 @@ export async function GET(request: Request) {
   let webhookLogs: Record<string, unknown>[] = [];
   let platformSettings: Record<string, unknown>[] = [];
   let notificationLogs: Record<string, unknown>[] = [];
+  let stockWalletBalance: number | null = null;
 
   if (isBundleServerConfigured()) {
     try {
       const wRes = await bsFetchWalletBalance().catch(() => null);
       if (wRes?.ok && typeof wRes.balance === 'number') {
+        stockWalletBalance = wRes.balance;
         await evaluateStockWalletBalance(wRes.balance, { detectDeposit: true });
       }
     } catch {
@@ -43,7 +46,10 @@ export async function GET(request: Request) {
     }
   }
 
-  const notificationState = await getNotificationConfig();
+  const [notificationState, catalogBundles] = await Promise.all([
+    getNotificationConfig(),
+    getMergedCatalogBundles({ includeInactive: true }),
+  ]);
 
   if (isSupabaseAdminConfigured()) {
     try {
@@ -107,5 +113,7 @@ export async function GET(request: Request) {
     platformSettings,
     notificationState,
     notificationLogs,
+    stockWalletBalance,
+    catalogBundles,
   });
 }

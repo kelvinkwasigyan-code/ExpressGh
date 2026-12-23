@@ -1,4 +1,4 @@
-﻿import Image from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import { HomeHeroCarousel } from '@/components/HomeHeroCarousel';
 import {
@@ -18,7 +18,10 @@ import {
   RefreshCw,
   CheckCircle2,
 } from 'lucide-react';
-import { BUNDLES, BRAND_INFO, formatGHS } from '@/lib/store';
+import { BRAND_INFO, formatGHS } from '@/lib/store';
+import { getMergedCatalogBundles } from '@/lib/catalog';
+
+export const dynamic = 'force-dynamic';
 
 const HOME_NETWORK_PACKAGES = [
   {
@@ -44,7 +47,8 @@ const HOME_NETWORK_PACKAGES = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const liveBundles = await getMergedCatalogBundles({ includeInactive: false });
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-8">
       {/* Homepage Hero Carousel */}
@@ -62,7 +66,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             {HOME_NETWORK_PACKAGES.map((pkg) => {
-              const items = BUNDLES.filter(
+              const items = liveBundles.filter(
                 (b) =>
                   b.network === pkg.network &&
                   (b.category === 'non_expiry_data' || b.category === '90_day_data')
@@ -106,13 +110,19 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <Link
-                    href={pkg.href}
-                    className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 sm:py-2.5 sm:px-4 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
-                  >
-                    Buy Now
-                    <ArrowRight className="hidden sm:inline w-3.5 h-3.5" />
-                  </Link>
+                  {items.length > 0 && items.every((b) => b.outOfStock) ? (
+                    <span className="w-full inline-flex items-center justify-center py-2 px-2 sm:py-2.5 sm:px-4 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] sm:text-xs font-bold whitespace-nowrap">
+                      {items[0]?.restockLabel || 'Now Restocking...'}
+                    </span>
+                  ) : (
+                    <Link
+                      href={pkg.href}
+                      className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 sm:py-2.5 sm:px-4 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shadow-sm shadow-[#1677FF]/25 transition-all active:scale-[0.98]"
+                    >
+                      Buy Now
+                      <ArrowRight className="hidden sm:inline w-3.5 h-3.5" />
+                    </Link>
+                  )}
                 </div>
               );
             })}

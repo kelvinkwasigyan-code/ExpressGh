@@ -1,8 +1,8 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { AdminConsoleClient } from '@/components/AdminConsoleClient';
 
 export const metadata: Metadata = {
-  title: 'Admin Console | XpressDataGH',
+  title: 'Administrative Console | XpressDataGH',
   description: 'Operations and agent command center for XpressDataGH.',
   robots: {
     index: false,
