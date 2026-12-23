@@ -714,6 +714,41 @@ export function AdminConsoleClient() {
           : 'bg-[linear-gradient(180deg,#EAF4FF_0%,#F3F6FA_45%,#F3F6FA_100%)] text-[#071B3A]'
       }`}
     >
+      {/* Mobile table-to-card layout: no sideways scrolling on phones */}
+      <style>{`
+        @media (max-width: 639px) {
+          .admin-stack, .admin-stack tbody, .admin-stack tr, .admin-stack td { display: block; width: 100%; min-width: 0; }
+          .admin-stack thead { display: none; }
+          .admin-stack tr { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; }
+          .admin-stack tr:last-child { border-bottom: 0; }
+          .admin-stack td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 !important; border: 0 !important; text-align: right; overflow-wrap: anywhere; }
+          .admin-stack td::before { content: attr(data-l); flex-shrink: 0; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; text-align: left; }
+          .admin-stack td[colspan] { display: block; text-align: center; }
+          .admin-stack td[colspan]::before { display: none; }
+          .admin-stack-orders td:nth-child(1)::before { content: 'Ref'; }
+          .admin-stack-orders td:nth-child(2)::before { content: 'Recipient'; }
+          .admin-stack-orders td:nth-child(3)::before { content: 'Bundle'; }
+          .admin-stack-orders td:nth-child(4)::before { content: 'Method'; }
+          .admin-stack-orders td:nth-child(5)::before { content: 'Paid'; }
+          .admin-stack-orders td:nth-child(6)::before { content: 'Status'; }
+          .admin-stack-orders td:nth-child(7)::before { content: 'Actions'; }
+          .admin-stack-pricing td:nth-child(1)::before { content: 'Network'; }
+          .admin-stack-pricing td:nth-child(2)::before { content: 'Bundle'; }
+          .admin-stack-pricing td:nth-child(3)::before { content: 'Storefront'; }
+          .admin-stack-pricing td:nth-child(4)::before { content: 'Agent Cost'; }
+          .admin-stack-pricing td:nth-child(5)::before { content: 'Margin'; }
+          .admin-stack-agents td:nth-child(1)::before { content: 'User'; }
+          .admin-stack-agents td:nth-child(2)::before { content: 'Role'; }
+          .admin-stack-agents td:nth-child(3)::before { content: 'Wallet'; }
+          .admin-stack-agents td:nth-child(4)::before { content: 'Actions'; }
+          .admin-stack-payouts td:nth-child(1)::before { content: 'Agent'; }
+          .admin-stack-payouts td:nth-child(2)::before { content: 'MoMo'; }
+          .admin-stack-payouts td:nth-child(3)::before { content: 'Amount'; }
+          .admin-stack-payouts td:nth-child(4)::before { content: 'Status'; }
+          .admin-stack-payouts td:nth-child(5)::before { content: 'Actions'; }
+        }
+      `}</style>
+
       {/* Executive Top Bar */}
       <header
         className={`sticky top-0 z-30 backdrop-blur-xl border-b ${
@@ -1151,7 +1186,7 @@ export function AdminConsoleClient() {
                   <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
                   <span className="text-xs font-extrabold text-[#071B3A]">Live Delivery</span>
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-full">
                   {deliveryFeeds.map((feed) => (
                     <div
                       key={feed.network}
@@ -1258,7 +1293,7 @@ export function AdminConsoleClient() {
                     />
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
+                <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                   {(['all', 'DELIVERED', 'PROCESSING', 'ON HOLD', 'REFUNDED'] as OrderFilter[]).map((f) => (
                     <button
                       key={f}
@@ -1307,7 +1342,7 @@ export function AdminConsoleClient() {
 
               <div className="rounded-[24px] bg-white border border-slate-200/80 shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[740px] text-left text-xs">
+                  <table className="admin-stack admin-stack-orders w-full sm:min-w-[740px] text-left text-xs">
                     <thead className="bg-[#F8FAFC] text-slate-400 uppercase text-[10px]">
                       <tr>
                         <th className="px-4 py-2.5">Ref</th>
@@ -1536,7 +1571,7 @@ export function AdminConsoleClient() {
               )}
 
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-left text-xs">
+                <table className="admin-stack admin-stack-pricing w-full sm:min-w-[520px] text-left text-xs">
                   <thead className="bg-[#F8FAFC] text-slate-400 uppercase text-[10px]">
                     <tr>
                       <th className="px-3 py-2">Network</th>
@@ -1626,7 +1661,7 @@ export function AdminConsoleClient() {
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-xs">
+                <table className="admin-stack admin-stack-agents w-full sm:min-w-[640px] text-left text-xs">
                   <thead className="bg-[#F8FAFC] text-slate-400 uppercase text-[10px]">
                     <tr>
                       <th className="px-3 py-2">User</th>
@@ -1769,7 +1804,7 @@ export function AdminConsoleClient() {
               <div className="rounded-[24px] bg-white border border-slate-200/80 shadow-xs p-5 space-y-3">
                 <h2 className="text-base font-extrabold text-[#071B3A]">Withdrawals Queue</h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[580px] text-left text-xs">
+                  <table className="admin-stack admin-stack-payouts w-full sm:min-w-[580px] text-left text-xs">
                     <thead className="bg-[#F8FAFC] text-slate-400 uppercase text-[10px]">
                       <tr>
                         <th className="px-3 py-2">Agent</th>
