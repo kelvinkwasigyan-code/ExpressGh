@@ -202,6 +202,11 @@ export function AdminConsoleClient() {
     const resetTimer = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
+        try {
+          window.sessionStorage.removeItem('xdg_admin_session_pwd');
+        } catch {
+          // ignore
+        }
         setPin('');
         setUnlocked(false);
       }, idleTimeoutMins * 60 * 1000);
@@ -324,6 +329,11 @@ export function AdminConsoleClient() {
       ]);
 
       if (!overviewRes.ok) {
+        try {
+          window.sessionStorage.removeItem('xdg_admin_session_pwd');
+        } catch {
+          // ignore
+        }
         const errBody = await overviewRes.json().catch(() => ({}));
         setAuthError(
           overviewRes.status === 401 || overviewRes.status === 403
@@ -443,6 +453,12 @@ export function AdminConsoleClient() {
         const liveBal = typeof pr.stockWalletBalance === 'number' ? pr.stockWalletBalance : pr.walletBalance;
         if (typeof liveBal === 'number') setStockBalance(liveBal);
       }
+      try {
+        window.sessionStorage.setItem('xdg_admin_session_pwd', cleanPwd);
+      } catch {
+        // ignore storage errors
+      }
+      setPin(cleanPwd);
       setUnlocked(true);
       void syncLiveDelivery();
       return true;
@@ -453,6 +469,17 @@ export function AdminConsoleClient() {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem('xdg_admin_session_pwd');
+      if (saved && saved.trim()) {
+        void loadConsoleData(saved.trim(), false);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [loadConsoleData]);
 
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
@@ -818,6 +845,11 @@ export function AdminConsoleClient() {
             <button
               type="button"
               onClick={() => {
+                try {
+                  window.sessionStorage.removeItem('xdg_admin_session_pwd');
+                } catch {
+                  // ignore
+                }
                 setPin('');
                 setUnlocked(false);
               }}
@@ -1061,6 +1093,11 @@ export function AdminConsoleClient() {
                 onClick={() => {
                   addAudit('Session Locked', 'Admin manually locked console');
                   setDrawerOpen(false);
+                  try {
+                    window.sessionStorage.removeItem('xdg_admin_session_pwd');
+                  } catch {
+                    // ignore
+                  }
                   setPin('');
                   setUnlocked(false);
                 }}
@@ -2743,6 +2780,11 @@ export function AdminConsoleClient() {
                   type="button"
                   onClick={() => {
                     addAudit('Session Locked', 'Locked from Security Center');
+                    try {
+                      window.sessionStorage.removeItem('xdg_admin_session_pwd');
+                    } catch {
+                      // ignore
+                    }
                     setPin('');
                     setUnlocked(false);
                   }}
