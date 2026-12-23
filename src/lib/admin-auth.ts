@@ -206,19 +206,19 @@ export async function logAdminAudit(params: {
       const alertTo = process.env.ADMIN_ALERT_EMAIL?.trim() || 'support@xpressdatagh.com';
       await sendResendEmail({
         to: alertTo,
-        subject: `🔐🛡️ [HIGH-PRIORITY SECURITY ALERT] ${params.action} — XpressDataGH`,
+        subject: `[Security Alert] ${params.action} — XpressDataGH`,
         html: `
-          <div style="font-family:Inter,Arial,sans-serif;max-width:540px;margin:0 auto;background:#f3f6fa;padding:20px;border-radius:20px;color:#071b3a;">
-            <div style="background:linear-gradient(135deg,#071b3a 0%,#145da0 55%,#1677ff 100%);color:#ffffff;padding:20px 24px;border-radius:16px 16px 0 0;">
-              <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);font-size:11px;font-weight:800;text-transform:uppercase;">
-                🔐🛡️ High-Priority Security Event
+          <div style="font-family:Inter,Arial,sans-serif;max-width:540px;margin:0 auto;background:#f3f6fa;padding:20px;border-radius:16px;color:#071b3a;">
+            <div style="background:linear-gradient(135deg,#071b3a 0%,#145da0 55%,#1677ff 100%);color:#ffffff;padding:18px 24px;border-radius:12px 12px 0 0;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#bae6fd;">
+                Security Event
               </div>
-              <h2 style="margin:10px 0 0;font-size:18px;font-weight:800;color:#ffffff;">${params.action}</h2>
+              <h2 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#ffffff;">${params.action}</h2>
             </div>
-            <div style="background:#ffffff;padding:18px 24px;border:1px solid #e2e8f0;border-top:3px solid #e11d48;border-radius:0 0 16px 16px;font-size:13px;">
-              <p style="margin:6px 0;">👤 <strong>Actor:</strong> ${params.actorEmail}</p>
-              <p style="margin:6px 0;">🎯 <strong>Target:</strong> ${params.targetId || '—'}</p>
-              <p style="margin:6px 0;">📝 <strong>Detail:</strong> ${params.reason || '—'}</p>
+            <div style="background:#ffffff;padding:18px 24px;border:1px solid #e2e8f0;border-top:3px solid #e11d48;border-radius:0 0 12px 12px;font-size:13px;">
+              <p style="margin:6px 0;"><strong>Actor:</strong> ${params.actorEmail}</p>
+              <p style="margin:6px 0;"><strong>Target:</strong> ${params.targetId || '—'}</p>
+              <p style="margin:6px 0;"><strong>Detail:</strong> ${params.reason || '—'}</p>
             </div>
           </div>
         `,

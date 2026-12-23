@@ -10,14 +10,11 @@ export async function POST(request: Request) {
 
   const cfg = await getNotificationConfig();
   const msg = [
-    `🚀🔔 <b>XPRESSDATAGH COMMAND ALERTS ONLINE!</b> 🔔🚀`,
-    `━━━━━━━━━━━━━━━━━━━━━━`,
-    `👤 <b>Triggered By:</b> ${escapeTelegramHtml(auth.actorEmail)}`,
-    `⚠️ <b>Warning Limit:</b> GHS ${escapeTelegramHtml(cfg.warningThreshold)}`,
-    `🚨 <b>Critical Limit:</b> GHS ${escapeTelegramHtml(cfg.criticalThreshold)}`,
-    `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
-    `━━━━━━━━━━━━━━━━━━━━━━`,
-    `⚡ <i>Real-time Orders, Stock Deposits, Payouts &amp; Security alerts are armed!</i>`,
+    `<b>XpressDataGH Alerts Online</b>`,
+    `Triggered by: ${escapeTelegramHtml(auth.actorEmail)}`,
+    `Warning limit: GHS ${escapeTelegramHtml(cfg.warningThreshold)}`,
+    `Critical limit: GHS ${escapeTelegramHtml(cfg.criticalThreshold)}`,
+    `Time: ${escapeTelegramHtml(formatAccraTime())}`,
   ].join('\n');
 
   const res = await sendTelegramAlert(msg, {

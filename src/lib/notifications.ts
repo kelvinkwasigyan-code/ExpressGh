@@ -317,49 +317,44 @@ export async function notifyNewOrder(params: {
 
     const isStuckOrFailed = order.status === 'ON HOLD' || order.status === 'REFUNDED';
     const subject = isStuckOrFailed
-      ? `⚠️🛑 [ACTION NEEDED: ${order.status}] Order ${order.reference} — ${networkName} ${order.volumeLabel}`
-      : `🛒⚡ [NEW ORDER] ${networkName} ${order.volumeLabel} (${formatGHS(order.totalPaid)}) — ${order.phone}`;
+      ? `[Action Needed: ${order.status}] Order ${order.reference} — ${networkName} ${order.volumeLabel}`
+      : `[New Order] ${networkName} ${order.volumeLabel} (${formatGHS(order.totalPaid)}) — ${order.phone}`;
 
     const rowsHtml = `
-      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">🔖 Order Ref</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;font-family:monospace;">${order.reference}</td></tr>
-      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">${channelIcon} Channel</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${channelLabel}</td></tr>
-      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">📦 Package</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;">${netEmoji} ${networkName} &bull; ${order.volumeLabel}</td></tr>
-      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">📱 Recipient</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;font-family:monospace;">${order.phone}</td></tr>
-      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">💳 Amount Paid</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;color:#16a34a;text-align:right;">${formatGHS(order.totalPaid)}</td></tr>
-      <tr><td style="padding:9px 0;color:#64748b;">📡 Status</td><td style="padding:9px 0;font-weight:800;text-align:right;">${statusEmoji} ${order.status}</td></tr>
+      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Order Ref</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${order.reference}</td></tr>
+      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Channel</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:600;text-align:right;">${channelLabel}</td></tr>
+      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Package</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${networkName} &bull; ${order.volumeLabel}</td></tr>
+      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Recipient</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${order.phone}</td></tr>
+      <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Amount Paid</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#16a34a;text-align:right;">${formatGHS(order.totalPaid)}</td></tr>
+      <tr><td style="padding:9px 0;color:#64748b;">Status</td><td style="padding:9px 0;font-weight:700;text-align:right;">${order.status}</td></tr>
     `;
 
     const html = wrapAdminEmailCard({
-      badge: isStuckOrFailed ? '⚠️ Fulfillment Attention Needed' : '🛒⚡ Instant Order Alert',
+      badge: isStuckOrFailed ? 'Fulfillment Attention Needed' : 'New Order Alert',
       title: isStuckOrFailed
-        ? `Order ${order.status} — Check Console`
-        : `New ${channelLabel} Sale!`,
-      subtitle: `${netEmoji} ${order.bundleTitle} for ${order.phone}`,
+        ? `Order ${order.status}`
+        : `New ${channelLabel} Order`,
+      subtitle: `${order.bundleTitle} for ${order.phone}`,
       accentColor: isStuckOrFailed ? '#f59e0b' : '#16a34a',
       rowsHtml,
       footerNote: isStuckOrFailed
-        ? '⚠️ This order is waiting in your Administrative Console queue for manual retry or stock top-up.'
-        : '🚀 Automated Bundle Server dispatch has been triggered.',
+        ? 'This order is waiting in your Administrative Console for manual retry or stock top-up.'
+        : 'Automated Bundle Server dispatch has been triggered.',
     });
 
     const tgHeader = isStuckOrFailed
-      ? `🚨🛑 <b>ACTION REQUIRED: ORDER ${escapeTelegramHtml(order.status)}</b> 🛑🚨`
-      : `🛒⚡ <b>NEW ${escapeTelegramHtml(channelLabel.toUpperCase())} ORDER!</b> ⚡🛒`;
+      ? `<b>Order ${escapeTelegramHtml(order.status)} — Action Needed</b>`
+      : `<b>New ${escapeTelegramHtml(channelLabel)} Order</b>`;
 
     const tgHtml = [
       tgHeader,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `📦 <b>Package:</b> ${netEmoji} ${escapeTelegramHtml(networkName)} • <b>${escapeTelegramHtml(order.volumeLabel)}</b> (${escapeTelegramHtml(order.bundleTitle)})`,
-      `📱 <b>Recipient:</b> <code>${escapeTelegramHtml(order.phone)}</code>`,
-      `💳 <b>Amount Paid:</b> <b>${escapeTelegramHtml(formatGHS(order.totalPaid))}</b>`,
-      `${channelIcon} <b>Channel:</b> ${escapeTelegramHtml(channelLabel)}`,
-      `🔖 <b>Order Ref:</b> <code>${escapeTelegramHtml(order.reference)}</code>`,
-      `📡 <b>Status:</b> ${statusEmoji} <b>${escapeTelegramHtml(order.status)}</b>`,
-      `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      isStuckOrFailed
-        ? `👉 <i>Open Administrative Console to Retry or inspect stock balance.</i>`
-        : `🌐 <i>XpressDataGH Live Operations</i>`,
+      `Package: ${escapeTelegramHtml(networkName)} ${escapeTelegramHtml(order.volumeLabel)} (${escapeTelegramHtml(order.bundleTitle)})`,
+      `Recipient: <code>${escapeTelegramHtml(order.phone)}</code>`,
+      `Amount Paid: <b>${escapeTelegramHtml(formatGHS(order.totalPaid))}</b>`,
+      `Channel: ${escapeTelegramHtml(channelLabel)}`,
+      `Ref: <code>${escapeTelegramHtml(order.reference)}</code>`,
+      `Status: <b>${escapeTelegramHtml(order.status)}</b>`,
+      `Time: ${escapeTelegramHtml(formatAccraTime())}`,
     ].join('\n');
 
     const meta = {
@@ -387,14 +382,14 @@ export async function notifyNewOrder(params: {
     ];
 
     if (customerEmail && customerEmail.trim().includes('@')) {
-      const custSubject = `✅ Order Confirmed: ${networkName} ${order.volumeLabel} (${order.reference})`;
+      const custSubject = `Order Confirmed: ${networkName} ${order.volumeLabel} (${order.reference})`;
       const custHtml = wrapAdminEmailCard({
-        badge: '✅ Order Confirmed',
-        title: `Thank you, ${order.customerName || 'Valued Customer'}!`,
-        subtitle: `Your ${networkName} ${order.volumeLabel} bundle is on the way.`,
+        badge: 'Order Confirmed',
+        title: `Thank you, ${order.customerName || 'Valued Customer'}`,
+        subtitle: `Your ${networkName} ${order.volumeLabel} bundle is being processed.`,
         accentColor: '#1677ff',
         rowsHtml,
-        footerNote: `💬 Need assistance? WhatsApp ${BRAND_INFO.whatsappDisplay} or reply to ${BRAND_INFO.supportEmail}.`,
+        footerNote: `Need assistance? WhatsApp ${BRAND_INFO.whatsappDisplay} or reply to ${BRAND_INFO.supportEmail}.`,
       });
       tasks.push(
         dispatchLoggedEmail({
@@ -443,31 +438,29 @@ export async function notifyStockWalletDeposit(params: {
       });
     }
 
-    const subject = `💰🚀 [STOCK WALLET CREDITED] +${formatGHS(params.amount)} — New Balance: ${formatGHS(params.newBalance)}`;
+    const subject = `[Stock Wallet Credited] +${formatGHS(params.amount)} — Balance: ${formatGHS(params.newBalance)}`;
     const html = wrapAdminEmailCard({
-      badge: '💰🚀 Stock Wallet Top-Up',
-      title: `+${formatGHS(params.amount)} Credited Successfully!`,
-      subtitle: 'Your Bundle Server Stock API Wallet is funded and ready for orders.',
+      badge: 'Stock Wallet Top-Up',
+      title: `+${formatGHS(params.amount)} Credited`,
+      subtitle: 'Your Bundle Server Stock API Wallet has been updated.',
       accentColor: '#16a34a',
       rowsHtml: `
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">💵 Deposit Amount</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;color:#16a34a;text-align:right;">+${formatGHS(params.amount)}</td></tr>
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">🔖 Reference</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.reference}</td></tr>
-        <tr><td style="padding:9px 0;color:#64748b;">🏦 Updated Stock Balance</td><td style="padding:9px 0;font-weight:800;color:#1677ff;text-align:right;">${formatGHS(params.newBalance)}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Deposit Amount</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#16a34a;text-align:right;">+${formatGHS(params.amount)}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Reference</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.reference}</td></tr>
+        <tr><td style="padding:9px 0;color:#64748b;">Updated Stock Balance</td><td style="padding:9px 0;font-weight:700;color:#1677ff;text-align:right;">${formatGHS(params.newBalance)}</td></tr>
       `,
       footerNote: shouldResetOk
-        ? '✅ Low-balance alert state has been automatically reset to HEALTHY (OK).'
-        : '⚠️ Stock balance is still below your warning threshold.',
+        ? 'Low-balance alert state has been reset to OK.'
+        : 'Stock balance is still below your warning threshold.',
     });
 
     const tgHtml = [
-      `💰🚀 <b>STOCK WALLET TOP-UP CONFIRMED!</b> 🚀💰`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `💵 <b>Amount Credited:</b> <b>+${escapeTelegramHtml(formatGHS(params.amount))}</b>`,
-      `🏦 <b>Updated Balance:</b> <b>${escapeTelegramHtml(formatGHS(params.newBalance))}</b>`,
-      `🔖 <b>Reference:</b> <code>${escapeTelegramHtml(params.reference)}</code>`,
-      `🛡️ <b>Alert Status:</b> ${shouldResetOk ? '✅ Healthy (Cooldown Reset)' : '⚠️ Below Warning Threshold'}`,
-      `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `<b>Stock Wallet Deposit Confirmed</b>`,
+      `Amount: <b>+${escapeTelegramHtml(formatGHS(params.amount))}</b>`,
+      `Balance: <b>${escapeTelegramHtml(formatGHS(params.newBalance))}</b>`,
+      `Ref: <code>${escapeTelegramHtml(params.reference)}</code>`,
+      `Alert Status: ${shouldResetOk ? 'OK (Reset)' : 'Below Warning Threshold'}`,
+      `Time: ${escapeTelegramHtml(formatAccraTime())}`,
     ].join('\n');
 
     const meta = {
@@ -551,26 +544,24 @@ export async function evaluateStockWalletBalance(
     }
 
     if (alertLevelToSend === 'critical') {
-      const subject = `🚨🔥 [CRITICAL LOW STOCK] Balance at ${formatGHS(currentBalance)} — TOP UP IMMEDIATELY!`;
+      const subject = `[Critical Low Stock] Balance at ${formatGHS(currentBalance)}`;
       const html = wrapAdminEmailCard({
-        badge: '🚨🔥 Urgent Critical Stock Alert',
-        title: `Critical Low Balance: ${formatGHS(currentBalance)}`,
+        badge: 'Critical Stock Alert',
+        title: `Low Balance: ${formatGHS(currentBalance)}`,
         subtitle: `Stock wallet dropped below your critical limit (${formatGHS(cfg.criticalThreshold)}).`,
         accentColor: '#e11d48',
         rowsHtml: `
-          <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">🏦 Current Balance</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;color:#e11d48;text-align:right;">${formatGHS(currentBalance)}</td></tr>
-          <tr><td style="padding:9px 0;color:#64748b;">🚨 Critical Threshold</td><td style="padding:9px 0;font-weight:700;text-align:right;">${formatGHS(cfg.criticalThreshold)}</td></tr>
+          <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Current Balance</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#e11d48;text-align:right;">${formatGHS(currentBalance)}</td></tr>
+          <tr><td style="padding:9px 0;color:#64748b;">Critical Threshold</td><td style="padding:9px 0;font-weight:700;text-align:right;">${formatGHS(cfg.criticalThreshold)}</td></tr>
         `,
-        footerNote: '🚨 Top up your Bundle Server Stock Wallet right away so new paid orders do not go ON HOLD.',
+        footerNote: 'Top up your Bundle Server Stock Wallet promptly so new orders do not go ON HOLD.',
       });
       const tgHtml = [
-        `🚨🔥 <b>URGENT: CRITICAL LOW STOCK WALLET!</b> 🔥🚨`,
-        `━━━━━━━━━━━━━━━━━━━━━━`,
-        `🏦 <b>Current Balance:</b> <b>${escapeTelegramHtml(formatGHS(currentBalance))}</b>`,
-        `🚨 <b>Critical Limit:</b> ${escapeTelegramHtml(formatGHS(cfg.criticalThreshold))}`,
-        `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
-        `━━━━━━━━━━━━━━━━━━━━━━`,
-        `⚡ <b>ACTION REQUIRED:</b> Top up Bundle Server immediately so customer &amp; agent orders don't pause!`,
+        `<b>Critical Low Stock Balance</b>`,
+        `Current Balance: <b>${escapeTelegramHtml(formatGHS(currentBalance))}</b>`,
+        `Critical Limit: ${escapeTelegramHtml(formatGHS(cfg.criticalThreshold))}`,
+        `Time: ${escapeTelegramHtml(formatAccraTime())}`,
+        `Please top up Bundle Server to prevent orders from going on hold.`,
       ].join('\n');
 
       await Promise.allSettled([
@@ -587,26 +578,23 @@ export async function evaluateStockWalletBalance(
         }),
       ]);
     } else if (alertLevelToSend === 'warning') {
-      const subject = `⚠️📉 [LOW STOCK WARNING] Stock Wallet at ${formatGHS(currentBalance)} (Below ${formatGHS(cfg.warningThreshold)})`;
+      const subject = `[Low Stock Warning] Balance at ${formatGHS(currentBalance)}`;
       const html = wrapAdminEmailCard({
-        badge: '⚠️📉 Low Stock Warning',
-        title: `Stock Wallet Running Low (${formatGHS(currentBalance)})`,
+        badge: 'Low Stock Warning',
+        title: `Balance Running Low (${formatGHS(currentBalance)})`,
         subtitle: `Balance crossed below your ${formatGHS(cfg.warningThreshold)} warning threshold.`,
         accentColor: '#f59e0b',
         rowsHtml: `
-          <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">🏦 Current Balance</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;color:#d97706;text-align:right;">${formatGHS(currentBalance)}</td></tr>
-          <tr><td style="padding:9px 0;color:#64748b;">⚠️ Warning Threshold</td><td style="padding:9px 0;font-weight:700;text-align:right;">${formatGHS(cfg.warningThreshold)}</td></tr>
+          <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Current Balance</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#d97706;text-align:right;">${formatGHS(currentBalance)}</td></tr>
+          <tr><td style="padding:9px 0;color:#64748b;">Warning Threshold</td><td style="padding:9px 0;font-weight:700;text-align:right;">${formatGHS(cfg.warningThreshold)}</td></tr>
         `,
-        footerNote: `🛡️ Anti-spam active: No more warnings will be sent unless balance drops below ${formatGHS(cfg.criticalThreshold)}.`,
+        footerNote: `No further warnings will be sent unless balance drops below ${formatGHS(cfg.criticalThreshold)}.`,
       });
       const tgHtml = [
-        `⚠️📉 <b>LOW STOCK WALLET WARNING</b> 📉⚠️`,
-        `━━━━━━━━━━━━━━━━━━━━━━`,
-        `🏦 <b>Current Balance:</b> <b>${escapeTelegramHtml(formatGHS(currentBalance))}</b>`,
-        `⚠️ <b>Warning Limit:</b> ${escapeTelegramHtml(formatGHS(cfg.warningThreshold))}`,
-        `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
-        `━━━━━━━━━━━━━━━━━━━━━━`,
-        `💡 <i>Plan a Bundle Server top-up soon to keep fulfillment uninterrupted.</i>`,
+        `<b>Low Stock Wallet Warning</b>`,
+        `Current Balance: <b>${escapeTelegramHtml(formatGHS(currentBalance))}</b>`,
+        `Warning Limit: ${escapeTelegramHtml(formatGHS(cfg.warningThreshold))}`,
+        `Time: ${escapeTelegramHtml(formatAccraTime())}`,
       ].join('\n');
 
       await Promise.allSettled([
@@ -639,26 +627,23 @@ export async function notifyWebhookOrderUpdate(params: {
   try {
     const cfg = await getNotificationConfig();
     const isDelivered = params.status === 'DELIVERED';
-    const icon = isDelivered ? '✅🎉' : '⚠️🛑';
-    const subject = `${icon} [ORDER ${params.status}] Ref ${params.reference} (${params.event})`;
+    const subject = `[Order ${params.status}] ${params.reference} (${params.event})`;
     const html = wrapAdminEmailCard({
-      badge: `${icon} Bundle Server Delivery Update`,
+      badge: 'Bundle Server Update',
       title: `Order ${params.reference} is ${params.status}`,
-      subtitle: `Webhook event received: ${params.event}`,
+      subtitle: `Webhook event: ${params.event}`,
       accentColor: isDelivered ? '#16a34a' : '#e11d48',
       rowsHtml: `
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">🔖 Order Ref</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;font-family:monospace;">${params.reference}</td></tr>
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">📡 New Status</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;">${icon} ${params.status}</td></tr>
-        <tr><td style="padding:9px 0;color:#64748b;">🔔 Webhook Event</td><td style="padding:9px 0;font-weight:700;text-align:right;font-family:monospace;">${params.event}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Order Ref</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.reference}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Status</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.status}</td></tr>
+        <tr><td style="padding:9px 0;color:#64748b;">Event</td><td style="padding:9px 0;font-weight:600;text-align:right;font-family:monospace;">${params.event}</td></tr>
       `,
     });
     const tgHtml = [
-      `${icon} <b>BUNDLE SERVER UPDATE: ${escapeTelegramHtml(params.status)}</b>`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔖 <b>Order Ref:</b> <code>${escapeTelegramHtml(params.reference)}</code>`,
-      `🔔 <b>Event:</b> <code>${escapeTelegramHtml(params.event)}</code>`,
-      `🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `<b>Order ${escapeTelegramHtml(params.status)}</b>`,
+      `Ref: <code>${escapeTelegramHtml(params.reference)}</code>`,
+      `Event: <code>${escapeTelegramHtml(params.event)}</code>`,
+      `Time: ${escapeTelegramHtml(formatAccraTime())}`,
     ].join('\n');
 
     await Promise.allSettled([
@@ -689,32 +674,29 @@ export async function notifyOrderRefundOrFailure(params: {
 }): Promise<void> {
   try {
     const cfg = await getNotificationConfig();
-    const icon = params.status === 'REFUNDED' ? '↩️💸' : '⚠️🛑';
-    const subject = `${icon} [ORDER ${params.status}] ${params.reference}${params.amount ? ` (${formatGHS(params.amount)})` : ''}`;
+    const subject = `[Order ${params.status}] ${params.reference}${params.amount ? ` (${formatGHS(params.amount)})` : ''}`;
     const html = wrapAdminEmailCard({
-      badge: `${icon} Order Exception Alert`,
+      badge: 'Order Update',
       title: `Order ${params.status}: ${params.reference}`,
-      subtitle: params.reason || 'Requires admin visibility in Console.',
+      subtitle: params.reason || 'Requires visibility in Administrative Console.',
       accentColor: '#e11d48',
       rowsHtml: `
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">🔖 Reference</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;font-family:monospace;">${params.reference}</td></tr>
-        ${params.phone ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">📱 Phone</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.phone}</td></tr>` : ''}
-        ${params.bundleTitle ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">📦 Bundle</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.bundleTitle}</td></tr>` : ''}
-        ${params.amount !== undefined ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">💳 Amount</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;color:#e11d48;text-align:right;">${formatGHS(params.amount)}</td></tr>` : ''}
-        ${params.reason ? `<tr><td style="padding:9px 0;color:#64748b;">📝 Reason</td><td style="padding:9px 0;font-weight:600;text-align:right;">${params.reason}</td></tr>` : ''}
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Reference</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.reference}</td></tr>
+        ${params.phone ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Phone</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.phone}</td></tr>` : ''}
+        ${params.bundleTitle ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Bundle</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.bundleTitle}</td></tr>` : ''}
+        ${params.amount !== undefined ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Amount</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#e11d48;text-align:right;">${formatGHS(params.amount)}</td></tr>` : ''}
+        ${params.reason ? `<tr><td style="padding:9px 0;color:#64748b;">Reason</td><td style="padding:9px 0;font-weight:600;text-align:right;">${params.reason}</td></tr>` : ''}
       `,
     });
     const tgLines = [
-      `${icon} <b>ORDER ${escapeTelegramHtml(params.status)} ALERT</b>`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔖 <b>Order Ref:</b> <code>${escapeTelegramHtml(params.reference)}</code>`,
+      `<b>Order ${escapeTelegramHtml(params.status)}</b>`,
+      `Ref: <code>${escapeTelegramHtml(params.reference)}</code>`,
     ];
-    if (params.phone) tgLines.push(`📱 <b>Phone:</b> <code>${escapeTelegramHtml(params.phone)}</code>`);
-    if (params.bundleTitle) tgLines.push(`📦 <b>Bundle:</b> ${escapeTelegramHtml(params.bundleTitle)}`);
-    if (params.amount !== undefined) tgLines.push(`💳 <b>Amount:</b> <b>${escapeTelegramHtml(formatGHS(params.amount))}</b>`);
-    if (params.reason) tgLines.push(`📝 <b>Reason:</b> ${escapeTelegramHtml(params.reason)}`);
-    tgLines.push(`🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`);
-    tgLines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
+    if (params.phone) tgLines.push(`Phone: <code>${escapeTelegramHtml(params.phone)}</code>`);
+    if (params.bundleTitle) tgLines.push(`Bundle: ${escapeTelegramHtml(params.bundleTitle)}`);
+    if (params.amount !== undefined) tgLines.push(`Amount: <b>${escapeTelegramHtml(formatGHS(params.amount))}</b>`);
+    if (params.reason) tgLines.push(`Reason: ${escapeTelegramHtml(params.reason)}`);
+    tgLines.push(`Time: ${escapeTelegramHtml(formatAccraTime())}`);
 
     await Promise.allSettled([
       dispatchLoggedEmail({
@@ -747,43 +729,33 @@ export async function notifyWithdrawalEvent(params: {
 }): Promise<void> {
   try {
     const cfg = await getNotificationConfig();
-    const icon =
-      params.action === 'REQUESTED'
-        ? '💸🏦'
-        : params.action === 'PAID'
-        ? '✅💰'
-        : params.action === 'REJECTED'
-        ? '❌↩️'
-        : '👍💳';
-    const subject = `${icon} [PAYOUT ${params.action}] ${formatGHS(params.amount)} — MoMo ${params.momoNumber}`;
+    const subject = `[Payout ${params.action}] ${formatGHS(params.amount)} — MoMo ${params.momoNumber}`;
     const html = wrapAdminEmailCard({
-      badge: `${icon} Agent Payout ${params.action}`,
+      badge: `Agent Payout ${params.action}`,
       title: `${formatGHS(params.amount)} Withdrawal ${params.action}`,
       subtitle: `MoMo Recipient: ${params.momoNumber}`,
       accentColor: params.action === 'REJECTED' ? '#e11d48' : '#1677ff',
       rowsHtml: `
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">💵 Amount</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;color:#16a34a;text-align:right;">${formatGHS(params.amount)}</td></tr>
-        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">📱 MoMo Number</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:800;text-align:right;font-family:monospace;">${params.momoNumber}</td></tr>
-        ${params.agentEmail ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">👤 Agent</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;">${params.agentEmail}</td></tr>` : ''}
-        ${params.reference ? `<tr><td style="padding:9px 0;color:#64748b;">🔖 Reference</td><td style="padding:9px 0;font-weight:700;text-align:right;font-family:monospace;">${params.reference}</td></tr>` : ''}
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Amount</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;color:#16a34a;text-align:right;">${formatGHS(params.amount)}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">MoMo Number</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;font-family:monospace;">${params.momoNumber}</td></tr>
+        ${params.agentEmail ? `<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;color:#64748b;">Agent</td><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-weight:600;text-align:right;">${params.agentEmail}</td></tr>` : ''}
+        ${params.reference ? `<tr><td style="padding:9px 0;color:#64748b;">Reference</td><td style="padding:9px 0;font-weight:600;text-align:right;font-family:monospace;">${params.reference}</td></tr>` : ''}
       `,
       footerNote:
         params.action === 'REQUESTED'
-          ? '👉 Open Administrative Console → Payouts to review and mark Paid or Reject.'
+          ? 'Open Administrative Console → Payouts to review and mark Paid or Reject.'
           : params.reason || undefined,
     });
 
     const tgLines = [
-      `${icon} <b>AGENT WITHDRAWAL ${escapeTelegramHtml(params.action)}!</b>`,
-      `━━━━━━━━━━━━━━━━━━━━━━`,
-      `💵 <b>Amount:</b> <b>${escapeTelegramHtml(formatGHS(params.amount))}</b>`,
-      `📱 <b>MoMo Number:</b> <code>${escapeTelegramHtml(params.momoNumber)}</code>`,
+      `<b>Agent Withdrawal ${escapeTelegramHtml(params.action)}</b>`,
+      `Amount: <b>${escapeTelegramHtml(formatGHS(params.amount))}</b>`,
+      `MoMo: <code>${escapeTelegramHtml(params.momoNumber)}</code>`,
     ];
-    if (params.agentEmail) tgLines.push(`👤 <b>Agent:</b> ${escapeTelegramHtml(params.agentEmail)}`);
-    if (params.reference) tgLines.push(`🔖 <b>Ref:</b> <code>${escapeTelegramHtml(params.reference)}</code>`);
-    if (params.reason) tgLines.push(`📝 <b>Note:</b> ${escapeTelegramHtml(params.reason)}`);
-    tgLines.push(`🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`);
-    tgLines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
+    if (params.agentEmail) tgLines.push(`Agent: ${escapeTelegramHtml(params.agentEmail)}`);
+    if (params.reference) tgLines.push(`Ref: <code>${escapeTelegramHtml(params.reference)}</code>`);
+    if (params.reason) tgLines.push(`Note: ${escapeTelegramHtml(params.reason)}`);
+    tgLines.push(`Time: ${escapeTelegramHtml(formatAccraTime())}`);
 
     const tasks: Promise<unknown>[] = [
       dispatchLoggedEmail({
@@ -804,7 +776,7 @@ export async function notifyWithdrawalEvent(params: {
         dispatchLoggedEmail({
           eventType: `AGENT_PAYOUT_${params.action}`,
           to: params.agentEmail.trim(),
-          subject: `${icon} Your XpressDataGH Payout (${formatGHS(params.amount)}) is ${params.action}`,
+          subject: `Your XpressDataGH Payout (${formatGHS(params.amount)}) is ${params.action}`,
           html,
           metadata: params,
           allowSandboxFallback: false,
@@ -828,15 +800,12 @@ export async function notifyAdminSecurityTelegram(params: {
   reason?: string;
 }): Promise<void> {
   const tgLines = [
-    `🔐🛡️ <b>HIGH-PRIORITY SECURITY ALERT</b> 🛡️🔐`,
-    `━━━━━━━━━━━━━━━━━━━━━━`,
-    `⚡ <b>Event:</b> <b>${escapeTelegramHtml(params.action)}</b>`,
-    `👤 <b>Actor:</b> ${escapeTelegramHtml(params.actorEmail)}`,
+    `<b>Security Alert: ${escapeTelegramHtml(params.action)}</b>`,
+    `Actor: ${escapeTelegramHtml(params.actorEmail)}`,
   ];
-  if (params.targetId) tgLines.push(`🎯 <b>Target:</b> <code>${escapeTelegramHtml(params.targetId)}</code>`);
-  if (params.reason) tgLines.push(`📝 <b>Detail:</b> ${escapeTelegramHtml(params.reason)}`);
-  tgLines.push(`🕒 <b>Time:</b> ${escapeTelegramHtml(formatAccraTime())}`);
-  tgLines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
+  if (params.targetId) tgLines.push(`Target: <code>${escapeTelegramHtml(params.targetId)}</code>`);
+  if (params.reason) tgLines.push(`Detail: ${escapeTelegramHtml(params.reason)}`);
+  tgLines.push(`Time: ${escapeTelegramHtml(formatAccraTime())}`);
 
   await sendTelegramAlert(tgLines.join('\n'), {
     eventType: `TG_SECURITY_${params.action}`,

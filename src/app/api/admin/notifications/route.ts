@@ -30,19 +30,16 @@ export async function POST(request: Request) {
       const res = await dispatchLoggedEmail({
         eventType: 'TEST_ALERT',
         to: targetEmail,
-        subject: '🚀🔔 [LIVE TEST] XpressDataGH Command Center Alerts Online!',
+        subject: '[Test Alert] XpressDataGH Notifications Online',
         html: `
-          <div style="font-family:Inter,Arial,sans-serif;max-width:540px;margin:0 auto;background:#f3f6fa;padding:20px;border-radius:20px;color:#071b3a;">
-            <div style="background:linear-gradient(135deg,#071b3a 0%,#145da0 55%,#1677ff 100%);color:#ffffff;padding:22px 24px;border-radius:16px 16px 0 0;">
-              <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);font-size:11px;font-weight:800;text-transform:uppercase;">
-                🚀🔔 System Verification
-              </div>
-              <h2 style="margin:10px 0 4px;font-size:20px;font-weight:800;color:#ffffff;">Email Alerts Armed &amp; Ready!</h2>
-              <p style="margin:0;font-size:13px;color:#bae6fd;">Real-time Orders, Stock Deposits, Payouts &amp; Security Alerts are online.</p>
+          <div style="font-family:Inter,Arial,sans-serif;max-width:540px;margin:0 auto;background:#f3f6fa;padding:20px;border-radius:16px;color:#071b3a;">
+            <div style="background:linear-gradient(135deg,#071b3a 0%,#145da0 55%,#1677ff 100%);color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+              <h2 style="margin:0 0 4px;font-size:18px;font-weight:700;color:#ffffff;">Email Alerts Active</h2>
+              <p style="margin:0;font-size:13px;color:#bae6fd;">Orders, stock deposits, payouts, and security alerts are enabled.</p>
             </div>
-            <div style="background:#ffffff;padding:20px 24px;border:1px solid #e2e8f0;border-top:3px solid #16a34a;border-radius:0 0 16px 16px;font-size:13px;">
-              <p style="margin:0 0 8px;">⚠️ <strong>Warning Threshold:</strong> &le; GHS ${cfg.warningThreshold}</p>
-              <p style="margin:0;">🚨 <strong>Critical Threshold:</strong> &le; GHS ${cfg.criticalThreshold}</p>
+            <div style="background:#ffffff;padding:18px 24px;border:1px solid #e2e8f0;border-top:0;border-radius:0 0 12px 12px;font-size:13px;">
+              <p style="margin:0 0 6px;"><strong>Warning threshold:</strong> &le; GHS ${cfg.warningThreshold}</p>
+              <p style="margin:0;"><strong>Critical threshold:</strong> &le; GHS ${cfg.criticalThreshold}</p>
             </div>
           </div>
         `,
