@@ -22,9 +22,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://xpressdatagh.com'),
   title: 'Express DataGh (XpressDataGh.com) | Instant Data Bundles & Digital Services',
   description:
     'Buy MTN, Telecel, and AirtelTigo non-expiry & 90-day data bundles, Mashup, Bulk SMS, Airtime, WAEC/BECE checkers, and TV subscriptions 24/7 in Ghana.',
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: '/logo.png',
     shortcut: '/logo.png',
