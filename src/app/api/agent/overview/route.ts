@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getRecentOrders } from '@/lib/store';
 import { createAdminClient, createClient, isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/server';
 import { notifyWithdrawalEvent } from '@/lib/notifications';
+import { getMergedCatalogBundles } from '@/lib/catalog';
 
 export async function GET() {
   let orders = getRecentOrders(50).filter((o) => o.tier === 'agent');
@@ -42,9 +43,19 @@ export async function GET() {
     }
   }
 
+  const liveBundles = await getMergedCatalogBundles();
+  const agentCostById = new Map<string, number>();
+  for (const b of liveBundles) {
+    agentCostById.set(b.id, Number(b.agentPrice || 0));
+  }
+
   const activeOrders = orders.filter((o) => String(o.status).toUpperCase() !== 'REFUNDED');
   const totalSales = activeOrders.reduce((sum, o) => sum + o.totalPaid, 0);
-  const netProfit = activeOrders.reduce((sum, o) => sum + Math.max(0, o.unitPrice * 0.1), 0);
+  const netProfit = activeOrders.reduce((sum, o) => {
+    const cost = agentCostById.get(o.bundleId);
+    if (typeof cost !== 'number' || cost <= 0) return sum;
+    return sum + Math.max(0, o.unitPrice - cost);
+  }, 0);
   const uniqueCustomers = new Set(activeOrders.map((o) => o.phone)).size;
 
   return NextResponse.json({
