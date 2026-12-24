@@ -131,6 +131,8 @@ export function AgentDashboardClient() {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawPhone, setWithdrawPhone] = useState('0240000000');
   const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
+  const [withdrawSubmitting, setWithdrawSubmitting] = useState(false);
   const [smsText, setSmsText] = useState(
     'Flash Promo! Grab MTN 5GB Non-Expiry today at discounted rates on our XpressDataGH store.'
   );
@@ -861,38 +863,86 @@ export function AgentDashboardClient() {
           {activeSection === 'withdrawals' && (
             <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
               <h2 className="text-lg font-extrabold text-[#071B3A]">Withdrawals</h2>
-              <p className="text-xs sm:text-sm text-slate-600 slashed-zero">
-                Available profit balance: <strong>{formatGHS(netProfit)}</strong>
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs sm:text-sm text-slate-600 slashed-zero">
+                  Available profit balance: <strong>{formatGHS(netProfit)}</strong>
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-500 font-medium slashed-zero">
+                  Minimum withdrawal: <strong>GHS 30.00</strong> • Requests notify admin for manual MoMo payout.
+                </p>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="number"
+                  min={30}
+                  step="0.01"
                   value={withdrawAmount}
-                  onChange={(e) => setWithdrawAmount(e.target.value)}
-                  placeholder="Amount (GHS)"
+                  onChange={(e) => {
+                    setWithdrawAmount(e.target.value);
+                    setWithdrawError(null);
+                  }}
+                  placeholder="Amount (min GHS 30.00)"
                   className="px-4 py-2.5 rounded-xl bg-[#F3F6FA] border border-slate-200 text-sm slashed-zero"
                 />
                 <input
                   type="tel"
                   value={withdrawPhone}
-                  onChange={(e) => setWithdrawPhone(e.target.value)}
+                  onChange={(e) => {
+                    setWithdrawPhone(e.target.value);
+                    setWithdrawError(null);
+                  }}
                   placeholder="MoMo Number (0240000000)"
                   className="px-4 py-2.5 rounded-xl bg-[#F3F6FA] border border-slate-200 text-sm slashed-zero"
                 />
               </div>
+              {withdrawError && <p className="text-xs font-semibold text-red-600">{withdrawError}</p>}
               {withdrawNotice && <p className="text-xs font-semibold text-[#16A34A]">{withdrawNotice}</p>}
               <button
                 type="button"
-                onClick={() =>
-                  setWithdrawNotice(
-                    withdrawAmount
-                      ? `Withdrawal request for GHS ${withdrawAmount} to ${withdrawPhone} submitted.`
-                      : 'Enter an amount to withdraw.'
-                  )
-                }
-                className="px-5 py-2.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+                disabled={withdrawSubmitting}
+                onClick={async () => {
+                  setWithdrawError(null);
+                  setWithdrawNotice(null);
+                  const amount = Number(withdrawAmount);
+                  const phone = withdrawPhone.trim();
+                  if (!Number.isFinite(amount) || amount < 30) {
+                    setWithdrawError('Minimum withdrawal amount is GHS 30.00.');
+                    return;
+                  }
+                  if (amount > netProfit) {
+                    setWithdrawError(`Insufficient profit balance. Available: ${formatGHS(netProfit)}.`);
+                    return;
+                  }
+                  if (!phone) {
+                    setWithdrawError('Enter a valid MoMo number.');
+                    return;
+                  }
+                  setWithdrawSubmitting(true);
+                  try {
+                    const res = await fetch('/api/agent/overview', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ amount, phone, email: agentEmail || undefined }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                      setWithdrawError(data?.error || 'Could not submit withdrawal request.');
+                      return;
+                    }
+                    setWithdrawNotice(
+                      data?.message ||
+                        `Withdrawal request for ${formatGHS(amount)} to ${phone} submitted. Admin has been notified.`
+                    );
+                    setWithdrawAmount('');
+                  } catch {
+                    setWithdrawError('Network error submitting withdrawal request. Please try again.');
+                  } finally {
+                    setWithdrawSubmitting(false);
+                  }
+                }}
+                className="px-5 py-2.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap disabled:opacity-60"
               >
-                Request MoMo Payout
+                {withdrawSubmitting ? 'Submitting...' : 'Request MoMo Payout'}
               </button>
             </div>
           )}

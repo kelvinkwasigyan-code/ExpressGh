@@ -42,17 +42,21 @@ export async function GET() {
     }
   }
 
-  const totalSales = orders.reduce((sum, o) => sum + o.totalPaid, 0);
-  const netProfit = orders.reduce((sum, o) => sum + Math.max(0, o.unitPrice * 0.1), 0);
-  const uniqueCustomers = new Set(orders.map((o) => o.phone)).size;
+  const activeOrders = orders.filter((o) => String(o.status).toUpperCase() !== 'REFUNDED');
+  const totalSales = activeOrders.reduce((sum, o) => sum + o.totalPaid, 0);
+  const netProfit = activeOrders.reduce((sum, o) => sum + Math.max(0, o.unitPrice * 0.1), 0);
+  const uniqueCustomers = new Set(activeOrders.map((o) => o.phone)).size;
 
   return NextResponse.json({
     totalSales,
     netProfit,
+    minWithdrawal: 30,
     activeCustomers: uniqueCustomers,
     orders,
   });
 }
+
+const MIN_WITHDRAWAL_GHS = 30;
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
@@ -60,6 +64,12 @@ export async function POST(request: Request) {
   const phone = String(body?.phone || '').trim();
   if (!Number.isFinite(amount) || amount <= 0 || !phone) {
     return NextResponse.json({ error: 'Valid amount and MoMo number are required.' }, { status: 400 });
+  }
+  if (amount < MIN_WITHDRAWAL_GHS) {
+    return NextResponse.json(
+      { error: `Minimum withdrawal amount is GHS ${MIN_WITHDRAWAL_GHS.toFixed(2)}.` },
+      { status: 400 }
+    );
   }
   const reference = `WD-${Date.now().toString().slice(-6)}`;
   let agentEmail: string | null = String(body?.email || '').trim() || null;
