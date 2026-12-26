@@ -368,7 +368,7 @@ export function BuyPageClient({
         {/* Top Header */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
-            {agentStore ? `${agentStore.storeName}` : 'Buy Data & Digital Services'}
+            {agentStore ? 'Buy Data' : 'Buy Data & Digital Services'}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Tap any package below to enter your recipient number and checkout.
