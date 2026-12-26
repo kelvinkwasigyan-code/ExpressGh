@@ -103,9 +103,9 @@ export function AgentDashboardClient() {
       document.body.style.overflow = prev;
     };
   }, [mobileNavOpen]);
-  const [agentName, setAgentName] = useState('Kwesi Gyan');
+  const [agentName, setAgentName] = useState('Agent Partner');
   const [agentEmail, setAgentEmail] = useState('agent@xpressdatagh.com');
-  const [storeName, setStoreName] = useState('Kwesi Data Hub');
+  const [storeName, setStoreName] = useState('My Data Store');
   const [storeDescription, setStoreDescription] = useState(
     'Fast & reliable MTN, Telecel & AirtelTigo data bundles 24/7.'
   );
@@ -183,15 +183,19 @@ export function AgentDashboardClient() {
   }, []);
 
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const [slugInput, setSlugInput] = useState('');
+  const [storeSaveSaving, setStoreSaveSaving] = useState(false);
+  const [storeSaveNotice, setStoreSaveNotice] = useState<string | null>(null);
+  const [storeSaveError, setStoreSaveError] = useState<string | null>(null);
   const [priceSaveError, setPriceSaveError] = useState<string | null>(null);
   const cleanSlug = useMemo(() => {
-    if (savedSlug) return savedSlug;
-    const clean = (storeName || agentName)
+    const source = slugInput.trim() || savedSlug || storeName || agentName;
+    const clean = source
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    return clean || 'kwesi-data-hub';
-  }, [savedSlug, storeName, agentName]);
+    return clean || 'my-data-store';
+  }, [slugInput, savedSlug, storeName, agentName]);
   const storeSlug = `/s/${cleanSlug}`;
 
   const [totalSales, setTotalSales] = useState(0);
@@ -226,7 +230,10 @@ export function AgentDashboardClient() {
         if (!active || !data?.store) return;
         const st = data.store;
         if (st.store_name) setStoreName(String(st.store_name));
-        if (st.store_slug) setSavedSlug(String(st.store_slug));
+        if (st.store_slug) {
+          setSavedSlug(String(st.store_slug));
+          setSlugInput(String(st.store_slug));
+        }
         if (st.momo_payout) setWithdrawPhone(String(st.momo_payout));
         if (st.custom_prices && typeof st.custom_prices === 'object') {
           setCustomPrices(st.custom_prices as Record<string, number>);
@@ -410,8 +417,10 @@ export function AgentDashboardClient() {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col md:flex-row gap-5 items-start">
         <div className="w-full md:hidden flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
           <div className="min-w-0">
-            <p className="text-xs font-extrabold text-[#071B3A] truncate">Agent Store</p>
-            <p className="text-[11px] font-medium text-slate-500 truncate">{agentName} &bull; {storeSlug}</p>
+            <p className="text-xs font-extrabold text-[#071B3A] truncate">{storeName}</p>
+            <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
+              {BRAND_INFO.domain}{storeSlug}
+            </p>
           </div>
           <button
             type="button"
@@ -453,7 +462,9 @@ export function AgentDashboardClient() {
                   )}
                   <div className="min-w-0">
                     <p className="text-sm font-extrabold text-[#071B3A] truncate">{storeName}</p>
-                    <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">{storeSlug}</p>
+                    <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
+                      {BRAND_INFO.domain}{storeSlug}
+                    </p>
                   </div>
                 </div>
                 <button
@@ -523,7 +534,9 @@ export function AgentDashboardClient() {
               )}
               <div className="min-w-0">
                 <p className="text-xs font-bold text-[#071B3A] truncate">{storeName}</p>
-                <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">{storeSlug}</p>
+                <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
+                  {BRAND_INFO.domain}{storeSlug}
+                </p>
               </div>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
@@ -688,10 +701,10 @@ export function AgentDashboardClient() {
                     <p className="text-sm font-bold text-[#071B3A]">{storeName}</p>
                     <p className="text-xs text-slate-600">{storeDescription}</p>
                     <p className="text-xs font-mono text-[#1677FF] truncate slashed-zero">
-                      https://{cleanSlug}.{BRAND_INFO.domain}
+                      https://{BRAND_INFO.domain}{storeSlug}
                     </p>
                     <p className="text-[11px] font-mono text-slate-500 truncate slashed-zero">
-                      Direct link: https://{BRAND_INFO.domain}{storeSlug}
+                      Subdomain: https://{cleanSlug}.{BRAND_INFO.domain}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-600 font-medium slashed-zero">
                       <span>Support WhatsApp: <strong>{supportWhatsapp}</strong></span>
@@ -719,6 +732,90 @@ export function AgentDashboardClient() {
                     <ExternalLink className="w-3.5 h-3.5" />
                   </Link>
                 </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Customize Store Name &amp; Link
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Store Name
+                    </label>
+                    <input
+                      type="text"
+                      value={storeName}
+                      onChange={(e) => {
+                        setStoreName(e.target.value);
+                        setStoreSaveError(null);
+                      }}
+                      placeholder="e.g. FastNet Data Hub"
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-semibold text-[#071B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Custom Store Slug ({BRAND_INFO.domain}/s/...)
+                    </label>
+                    <input
+                      type="text"
+                      value={slugInput}
+                      onChange={(e) => {
+                        setSlugInput(
+                          e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-')
+                        );
+                        setStoreSaveError(null);
+                      }}
+                      placeholder={cleanSlug}
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-mono text-[#071B3A] slashed-zero"
+                    />
+                  </div>
+                </div>
+                {storeSaveError && (
+                  <p className="text-xs font-semibold text-rose-600">{storeSaveError}</p>
+                )}
+                {storeSaveNotice && (
+                  <p className="text-xs font-semibold text-[#16A34A]">{storeSaveNotice}</p>
+                )}
+                <button
+                  type="button"
+                  disabled={storeSaveSaving}
+                  onClick={async () => {
+                    setStoreSaveError(null);
+                    setStoreSaveNotice(null);
+                    setStoreSaveSaving(true);
+                    try {
+                      const res = await fetch('/api/agent/store', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          storeName,
+                          storeSlug: cleanSlug,
+                          momoPayout: withdrawPhone,
+                          customPrices,
+                        }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) {
+                        setStoreSaveError(data?.error || 'Could not update store link.');
+                        return;
+                      }
+                      if (data?.store?.store_slug) {
+                        setSavedSlug(String(data.store.store_slug));
+                        setSlugInput(String(data.store.store_slug));
+                      }
+                      setStoreSaveNotice('Store name and link updated!');
+                    } catch {
+                      setStoreSaveError('Network error updating store.');
+                    } finally {
+                      setStoreSaveSaving(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap disabled:opacity-60"
+                >
+                  {storeSaveSaving ? 'Saving...' : 'Save Store Link'}
+                </button>
               </div>
             </div>
           )}
