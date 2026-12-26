@@ -127,6 +127,7 @@ export function AgentDashboardClient() {
       return {};
     }
   });
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
   const [pricesSavedNotice, setPricesSavedNotice] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawPhone, setWithdrawPhone] = useState('0240000000');
@@ -572,7 +573,7 @@ export function AgentDashboardClient() {
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0 w-full space-y-5">
+        <main className="flex-1 min-w-0 w-full space-y-5 overflow-x-hidden">
           {activeSection === 'dashboard' && (
             <div className="space-y-5 animate-tab-enter">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -898,8 +899,100 @@ export function AgentDashboardClient() {
               {priceSaveError && (
                 <p className="text-xs font-semibold text-rose-600">{priceSaveError}</p>
               )}
-              <div className="overflow-x-auto -mx-2 px-2">
-                <table className="w-full min-w-[520px] text-left text-xs">
+              {/* Mobile Stacked Pricing Cards (Zero Horizontal Scroll) */}
+              <div className="sm:hidden space-y-2.5">
+                {dataProducts.map((b) => {
+                  const sellingPrice = customPrices[b.id] ?? b.retailPrice;
+                  const draftValue =
+                    priceDrafts[b.id] !== undefined
+                      ? priceDrafts[b.id]
+                      : String(sellingPrice);
+                  const parsedDraft = parseFloat(draftValue);
+                  const livePrice = Number.isFinite(parsedDraft) ? parsedDraft : sellingPrice;
+                  const profit = livePrice - b.agentPrice;
+                  const isCustomized = customPrices[b.id] !== undefined;
+
+                  return (
+                    <div
+                      key={b.id}
+                      className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-3.5 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-[#071B3A] truncate">
+                            {b.networkLabel} &bull; {b.volumeLabel}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Cost: <strong className="text-[#1677FF] slashed-zero">{formatGHS(b.agentPrice)}</strong>
+                          </p>
+                        </div>
+                        <span
+                          className={`text-xs font-extrabold slashed-zero whitespace-nowrap ${
+                            profit >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
+                          }`}
+                        >
+                          {profit >= 0 ? '+' : ''}
+                          {formatGHS(profit)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={draftValue}
+                          onChange={(e) => {
+                            const raw = e.target.value.replace(/[^0-9.]/g, '');
+                            setPriceDrafts((prev) => ({ ...prev, [b.id]: raw }));
+                            const val = parseFloat(raw);
+                            if (Number.isFinite(val)) {
+                              setCustomPrices((prev) => ({ ...prev, [b.id]: val }));
+                            }
+                          }}
+                          onBlur={() => {
+                            const val = parseFloat(priceDrafts[b.id] ?? '');
+                            const clamped = Number.isFinite(val)
+                              ? Number(Math.max(b.agentPrice, val).toFixed(2))
+                              : b.retailPrice;
+                            setCustomPrices((prev) => ({ ...prev, [b.id]: clamped }));
+                            setPriceDrafts((prev) => {
+                              const next = { ...prev };
+                              delete next[b.id];
+                              return next;
+                            });
+                          }}
+                          aria-label={`Selling price for ${b.networkLabel} ${b.volumeLabel}`}
+                          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#071B3A] slashed-zero"
+                        />
+                        {isCustomized && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCustomPrices((prev) => {
+                                const next = { ...prev };
+                                delete next[b.id];
+                                return next;
+                              });
+                              setPriceDrafts((prev) => {
+                                const next = { ...prev };
+                                delete next[b.id];
+                                return next;
+                              });
+                            }}
+                            className="px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto -mx-2 px-2">
+                <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
                       <th className="py-2 pr-3">Network</th>
@@ -912,7 +1005,13 @@ export function AgentDashboardClient() {
                   <tbody className="divide-y divide-slate-100">
                     {dataProducts.map((b) => {
                       const sellingPrice = customPrices[b.id] ?? b.retailPrice;
-                      const profit = sellingPrice - b.agentPrice;
+                      const draftValue =
+                        priceDrafts[b.id] !== undefined
+                          ? priceDrafts[b.id]
+                          : String(sellingPrice);
+                      const parsedDraft = parseFloat(draftValue);
+                      const livePrice = Number.isFinite(parsedDraft) ? parsedDraft : sellingPrice;
+                      const profit = livePrice - b.agentPrice;
                       const isCustomized = customPrices[b.id] !== undefined;
                       return (
                         <tr key={b.id}>
@@ -926,16 +1025,28 @@ export function AgentDashboardClient() {
                           <td className="py-2.5 pr-3">
                             <div className="flex items-center gap-1.5">
                               <input
-                                type="number"
-                                step="0.10"
-                                min={b.agentPrice}
-                                value={sellingPrice}
+                                type="text"
+                                inputMode="decimal"
+                                value={draftValue}
                                 onChange={(e) => {
-                                  const val = parseFloat(e.target.value);
-                                  setCustomPrices((prev) => ({
-                                    ...prev,
-                                    [b.id]: Number.isFinite(val) ? val : b.agentPrice,
-                                  }));
+                                  const raw = e.target.value.replace(/[^0-9.]/g, '');
+                                  setPriceDrafts((prev) => ({ ...prev, [b.id]: raw }));
+                                  const val = parseFloat(raw);
+                                  if (Number.isFinite(val)) {
+                                    setCustomPrices((prev) => ({ ...prev, [b.id]: val }));
+                                  }
+                                }}
+                                onBlur={() => {
+                                  const val = parseFloat(priceDrafts[b.id] ?? '');
+                                  const clamped = Number.isFinite(val)
+                                    ? Number(Math.max(b.agentPrice, val).toFixed(2))
+                                    : b.retailPrice;
+                                  setCustomPrices((prev) => ({ ...prev, [b.id]: clamped }));
+                                  setPriceDrafts((prev) => {
+                                    const next = { ...prev };
+                                    delete next[b.id];
+                                    return next;
+                                  });
                                 }}
                                 aria-label={`Selling price for ${b.networkLabel} ${b.volumeLabel}`}
                                 className="w-24 px-2.5 py-1.5 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-bold text-[#071B3A] slashed-zero"
@@ -943,13 +1054,18 @@ export function AgentDashboardClient() {
                               {isCustomized && (
                                 <button
                                   type="button"
-                                  onClick={() =>
+                                  onClick={() => {
                                     setCustomPrices((prev) => {
                                       const next = { ...prev };
                                       delete next[b.id];
                                       return next;
-                                    })
-                                  }
+                                    });
+                                    setPriceDrafts((prev) => {
+                                      const next = { ...prev };
+                                      delete next[b.id];
+                                      return next;
+                                    });
+                                  }}
                                   className="text-[11px] font-semibold text-slate-400 hover:text-[#1677FF] whitespace-nowrap"
                                 >
                                   Reset
@@ -958,8 +1074,9 @@ export function AgentDashboardClient() {
                             </div>
                           </td>
                           <td
-                            className={`py-2.5 font-bold slashed-zero whitespace-nowrap ${profit >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
-                              }`}
+                            className={`py-2.5 font-bold slashed-zero whitespace-nowrap ${
+                              profit >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
+                            }`}
                           >
                             {profit >= 0 ? '+' : ''}
                             {formatGHS(profit)}
@@ -1003,8 +1120,33 @@ export function AgentDashboardClient() {
           {activeSection === 'transactions' && (
             <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 space-y-4 animate-tab-enter">
               <h2 className="text-lg font-extrabold text-[#071B3A]">Transactions Ledger</h2>
-              <div className="overflow-x-auto -mx-2 px-2">
-                <table className="w-full min-w-[520px] text-left text-xs">
+              {/* Mobile Stacked Transactions */}
+              <div className="sm:hidden space-y-2.5">
+                {SAMPLE_TRANSACTIONS.map((tx) => (
+                  <div
+                    key={tx.ref}
+                    className="rounded-2xl bg-[#F3F6FA] border border-slate-200/80 p-3.5 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-[#071B3A] slashed-zero">{tx.ref}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#16A34A]/10 text-[#16A34A] text-[10px] font-bold">
+                        {tx.status}
+                      </span>
+                    </div>
+                    <p className="font-semibold text-[#071B3A]">{tx.item}</p>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 slashed-zero">
+                      <span>{tx.customer}</span>
+                      <span>
+                        <strong className="text-[#071B3A]">{formatGHS(tx.amount)}</strong> &bull;{' '}
+                        <strong className="text-[#16A34A]">+{formatGHS(tx.profit)}</strong>
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden sm:block overflow-x-auto -mx-2 px-2">
+                <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
                       <th className="py-2 pr-3">Ref</th>
