@@ -379,6 +379,60 @@ export function AgentDashboardClient() {
   }
   return (
     <div className="min-h-svh bg-[linear-gradient(180deg,#EAF4FF_0%,#F3F6FA_45%,#F3F6FA_100%)] text-[#071B3A] overflow-x-hidden">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {storeLogo ? (
+              <Image
+                src={storeLogo}
+                alt={storeName}
+                width={38}
+                height={38}
+                unoptimized
+                className="w-9 h-9 rounded-xl object-cover shrink-0 border border-slate-200/80"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-[#071B3A] text-[#00D9FF] flex items-center justify-center shrink-0">
+                <Store className="w-4 h-4" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-sm font-extrabold text-[#071B3A] truncate">{storeName}</p>
+              <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
+                {cleanSlug}.{BRAND_INFO.domain.toLowerCase()}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/store"
+              className="hidden sm:inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#F3F6FA] hover:bg-slate-200/70 text-[#071B3A] text-xs font-bold whitespace-nowrap transition-colors"
+            >
+              Main Store
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:text-rose-600 hover:border-rose-200 whitespace-nowrap transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label="Open agent menu"
+              className="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
+            >
+              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <span>Menu</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
       {!channelJoined && (
         <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
           <div className="rounded-2xl bg-white/90 backdrop-blur-xl border border-[#16A34A]/25 shadow-xs px-4 py-2.5 flex items-center justify-between gap-3">
@@ -426,22 +480,6 @@ export function AgentDashboardClient() {
       )}
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-6 flex flex-col md:flex-row gap-5 items-start">
-        <div className="w-full md:hidden flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
-          <div className="min-w-0">
-            <p className="text-xs font-extrabold text-[#071B3A] truncate">{storeName}</p>
-            <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
-              {cleanSlug}.{BRAND_INFO.domain.toLowerCase()}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B3A] text-white text-xs font-bold whitespace-nowrap"
-          >
-            {mobileNavOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
-            Menu
-          </button>
-        </div>
 
         {/* Mobile Hamburger Slide-Over Drawer */}
         {mobileNavOpen && (
@@ -497,11 +535,11 @@ export function AgentDashboardClient() {
 
               <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
                 <Link
-                  href="/store?tier=agent"
+                  href="/store"
                   onClick={() => setMobileNavOpen(false)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
                 >
-                  Quick Buy
+                  Main Store
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
                 <button

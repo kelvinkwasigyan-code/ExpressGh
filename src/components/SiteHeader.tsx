@@ -75,6 +75,7 @@ export function SiteHeader() {
 
   if (
     pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin') ||
+    pathname?.startsWith('/agent/dashboard') ||
     pathname?.startsWith('/s/') ||
     isAgentSubdomain
   ) {
