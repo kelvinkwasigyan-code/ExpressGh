@@ -230,6 +230,7 @@ export function AgentDashboardClient() {
         if (!active || !data?.store) return;
         const st = data.store;
         if (st.store_name) setStoreName(String(st.store_name));
+        if (st.store_logo) setStoreLogo(String(st.store_logo));
         if (st.store_slug) {
           setSavedSlug(String(st.store_slug));
           setSlugInput(String(st.store_slug));
@@ -317,6 +318,7 @@ export function AgentDashboardClient() {
         body: JSON.stringify({
           storeName,
           storeSlug: cleanSlug,
+          storeLogo,
           momoPayout: withdrawPhone,
           customPrices: pricesToSave,
         }),
@@ -772,6 +774,36 @@ export function AgentDashboardClient() {
                     />
                   </div>
                 </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-semibold text-[#071B3A] cursor-pointer hover:bg-slate-200/60">
+                    <span>{storeLogo ? 'Change Store Logo' : 'Upload Store Logo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setStoreLogo(reader.result);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                  {storeLogo && (
+                    <button
+                      type="button"
+                      onClick={() => setStoreLogo(null)}
+                      className="text-xs font-semibold text-rose-600 hover:underline"
+                    >
+                      Remove Logo
+                    </button>
+                  )}
+                </div>
                 {storeSaveError && (
                   <p className="text-xs font-semibold text-rose-600">{storeSaveError}</p>
                 )}
@@ -792,6 +824,7 @@ export function AgentDashboardClient() {
                         body: JSON.stringify({
                           storeName,
                           storeSlug: cleanSlug,
+                          storeLogo,
                           momoPayout: withdrawPhone,
                           customPrices,
                         }),

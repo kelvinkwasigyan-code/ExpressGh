@@ -23,6 +23,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
+  const [isAgentSubdomain, setIsAgentSubdomain] = useState(false);
   const [noticeBanner, setNoticeBanner] = useState<{
     enabled?: boolean;
     message?: string;
@@ -32,6 +33,13 @@ export function SiteHeader() {
   } | null>(null);
 
   useEffect(() => {
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith('.xpressdatagh.com')) {
+      const sub = host.slice(0, -'.xpressdatagh.com'.length);
+      if (sub && !['www', 'api', 'admin', 'mail', 'app'].includes(sub)) {
+        setIsAgentSubdomain(true);
+      }
+    }
     fetch('/api/storefront-notice', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -68,7 +76,11 @@ export function SiteHeader() {
     { href: '/agent', label: 'Agent Portal', icon: ShieldCheck },
   ];
 
-  if (pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin')) {
+  if (
+    pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin') ||
+    pathname?.startsWith('/s/') ||
+    isAgentSubdomain
+  ) {
     return null;
   }
 

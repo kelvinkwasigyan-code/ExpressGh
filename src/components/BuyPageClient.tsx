@@ -327,15 +327,46 @@ export function BuyPageClient({
 
   return (
     <div className="min-h-svh bg-[#F3F6FA] text-[#071B3A] overflow-x-hidden">
+      {agentStore && (
+        <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200/80">
+          <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {agentStore.storeLogo ? (
+                <Image
+                  src={agentStore.storeLogo}
+                  alt={agentStore.storeName}
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="w-10 h-10 rounded-xl object-cover border border-slate-200/80 shrink-0"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-[#071B3A] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                  {agentStore.storeName.trim().slice(0, 2).toUpperCase() || 'ST'}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-sm sm:text-base font-extrabold text-[#071B3A] truncate">
+                  {agentStore.storeName}
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 truncate">
+                  Instant Data &amp; Digital Store
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTrackOpen(true)}
+              className="px-3.5 py-2 rounded-full bg-[#F3F6FA] hover:bg-slate-200/70 text-[#071B3A] text-xs font-bold whitespace-nowrap transition-colors"
+            >
+              Track Order
+            </button>
+          </div>
+        </header>
+      )}
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         {/* Top Header */}
         <div>
-          {agentStore && (
-            <div className="mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1677FF]/10 border border-[#1677FF]/25 text-xs font-bold text-[#145DA0]">
-              <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
-              <span>{agentStore.storeName} &bull; Official XpressDataGH Agent Store</span>
-            </div>
-          )}
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
             {agentStore ? `${agentStore.storeName}` : 'Buy Data & Digital Services'}
           </h1>

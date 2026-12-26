@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { createAdminClient, createClient, isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getMergedCatalogBundles } from '@/lib/catalog';
 
@@ -42,13 +42,20 @@ export async function GET() {
     }
 
     const admin = createAdminClient();
-    const { data: existingStore } = await admin
+    const { data: existingStore, error: selErr } = await admin
       .from('agent_stores')
-      .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, momo_payout, custom_prices, is_active, updated_at')
       .eq('agent_id', user.id)
       .maybeSingle();
 
-    if (existingStore) {
+    if (selErr) {
+      const { data: fallbackStore } = await admin
+        .from('agent_stores')
+        .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+        .eq('agent_id', user.id)
+        .maybeSingle();
+      if (fallbackStore) return NextResponse.json({ store: fallbackStore });
+    } else if (existingStore) {
       return NextResponse.json({ store: existingStore });
     }
 
@@ -111,6 +118,10 @@ export async function POST(request: Request) {
     const rawSlug = String(body?.storeSlug || storeName || user.email?.split('@')[0] || 'agent');
     const storeSlug = normalizeSlug(rawSlug);
     const momoPayout = String(body?.momoPayout || '').trim().slice(0, 20);
+    const storeLogo =
+      typeof body?.storeLogo === 'string' && body.storeLogo.trim().length > 0
+        ? body.storeLogo.trim().slice(0, 400000)
+        : null;
     const rawPrices = (body?.customPrices && typeof body.customPrices === 'object'
       ? body.customPrices
       : {}) as Record<string, unknown>;
@@ -156,23 +167,35 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: saved, error } = await admin
+    const upsertPayload = {
+      agent_id: user.id,
+      agent_email: user.email || null,
+      store_slug: storeSlug,
+      store_name: storeName,
+      momo_payout: momoPayout || null,
+      custom_prices: sanitizedPrices,
+      is_active: true,
+      updated_at: new Date().toISOString(),
+    };
+
+    let { data: saved, error } = await admin
       .from('agent_stores')
       .upsert(
-        {
-          agent_id: user.id,
-          agent_email: user.email || null,
-          store_slug: storeSlug,
-          store_name: storeName,
-          momo_payout: momoPayout || null,
-          custom_prices: sanitizedPrices,
-          is_active: true,
-          updated_at: new Date().toISOString(),
-        },
+        { ...upsertPayload, store_logo: storeLogo },
         { onConflict: 'agent_id' }
       )
-      .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, momo_payout, custom_prices, is_active, updated_at')
       .single();
+
+    if (error && /store_logo/i.test(error.message)) {
+      const retry = await admin
+        .from('agent_stores')
+        .upsert(upsertPayload, { onConflict: 'agent_id' })
+        .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+        .single();
+      saved = retry.data ? { ...retry.data, store_logo: null } : null;
+      error = retry.error;
+    }
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });

@@ -7,12 +7,15 @@ create table if not exists public.agent_stores (
   agent_email text,
   store_slug text unique not null,
   store_name text not null,
+  store_logo text,
   momo_payout text,
   custom_prices jsonb not null default '{}'::jsonb,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.agent_stores add column if not exists store_logo text;
 
 create index if not exists idx_agent_stores_slug on public.agent_stores(store_slug);
 

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { isPaystackConfigured, paystackVerifyTransaction } from '@/lib/paystack';
 import { fulfillStoreOrder } from '@/lib/order-fulfillment';
 

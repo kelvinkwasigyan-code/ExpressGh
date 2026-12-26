@@ -1,4 +1,4 @@
-﻿import { BUNDLES, createDataOrder, getRecentOrders, type DataOrder } from '@/lib/store';
+import { BUNDLES, createDataOrder, getRecentOrders, type DataOrder } from '@/lib/store';
 import { createAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 import {
   bsFetchWalletBalance,

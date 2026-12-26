@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BuyPageClient } from '@/components/BuyPageClient';
 import { getMergedCatalogBundles } from '@/lib/catalog';
@@ -16,12 +16,21 @@ async function loadAgentStore(slug: string) {
   if (!clean) return null;
   try {
     const admin = createAdminClient();
-    const { data } = await admin
+    const { data, error } = await admin
       .from('agent_stores')
-      .select('agent_id, store_slug, store_name, custom_prices, is_active')
+      .select('agent_id, store_slug, store_name, store_logo, custom_prices, is_active')
       .eq('store_slug', clean)
       .eq('is_active', true)
       .maybeSingle();
+    if (error && /store_logo/i.test(error.message)) {
+      const retry = await admin
+        .from('agent_stores')
+        .select('agent_id, store_slug, store_name, custom_prices, is_active')
+        .eq('store_slug', clean)
+        .eq('is_active', true)
+        .maybeSingle();
+      return retry.data ? { ...retry.data, store_logo: null } : null;
+    }
     return data ?? null;
   } catch {
     return null;
@@ -92,6 +101,7 @@ export default async function AgentSubStorePage({ params }: Props) {
         agentId: String(store.agent_id),
         storeName: String(store.store_name),
         storeSlug: String(store.store_slug),
+        storeLogo: store.store_logo ? String(store.store_logo) : null,
       }}
     />
   );

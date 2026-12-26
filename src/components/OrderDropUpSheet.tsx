@@ -38,6 +38,7 @@ export interface AgentStoreContext {
   agentId: string;
   storeName: string;
   storeSlug: string;
+  storeLogo?: string | null;
 }
 
 interface OrderDropUpSheetProps {
