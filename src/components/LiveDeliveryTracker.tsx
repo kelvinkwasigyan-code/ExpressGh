@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 
 export type TrackerNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO' | 'DIGITAL';
 
@@ -114,10 +114,6 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white font-semibold whitespace-nowrap slashed-zero">
             <Clock className="w-3 h-3 text-[#00D9FF] shrink-0" />
             {data?.avgDeliveryText || '1–4 mins'}
-          </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white font-semibold whitespace-nowrap slashed-zero">
-            <Activity className="w-3 h-3 text-[#00D9FF] shrink-0" />
-            {data ? `${data.processingCount} queued` : '0 queued'}
           </span>
         </div>
       </div>
