@@ -42,13 +42,52 @@ export async function GET() {
     }
 
     const admin = createAdminClient();
-    const { data: store } = await admin
+    const { data: existingStore } = await admin
       .from('agent_stores')
       .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
       .eq('agent_id', user.id)
       .maybeSingle();
 
-    return NextResponse.json({ store: store ?? null });
+    if (existingStore) {
+      return NextResponse.json({ store: existingStore });
+    }
+
+    // Auto-provision default store row so the agent's link works immediately
+    const meta = (user.user_metadata || {}) as Record<string, unknown>;
+    const defaultName =
+      String(meta.store_name || meta.full_name || user.email?.split('@')[0] || 'Agent Store').trim().slice(0, 80) ||
+      'Agent Store';
+    let candidateSlug = normalizeSlug(defaultName);
+    if (!candidateSlug || candidateSlug.length < 3 || RESERVED_SLUGS.has(candidateSlug)) {
+      candidateSlug = `agent-${user.id.slice(0, 6)}`;
+    }
+    const { data: taken } = await admin
+      .from('agent_stores')
+      .select('agent_id')
+      .eq('store_slug', candidateSlug)
+      .maybeSingle();
+    if (taken && taken.agent_id !== user.id) {
+      candidateSlug = `${candidateSlug.slice(0, 40)}-${user.id.slice(0, 6)}`;
+    }
+
+    const { data: created } = await admin
+      .from('agent_stores')
+      .upsert(
+        {
+          agent_id: user.id,
+          agent_email: user.email || null,
+          store_slug: candidateSlug,
+          store_name: defaultName,
+          momo_payout: meta.momo_payout ? String(meta.momo_payout).trim().slice(0, 20) : null,
+          custom_prices: {},
+          is_active: true,
+        },
+        { onConflict: 'agent_id' }
+      )
+      .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+      .maybeSingle();
+
+    return NextResponse.json({ store: created ?? null });
   } catch (err) {
     console.error('GET /api/agent/store error:', err);
     return NextResponse.json({ error: 'Failed to load store settings' }, { status: 500 });

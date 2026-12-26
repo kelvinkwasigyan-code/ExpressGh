@@ -288,7 +288,7 @@ export function AgentDashboardClient() {
   }
 
   function handleCopyStoreLink() {
-    const url = `https://${cleanSlug}.${BRAND_INFO.domain}`;
+    const url = `https://${BRAND_INFO.domain}${storeSlug}`;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(url);
     }
