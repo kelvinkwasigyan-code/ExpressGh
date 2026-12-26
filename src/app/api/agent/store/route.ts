@@ -86,12 +86,13 @@ export async function GET() {
           store_slug: candidateSlug,
           store_name: defaultName,
           momo_payout: meta.momo_payout ? String(meta.momo_payout).trim().slice(0, 20) : null,
+          support_whatsapp: meta.support_whatsapp ? String(meta.support_whatsapp).trim().slice(0, 20) : null,
           custom_prices: {},
           is_active: true,
         },
         { onConflict: 'agent_id' }
       )
-      .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, support_whatsapp, momo_payout, custom_prices, is_active, updated_at')
       .maybeSingle();
 
     return NextResponse.json({ store: created ?? null });
@@ -204,6 +205,18 @@ export async function POST(request: Request) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    if (supportWhatsapp) {
+      await admin.auth.admin
+        .updateUserById(user.id, {
+          user_metadata: {
+            ...(user.user_metadata || {}),
+            support_whatsapp: supportWhatsapp,
+            store_name: storeName,
+          },
+        })
+        .catch(() => null);
     }
 
     return NextResponse.json({ success: true, store: saved });

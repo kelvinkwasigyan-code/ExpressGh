@@ -827,7 +827,7 @@ export function BuyPageClient({
                 rel="noopener noreferrer"
                 aria-label="Chat on WhatsApp"
                 title={`WhatsApp Support (${agentStore.supportWhatsapp})`}
-                className="fixed bottom-5 right-5 z-40 w-13 h-13 rounded-full bg-[#16A34A] hover:bg-green-700 shadow-[0_10px_28px_rgba(22,163,74,0.38)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+                className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#16A34A] hover:bg-green-700 shadow-[0_10px_28px_rgba(22,163,74,0.38)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
               >
                 <Image
                   src="/whatsapp.png"

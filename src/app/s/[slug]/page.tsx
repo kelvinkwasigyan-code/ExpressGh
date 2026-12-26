@@ -29,7 +29,15 @@ async function loadAgentStore(slug: string) {
         .eq('store_slug', clean)
         .eq('is_active', true)
         .maybeSingle();
-      return retry.data ? { ...retry.data, store_logo: null, support_whatsapp: null } : null;
+      if (!retry.data) return null;
+      const { data: userRes } = await admin.auth.admin.getUserById(String(retry.data.agent_id)).catch(() => ({ data: null }));
+      const metaWa = (userRes?.user?.user_metadata?.support_whatsapp as string | undefined) || null;
+      return { ...retry.data, store_logo: null, support_whatsapp: metaWa };
+    }
+    if (data && !data.support_whatsapp && data.agent_id) {
+      const { data: userRes } = await admin.auth.admin.getUserById(String(data.agent_id)).catch(() => ({ data: null }));
+      const metaWa = (userRes?.user?.user_metadata?.support_whatsapp as string | undefined) || null;
+      return { ...data, support_whatsapp: metaWa };
     }
     return data ?? null;
   } catch {
