@@ -599,38 +599,38 @@ export function AgentDashboardClient() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <div className="rounded-2xl bg-[linear-gradient(135deg,#1677FF_0%,#00A6FF_100%)] text-white p-4 shadow-md shadow-[#1677FF]/20 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold text-white/85 uppercase tracking-wider">Total Sales</p>
-                    <span className="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                <div className="min-w-0 rounded-2xl bg-[linear-gradient(135deg,#1677FF_0%,#00A6FF_100%)] text-white p-2.5 sm:p-4 shadow-md shadow-[#1677FF]/20 flex flex-col justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[9px] sm:text-[11px] font-bold text-white/85 uppercase tracking-wide truncate">Sales</p>
+                    <span className="hidden sm:flex w-7 h-7 rounded-lg bg-white/20 text-white items-center justify-center shrink-0">
                       <DollarSign className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{formatGHS(totalSales)}</p>
-                  <p className="text-[11px] text-white/85 font-semibold">{totalSales > 0 ? 'Live store sales' : 'No sales yet'}</p>
+                  <p className="text-sm sm:text-2xl font-extrabold tabular-nums slashed-zero truncate">{formatGHS(totalSales)}</p>
+                  <p className="text-[10px] sm:text-[11px] text-white/85 font-semibold truncate">{totalSales > 0 ? 'Live sales' : 'No sales'}</p>
                 </div>
 
-                <div className="rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10B981_100%)] text-white p-4 shadow-md shadow-emerald-600/20 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold text-white/85 uppercase tracking-wider">Net Profit</p>
-                    <span className="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
+                <div className="min-w-0 rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10B981_100%)] text-white p-2.5 sm:p-4 shadow-md shadow-emerald-600/20 flex flex-col justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[9px] sm:text-[11px] font-bold text-white/85 uppercase tracking-wide truncate">Profit</p>
+                    <span className="hidden sm:flex w-7 h-7 rounded-lg bg-white/20 text-white items-center justify-center shrink-0">
                       <BarChart3 className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{formatGHS(netProfit)}</p>
-                  <p className="text-[11px] text-white/85 font-semibold">Available to withdraw</p>
+                  <p className="text-sm sm:text-2xl font-extrabold tabular-nums slashed-zero truncate">{formatGHS(netProfit)}</p>
+                  <p className="text-[10px] sm:text-[11px] text-white/85 font-semibold truncate">Withdrawable</p>
                 </div>
 
-                <div className="rounded-2xl bg-[linear-gradient(135deg,#F59E0B_0%,#FFCC00_100%)] text-[#071B3A] p-4 shadow-md shadow-amber-500/20 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold text-[#071B3A]/80 uppercase tracking-wider">Active Customers</p>
-                    <span className="w-7 h-7 rounded-lg bg-[#071B3A]/12 text-[#071B3A] flex items-center justify-center shrink-0">
+                <div className="min-w-0 rounded-2xl bg-[linear-gradient(135deg,#F59E0B_0%,#FFCC00_100%)] text-[#071B3A] p-2.5 sm:p-4 shadow-md shadow-amber-500/20 flex flex-col justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[9px] sm:text-[11px] font-bold text-[#071B3A]/80 uppercase tracking-wide truncate">Customers</p>
+                    <span className="hidden sm:flex w-7 h-7 rounded-lg bg-[#071B3A]/12 text-[#071B3A] items-center justify-center shrink-0">
                       <Users className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{activeCustomers}</p>
-                  <p className="text-[11px] text-[#071B3A]/80 font-bold">Ready for orders</p>
+                  <p className="text-sm sm:text-2xl font-extrabold tabular-nums slashed-zero truncate">{activeCustomers}</p>
+                  <p className="text-[10px] sm:text-[11px] text-[#071B3A]/80 font-bold truncate">Active</p>
                 </div>
               </div>
 
