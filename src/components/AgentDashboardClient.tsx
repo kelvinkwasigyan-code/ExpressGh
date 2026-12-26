@@ -52,10 +52,10 @@ interface NavItem {
 
 const MAIN_NAV: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'transactions', label: 'Orders', icon: DollarSign },
+  { id: 'products', label: 'Pricing', icon: Package },
   { id: 'my-stores', label: 'My Stores', icon: Store },
-  { id: 'products', label: 'Products', icon: Package },
   { id: 'result-checkers', label: 'Result Checkers', icon: GraduationCap },
-  { id: 'transactions', label: 'Transactions', icon: DollarSign },
   { id: 'withdrawals', label: 'Withdrawals', icon: Wallet },
 ];
 
@@ -1291,9 +1291,9 @@ export function AgentDashboardClient() {
         <div className="grid grid-cols-5 gap-1">
           {[
             { id: 'dashboard' as NavSectionId, label: 'Dashboard', icon: LayoutDashboard },
-            { id: 'my-stores' as NavSectionId, label: 'Stores', icon: Store },
-            { id: 'products' as NavSectionId, label: 'Products', icon: Package },
             { id: 'transactions' as NavSectionId, label: 'Orders', icon: DollarSign },
+            { id: 'products' as NavSectionId, label: 'Pricing', icon: Package },
+            { id: 'my-stores' as NavSectionId, label: 'Stores', icon: Store },
             { id: 'withdrawals' as NavSectionId, label: 'Payouts', icon: Wallet },
           ].map((item) => {
             const Icon = item.icon;
