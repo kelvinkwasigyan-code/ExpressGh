@@ -23,7 +23,7 @@ import {
   type ProductCategory,
 } from '@/lib/store';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
-import { OrderDropUpSheet } from '@/components/OrderDropUpSheet';
+import { OrderDropUpSheet, type AgentStoreContext } from '@/components/OrderDropUpSheet';
 import { LiveDeliveryTracker } from '@/components/LiveDeliveryTracker';
 
 type DataNetwork = 'YELLO' | 'TELECEL' | 'AIRTELTIGO';
@@ -147,7 +147,13 @@ function getServiceVisual(category: ProductCategory) {
   }
 }
 
-export function BuyPageClient({ initialBundles }: { initialBundles?: DataBundle[] } = {}) {
+export function BuyPageClient({
+  initialBundles,
+  agentStore,
+}: {
+  initialBundles?: DataBundle[];
+  agentStore?: AgentStoreContext;
+} = {}) {
   const [tier, setTier] = useState<'retail' | 'agent'>('retail');
   const [activeTab, setActiveTab] = useState<StoreTab>('DATA');
   const [selectedNetwork, setSelectedNetwork] = useState<DataNetwork>('YELLO');
@@ -200,7 +206,7 @@ export function BuyPageClient({ initialBundles }: { initialBundles?: DataBundle[
           .then(async (v) => {
             if (!v?.paid) return;
             window.sessionStorage.removeItem('xdg_pending_paystack_order');
-            window.history.replaceState({}, '', '/store');
+            window.history.replaceState({}, '', window.location.pathname);
 
             if (v.order?.reference) {
               setTrackRef(v.order.reference);
@@ -254,6 +260,7 @@ export function BuyPageClient({ initialBundles }: { initialBundles?: DataBundle[
       }
     }
 
+    if (agentStore) return;
     let active = true;
     fetch('/api/pricing', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
@@ -323,8 +330,14 @@ export function BuyPageClient({ initialBundles }: { initialBundles?: DataBundle[
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         {/* Top Header */}
         <div>
+          {agentStore && (
+            <div className="mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1677FF]/10 border border-[#1677FF]/25 text-xs font-bold text-[#145DA0]">
+              <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+              <span>{agentStore.storeName} &bull; Official XpressDataGH Agent Store</span>
+            </div>
+          )}
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#071B3A]">
-            Buy Data &amp; Digital Services
+            {agentStore ? `${agentStore.storeName}` : 'Buy Data & Digital Services'}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Tap any package below to enter your recipient number and checkout.
@@ -602,6 +615,7 @@ export function BuyPageClient({ initialBundles }: { initialBundles?: DataBundle[
           bundle={sheetBundle}
           tier={tier}
           walletBalance={walletBalance}
+          agentStore={agentStore}
           onClose={() => setSheetBundle(null)}
           onWalletUpdate={(bal) => setWalletBalance(bal)}
           onTrackOrder={(ref) => {

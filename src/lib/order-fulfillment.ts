@@ -13,6 +13,9 @@ export interface FulfillOrderInput {
   customerName?: string;
   customerEmail?: string;
   agentName?: string;
+  agentId?: string;
+  agentSlug?: string;
+  customUnitPrice?: number;
   phone: string;
   bundleId: string;
   method: 'wallet' | 'momo';
@@ -110,6 +113,7 @@ export async function fulfillStoreOrder(input: FulfillOrderInput): Promise<{
     useStockApiWallet,
     bundleOverride: liveBundle,
     customReference: cleanRef || undefined,
+    customUnitPrice: input.customUnitPrice,
   });
 
   if (result.error || !result.order) {
@@ -206,6 +210,13 @@ export async function fulfillStoreOrder(input: FulfillOrderInput): Promise<{
           { onConflict: 'id', ignoreDuplicates: true }
         );
 
+      const agentCost =
+        order.tier === 'agent' ? Number(liveBundle.agentPrice || 0) : null;
+      const agentProfit =
+        order.tier === 'agent' && agentCost !== null
+          ? Number(Math.max(0, order.unitPrice - agentCost).toFixed(2))
+          : null;
+
       const orderRow = {
         reference: order.reference,
         phone: order.phone,
@@ -223,13 +234,18 @@ export async function fulfillStoreOrder(input: FulfillOrderInput): Promise<{
         portal_id: order.portalId,
         position: order.position,
         portal: order.portal,
+        ...(input.agentId ? { agent_id: input.agentId } : {}),
+        ...(input.agentSlug ? { agent_slug: input.agentSlug } : {}),
+        ...(agentCost !== null ? { agent_cost: agentCost, agent_profit: agentProfit } : {}),
       };
 
       const { error: insErr } = await admin.from('orders').insert(orderRow);
       if (insErr) {
-        console.error('Orders insert warning (retrying without bundle_id FK):', insErr.message);
+        console.error('Orders insert warning (retrying fallback):', insErr.message);
         if (insErr.code !== '23505') {
-          await admin.from('orders').insert({ ...orderRow, bundle_id: null });
+          const { agent_id: _a, agent_slug: _s, agent_cost: _c, agent_profit: _p, ...baseRow } =
+            orderRow as Record<string, unknown>;
+          await admin.from('orders').insert({ ...baseRow, bundle_id: null });
         }
       }
     } catch (err) {

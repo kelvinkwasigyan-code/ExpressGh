@@ -1,0 +1,147 @@
+﻿import { NextResponse } from 'next/server';
+import { createAdminClient, createClient, isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/server';
+import { getMergedCatalogBundles } from '@/lib/catalog';
+
+export const dynamic = 'force-dynamic';
+
+const RESERVED_SLUGS = new Set([
+  'www',
+  'api',
+  'admin',
+  'dagodzoisxpressdataghadmin',
+  'store',
+  'agent',
+  'agents',
+  'buy',
+  'mail',
+  'app',
+  's',
+  'privacy',
+  'terms',
+]);
+
+function normalizeSlug(raw: string): string {
+  return raw
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+export async function GET() {
+  if (!isSupabaseConfigured() || !isSupabaseAdminConfigured()) {
+    return NextResponse.json({ store: null });
+  }
+  try {
+    const sb = await createClient();
+    const { data: authData } = await sb.auth.getUser();
+    const user = authData?.user;
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const admin = createAdminClient();
+    const { data: store } = await admin
+      .from('agent_stores')
+      .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+      .eq('agent_id', user.id)
+      .maybeSingle();
+
+    return NextResponse.json({ store: store ?? null });
+  } catch (err) {
+    console.error('GET /api/agent/store error:', err);
+    return NextResponse.json({ error: 'Failed to load store settings' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  if (!isSupabaseConfigured() || !isSupabaseAdminConfigured()) {
+    return NextResponse.json({ error: 'Supabase is not configured' }, { status: 503 });
+  }
+  try {
+    const sb = await createClient();
+    const { data: authData } = await sb.auth.getUser();
+    const user = authData?.user;
+    if (!user) {
+      return NextResponse.json({ error: 'Please sign in to save your store.' }, { status: 401 });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const storeName = String(body?.storeName || '').trim().slice(0, 80);
+    const rawSlug = String(body?.storeSlug || storeName || user.email?.split('@')[0] || 'agent');
+    const storeSlug = normalizeSlug(rawSlug);
+    const momoPayout = String(body?.momoPayout || '').trim().slice(0, 20);
+    const rawPrices = (body?.customPrices && typeof body.customPrices === 'object'
+      ? body.customPrices
+      : {}) as Record<string, unknown>;
+
+    if (!storeName) {
+      return NextResponse.json({ error: 'Store name is required.' }, { status: 400 });
+    }
+    if (!storeSlug || storeSlug.length < 3) {
+      return NextResponse.json(
+        { error: 'Store subdomain/slug must be at least 3 letters or numbers.' },
+        { status: 400 }
+      );
+    }
+    if (RESERVED_SLUGS.has(storeSlug)) {
+      return NextResponse.json(
+        { error: `"${storeSlug}" is reserved. Please choose another store link name.` },
+        { status: 400 }
+      );
+    }
+
+    // Clamp every custom price to >= live agentPrice so an agent can never sell at a loss
+    const liveBundles = await getMergedCatalogBundles({ includeInactive: true });
+    const sanitizedPrices: Record<string, number> = {};
+    for (const bundle of liveBundles) {
+      const candidate = Number(rawPrices[bundle.id]);
+      if (Number.isFinite(candidate) && candidate > 0) {
+        sanitizedPrices[bundle.id] = Number(Math.max(bundle.agentPrice, candidate).toFixed(2));
+      }
+    }
+
+    const admin = createAdminClient();
+    // Check if slug is already taken by a different agent
+    const { data: slugOwner } = await admin
+      .from('agent_stores')
+      .select('agent_id')
+      .eq('store_slug', storeSlug)
+      .maybeSingle();
+
+    if (slugOwner && slugOwner.agent_id !== user.id) {
+      return NextResponse.json(
+        { error: `The store link "${storeSlug}" is already taken by another agent.` },
+        { status: 409 }
+      );
+    }
+
+    const { data: saved, error } = await admin
+      .from('agent_stores')
+      .upsert(
+        {
+          agent_id: user.id,
+          agent_email: user.email || null,
+          store_slug: storeSlug,
+          store_name: storeName,
+          momo_payout: momoPayout || null,
+          custom_prices: sanitizedPrices,
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'agent_id' }
+      )
+      .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
+      .single();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, store: saved });
+  } catch (err) {
+    console.error('POST /api/agent/store error:', err);
+    return NextResponse.json({ error: 'Failed to save agent store' }, { status: 500 });
+  }
+}

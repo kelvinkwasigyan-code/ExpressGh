@@ -246,6 +246,7 @@ export function createDataOrder(params: {
   useStockApiWallet?: boolean;
   bundleOverride?: DataBundle;
   customReference?: string;
+  customUnitPrice?: number;
 }): { order?: DataOrder; error?: string; walletBalance: number } {
   const bundle = params.bundleOverride ?? BUNDLES.find((b) => b.id === params.bundleId);
   if (!bundle) {
@@ -261,8 +262,13 @@ export function createDataOrder(params: {
   }
 
   const tier = params.tier === 'agent' ? 'agent' : 'retail';
-  const basePrice =
-    tier === 'agent'
+  const hasCustomPrice =
+    typeof params.customUnitPrice === 'number' &&
+    Number.isFinite(params.customUnitPrice) &&
+    params.customUnitPrice > 0;
+  const basePrice = hasCustomPrice
+    ? Number(Math.max(bundle.agentPrice, params.customUnitPrice!).toFixed(2))
+    : tier === 'agent'
       ? Math.min(bundle.agentPrice, bundle.promoPrice ?? bundle.agentPrice)
       : (bundle.promoPrice ?? bundle.retailPrice);
 

@@ -57,11 +57,20 @@ export async function POST(request: Request) {
         phone?: string;
         bundleId?: string;
         tier?: string;
+        agentId?: string;
+        agentSlug?: string;
+        agentName?: string;
+        customUnitPrice?: number | string;
       };
 
       if (meta.phone && meta.bundleId) {
+        const parsedCustomPrice = Number(meta.customUnitPrice);
         await fulfillStoreOrder({
           customerName: String(meta.customerName || '').trim() || undefined,
+          agentName: String(meta.agentName || '').trim() || undefined,
+          agentId: String(meta.agentId || '').trim() || undefined,
+          agentSlug: String(meta.agentSlug || '').trim() || undefined,
+          customUnitPrice: Number.isFinite(parsedCustomPrice) && parsedCustomPrice > 0 ? parsedCustomPrice : undefined,
           phone: String(meta.phone).trim(),
           bundleId: String(meta.bundleId).trim(),
           method: 'momo',

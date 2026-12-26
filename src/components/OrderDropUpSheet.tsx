@@ -34,10 +34,17 @@ interface VerifyResult {
   tip: string;
 }
 
+export interface AgentStoreContext {
+  agentId: string;
+  storeName: string;
+  storeSlug: string;
+}
+
 interface OrderDropUpSheetProps {
   bundle: DataBundle | null;
   tier: 'retail' | 'agent';
   walletBalance: number;
+  agentStore?: AgentStoreContext;
   onClose: () => void;
   onWalletUpdate: (newBalance: number) => void;
   onTrackOrder: (reference: string) => void;
@@ -94,6 +101,7 @@ export function OrderDropUpSheet({
   bundle,
   tier,
   walletBalance,
+  agentStore,
   onClose,
   onWalletUpdate,
   onTrackOrder,
@@ -101,7 +109,9 @@ export function OrderDropUpSheet({
   const [customerName, setCustomerName] = useState<string>(() => getStoredCustomerName());
   const [isReturningBuyer] = useState<boolean>(() => Boolean(getStoredCustomerName()));
   const [phone, setPhone] = useState('');
-  const [method, setMethod] = useState<'wallet' | 'momo'>(tier === 'agent' ? 'wallet' : 'momo');
+  const [method, setMethod] = useState<'wallet' | 'momo'>(
+    tier === 'agent' && !agentStore ? 'wallet' : 'momo'
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<DataOrder | null>(null);
@@ -176,6 +186,10 @@ export function OrderDropUpSheet({
         const now = new Date();
         const ymd = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}`;
         const clientRef = `XDG-${ymd}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const effectiveTier = agentStore ? 'agent' : tier;
+        const callbackBase = agentStore
+          ? window.location.href.split('?')[0]
+          : `${window.location.origin}/store`;
         const initRes = await fetch('/api/paystack/initialize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -183,12 +197,20 @@ export function OrderDropUpSheet({
             email: 'customer@xpressdatagh.com',
             amountGhs: payableAmount,
             reference: clientRef,
-            callbackUrl: `${window.location.origin}/store`,
+            callbackUrl: callbackBase,
             metadata: {
               customerName: trimmedName,
               phone: normalized,
               bundleId: bundle.id,
-              tier,
+              tier: effectiveTier,
+              ...(agentStore
+                ? {
+                    agentId: agentStore.agentId,
+                    agentSlug: agentStore.storeSlug,
+                    agentName: agentStore.storeName,
+                    customUnitPrice: unitPrice,
+                  }
+                : {}),
             },
           }),
         });

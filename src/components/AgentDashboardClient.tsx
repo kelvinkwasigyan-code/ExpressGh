@@ -182,13 +182,17 @@ export function AgentDashboardClient() {
     };
   }, []);
 
-  const storeSlug = useMemo(() => {
+  const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const [priceSaveError, setPriceSaveError] = useState<string | null>(null);
+  const cleanSlug = useMemo(() => {
+    if (savedSlug) return savedSlug;
     const clean = (storeName || agentName)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    return `/${clean || 'kwesi-gyan'}-store`;
-  }, [storeName, agentName]);
+    return clean || 'kwesi-data-hub';
+  }, [savedSlug, storeName, agentName]);
+  const storeSlug = `/s/${cleanSlug}`;
 
   const [totalSales, setTotalSales] = useState(0);
   const [netProfit, setNetProfit] = useState(0);
@@ -214,6 +218,22 @@ export function AgentDashboardClient() {
       })
       .catch(() => {
         // Keep initial fallback wallet balance
+      });
+
+    fetch('/api/agent/store', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.store) return;
+        const st = data.store;
+        if (st.store_name) setStoreName(String(st.store_name));
+        if (st.store_slug) setSavedSlug(String(st.store_slug));
+        if (st.momo_payout) setWithdrawPhone(String(st.momo_payout));
+        if (st.custom_prices && typeof st.custom_prices === 'object') {
+          setCustomPrices(st.custom_prices as Record<string, number>);
+        }
+      })
+      .catch(() => {
+        // Keep localStorage fallback
       });
 
     fetch('/api/agent/overview', { cache: 'no-store' })
@@ -268,12 +288,43 @@ export function AgentDashboardClient() {
   }
 
   function handleCopyStoreLink() {
-    const url = `https://${BRAND_INFO.domain}${storeSlug}`;
+    const url = `https://${cleanSlug}.${BRAND_INFO.domain}`;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(url);
     }
     setCopiedSlug(true);
     setTimeout(() => setCopiedSlug(false), 2000);
+  }
+
+  async function saveAgentStoreToServer(pricesToSave: Record<string, number>) {
+    setPriceSaveError(null);
+    try {
+      window.localStorage.setItem('xdg_agent_custom_prices', JSON.stringify(pricesToSave));
+    } catch {
+      // ignore
+    }
+    try {
+      const res = await fetch('/api/agent/store', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeName,
+          storeSlug: cleanSlug,
+          momoPayout: withdrawPhone,
+          customPrices: pricesToSave,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPriceSaveError(data?.error || 'Could not sync store prices to server.');
+        return;
+      }
+      if (data?.store?.store_slug) setSavedSlug(String(data.store.store_slug));
+      setPricesSavedNotice(true);
+      setTimeout(() => setPricesSavedNotice(false), 2500);
+    } catch {
+      setPriceSaveError('Network error saving store prices.');
+    }
   }
 
   function renderNavGroup(title: string | null, items: NavItem[]) {
@@ -637,7 +688,10 @@ export function AgentDashboardClient() {
                     <p className="text-sm font-bold text-[#071B3A]">{storeName}</p>
                     <p className="text-xs text-slate-600">{storeDescription}</p>
                     <p className="text-xs font-mono text-[#1677FF] truncate slashed-zero">
-                      https://{BRAND_INFO.domain}{storeSlug}
+                      https://{cleanSlug}.{BRAND_INFO.domain}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-500 truncate slashed-zero">
+                      Direct link: https://{BRAND_INFO.domain}{storeSlug}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-600 font-medium slashed-zero">
                       <span>Support WhatsApp: <strong>{supportWhatsapp}</strong></span>
@@ -658,7 +712,7 @@ export function AgentDashboardClient() {
                     {copiedSlug ? 'Copied' : 'Copy Link'}
                   </button>
                   <Link
-                    href="/store?tier=agent"
+                    href={storeSlug}
                     className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
                   >
                     Open
@@ -683,30 +737,22 @@ export function AgentDashboardClient() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => {
-                      try {
-                        window.localStorage.setItem(
-                          'xdg_agent_custom_prices',
-                          JSON.stringify(customPrices)
-                        );
-                      } catch {
-                        // ignore
-                      }
-                      setPricesSavedNotice(true);
-                      setTimeout(() => setPricesSavedNotice(false), 2500);
-                    }}
+                    onClick={() => void saveAgentStoreToServer(customPrices)}
                     className="px-4 py-2 rounded-full bg-[#071B3A] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
                   >
-                    {pricesSavedNotice ? 'Prices Saved!' : 'Save Prices'}
+                    {pricesSavedNotice ? 'Prices Saved & Live!' : 'Save Prices'}
                   </button>
                   <Link
-                    href="/store?tier=agent"
+                    href={storeSlug}
                     className="px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
                   >
-                    Place Order
+                    Open Store
                   </Link>
                 </div>
               </div>
+              {priceSaveError && (
+                <p className="text-xs font-semibold text-rose-600">{priceSaveError}</p>
+              )}
               <div className="overflow-x-auto -mx-2 px-2">
                 <table className="w-full min-w-[520px] text-left text-xs">
                   <thead>

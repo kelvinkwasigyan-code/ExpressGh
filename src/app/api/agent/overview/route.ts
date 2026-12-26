@@ -4,39 +4,77 @@ import { createAdminClient, createClient, isSupabaseAdminConfigured, isSupabaseC
 import { notifyWithdrawalEvent } from '@/lib/notifications';
 import { getMergedCatalogBundles } from '@/lib/catalog';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   let orders = getRecentOrders(50).filter((o) => o.tier === 'agent');
+  const recordedProfits = new Map<string, number>();
+  let currentAgentId: string | null = null;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = await createClient();
+      const { data: authData } = await sb.auth.getUser();
+      if (authData?.user?.id) currentAgentId = authData.user.id;
+    } catch {
+      // ignore session lookup failure
+    }
+  }
 
   if (isSupabaseAdminConfigured()) {
     try {
       const admin = createAdminClient();
-      const { data } = await admin
+      let query = admin
         .from('orders')
         .select('*')
         .eq('tier', 'agent')
         .order('created_at', { ascending: false })
         .limit(50);
-      if (data) {
-        orders = data.map((row) => ({
-          id: String(row.id),
-          reference: String(row.reference),
-          phone: String(row.phone),
-          network: row.network,
-          bundleId: String(row.bundle_id || ''),
-          bundleTitle: String(row.bundle_title || ''),
-          volumeLabel: String(row.volume_label || ''),
-          tier: 'agent' as const,
-          unitPrice: Number(row.unit_price || 0),
-          gatewayFee: Number(row.gateway_fee || 0),
-          totalPaid: Number(row.total_paid || 0),
-          method: row.method === 'wallet' ? 'wallet' : 'momo',
-          status: row.status,
-          batchId: String(row.batch_id || ''),
-          portalId: String(row.portal_id || ''),
-          position: Number(row.position || 0),
-          portal: String(row.portal || 'Bundle Server'),
-          createdAt: String(row.created_at),
-        }));
+
+      if (currentAgentId) {
+        query = query.eq('agent_id', currentAgentId);
+      }
+
+      const { data, error } = await query;
+      const rows =
+        error && currentAgentId
+          ? (
+              await admin
+                .from('orders')
+                .select('*')
+                .eq('tier', 'agent')
+                .order('created_at', { ascending: false })
+                .limit(50)
+            ).data
+          : data;
+
+      if (rows) {
+        orders = rows.map((row) => {
+          const id = String(row.id);
+          if (row.agent_profit !== null && row.agent_profit !== undefined) {
+            recordedProfits.set(id, Number(row.agent_profit || 0));
+          }
+          return {
+            id,
+            reference: String(row.reference),
+            phone: String(row.phone),
+            network: row.network,
+            bundleId: String(row.bundle_id || ''),
+            bundleTitle: String(row.bundle_title || ''),
+            volumeLabel: String(row.volume_label || ''),
+            tier: 'agent' as const,
+            unitPrice: Number(row.unit_price || 0),
+            gatewayFee: Number(row.gateway_fee || 0),
+            totalPaid: Number(row.total_paid || 0),
+            method: row.method === 'wallet' ? 'wallet' : 'momo',
+            status: row.status,
+            batchId: String(row.batch_id || ''),
+            portalId: String(row.portal_id || ''),
+            position: Number(row.position || 0),
+            portal: String(row.portal || 'Bundle Server'),
+            createdAt: String(row.created_at),
+          };
+        });
       }
     } catch (err) {
       console.error('Agent overview query warning:', err);
@@ -52,6 +90,10 @@ export async function GET() {
   const activeOrders = orders.filter((o) => String(o.status).toUpperCase() !== 'REFUNDED');
   const totalSales = activeOrders.reduce((sum, o) => sum + o.totalPaid, 0);
   const netProfit = activeOrders.reduce((sum, o) => {
+    const locked = recordedProfits.get(o.id);
+    if (typeof locked === 'number' && Number.isFinite(locked)) {
+      return sum + Math.max(0, locked);
+    }
     const cost = agentCostById.get(o.bundleId);
     if (typeof cost !== 'number' || cost <= 0) return sum;
     return sum + Math.max(0, o.unitPrice - cost);
