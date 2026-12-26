@@ -128,6 +128,7 @@ export function AgentDashboardClient() {
     }
   });
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+  const [pricingNetwork, setPricingNetwork] = useState<'ALL' | 'YELLO' | 'TELECEL' | 'AIRTELTIGO'>('ALL');
   const [pricesSavedNotice, setPricesSavedNotice] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawPhone, setWithdrawPhone] = useState('0240000000');
@@ -279,8 +280,13 @@ export function AgentDashboardClient() {
     };
   }, []);
   const dataProducts = useMemo(
-    () => catalogBundles.filter((b) => b.category === 'non_expiry_data' || b.category === '90_day_data'),
-    [catalogBundles]
+    () =>
+      catalogBundles.filter(
+        (b) =>
+          (b.category === 'non_expiry_data' || b.category === '90_day_data') &&
+          (pricingNetwork === 'ALL' || b.network === pricingNetwork)
+      ),
+    [catalogBundles, pricingNetwork]
   );
   const checkerProducts = useMemo(
     () => catalogBundles.filter((b) => b.category === 'result_checker'),
@@ -726,13 +732,15 @@ export function AgentDashboardClient() {
                     {copiedSlug ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedSlug ? 'Copied' : 'Copy Link'}
                   </button>
-                  <Link
-                    href={storeSlug}
+                  <a
+                    href={`https://${cleanSlug}.${BRAND_INFO.domain.toLowerCase()}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1677FF] text-white text-xs font-bold whitespace-nowrap"
                   >
                     Open
                     <ExternalLink className="w-3.5 h-3.5" />
-                  </Link>
+                  </a>
                 </div>
               </div>
 
@@ -874,10 +882,10 @@ export function AgentDashboardClient() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-extrabold text-[#071B3A]">
-                    Storefront Pricing &amp; Products
+                    Pricing &amp; Margins
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Edit your selling price for each bundle. Your profit updates automatically.
+                    Set your selling price per bundle. Your profit updates automatically.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -888,13 +896,38 @@ export function AgentDashboardClient() {
                   >
                     {pricesSavedNotice ? 'Prices Saved & Live!' : 'Save Prices'}
                   </button>
-                  <Link
-                    href={storeSlug}
-                    className="px-4 py-2 rounded-full bg-[#1677FF] hover:bg-[#145DA0] text-white text-xs font-bold whitespace-nowrap transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomPrices({});
+                      setPriceDrafts({});
+                    }}
+                    className="px-4 py-2 rounded-full bg-[#F3F6FA] hover:bg-slate-200/80 text-[#071B3A] text-xs font-bold whitespace-nowrap transition-colors"
                   >
-                    Open Store
-                  </Link>
+                    Reset All
+                  </button>
                 </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'ALL' as const, label: 'All Networks' },
+                  { id: 'YELLO' as const, label: 'MTN' },
+                  { id: 'TELECEL' as const, label: 'Telecel' },
+                  { id: 'AIRTELTIGO' as const, label: 'AirtelTigo' },
+                ].map((net) => (
+                  <button
+                    key={net.id}
+                    type="button"
+                    onClick={() => setPricingNetwork(net.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+                      pricingNetwork === net.id
+                        ? 'bg-[#1677FF] text-white'
+                        : 'bg-[#F3F6FA] text-slate-600 hover:text-[#071B3A]'
+                    }`}
+                  >
+                    {net.label}
+                  </button>
+                ))}
               </div>
               {priceSaveError && (
                 <p className="text-xs font-semibold text-rose-600">{priceSaveError}</p>
