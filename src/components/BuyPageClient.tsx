@@ -815,7 +815,7 @@ export function BuyPageClient({
                 </div>
                 <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span>&copy; 2026 {agentStore.storeName}. All rights reserved.</span>
-                  <span>Paystack &amp; Mobile Money Accepted</span>
+                  <span>24/7 Automated Delivery &bull; Ghana</span>
                 </div>
               </div>
             </footer>
