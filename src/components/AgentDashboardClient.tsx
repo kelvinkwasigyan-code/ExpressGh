@@ -27,7 +27,7 @@ import {
   X,
   ExternalLink,
 } from 'lucide-react';
-import { BUNDLES, BRAND_INFO, formatGHS, getWalletBalance } from '@/lib/store';
+import { BUNDLES, BRAND_INFO, formatGHS } from '@/lib/store';
 import { createClient } from '@/lib/supabase/client';
 
 type NavSectionId =
@@ -190,7 +190,6 @@ export function AgentDashboardClient() {
     return `/${clean || 'kwesi-gyan'}-store`;
   }, [storeName, agentName]);
 
-  const [walletBalance, setWalletBalance] = useState<number>(() => getWalletBalance());
   const [totalSales, setTotalSales] = useState(0);
   const [netProfit, setNetProfit] = useState(0);
   const [activeCustomers, setActiveCustomers] = useState(0);
@@ -209,9 +208,6 @@ export function AgentDashboardClient() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
-        if (typeof data.walletBalance === 'number') {
-          setWalletBalance(data.walletBalance);
-        }
         if (Array.isArray(data.bundles) && data.bundles.length > 0) {
           setCatalogBundles(data.bundles);
         }
@@ -528,18 +524,7 @@ export function AgentDashboardClient() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div className="rounded-2xl bg-[linear-gradient(135deg,#071B3A_0%,#145DA0_58%,#1677FF_100%)] border border-[#00D9FF]/40 text-white p-4 shadow-md shadow-[#1677FF]/20 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold text-[#BAE6FD] uppercase tracking-wider">Stock API Wallet</p>
-                    <span className="w-7 h-7 rounded-lg bg-white/15 text-[#00D9FF] flex items-center justify-center shrink-0">
-                      <Wallet className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums slashed-zero">{formatGHS(walletBalance)}</p>
-                  <p className="text-[11px] text-[#00D9FF] font-semibold">Shared stock &bull; 0 deposit</p>
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div className="rounded-2xl bg-[linear-gradient(135deg,#1677FF_0%,#00A6FF_100%)] text-white p-4 shadow-md shadow-[#1677FF]/20 flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[11px] font-bold text-white/85 uppercase tracking-wider">Total Sales</p>
