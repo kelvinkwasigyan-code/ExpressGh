@@ -418,7 +418,7 @@ export function AgentDashboardClient() {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col md:flex-row gap-5 items-start">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-6 flex flex-col md:flex-row gap-5 items-start">
         <div className="w-full md:hidden flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/80 px-4 py-3 shadow-xs">
           <div className="min-w-0">
             <p className="text-xs font-extrabold text-[#071B3A] truncate">{storeName}</p>
@@ -1285,6 +1285,40 @@ export function AgentDashboardClient() {
           )}
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile Agent Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-2 py-1.5 shadow-[0_-8px_24px_rgba(7,27,58,0.08)]"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          {[
+            { id: 'dashboard' as NavSectionId, label: 'Dashboard', icon: LayoutDashboard },
+            { id: 'my-stores' as NavSectionId, label: 'Stores', icon: Store },
+            { id: 'products' as NavSectionId, label: 'Products', icon: Package },
+            { id: 'transactions' as NavSectionId, label: 'Orders', icon: DollarSign },
+            { id: 'withdrawals' as NavSectionId, label: 'Payouts', icon: Wallet },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveSection(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-bold transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-[#1677FF]/12 text-[#1677FF]'
+                    : 'text-slate-500 hover:text-[#071B3A]'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
