@@ -297,7 +297,7 @@ export function AgentDashboardClient() {
   }
 
   function handleCopyStoreLink() {
-    const url = `https://${BRAND_INFO.domain}${storeSlug}`;
+    const url = `https://${cleanSlug}.${BRAND_INFO.domain.toLowerCase()}`;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(url);
     }
@@ -423,7 +423,7 @@ export function AgentDashboardClient() {
           <div className="min-w-0">
             <p className="text-xs font-extrabold text-[#071B3A] truncate">{storeName}</p>
             <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
-              {BRAND_INFO.domain}{storeSlug}
+              {cleanSlug}.{BRAND_INFO.domain.toLowerCase()}
             </p>
           </div>
           <button
@@ -467,7 +467,7 @@ export function AgentDashboardClient() {
                   <div className="min-w-0">
                     <p className="text-sm font-extrabold text-[#071B3A] truncate">{storeName}</p>
                     <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
-                      {BRAND_INFO.domain}{storeSlug}
+                      {cleanSlug}.{BRAND_INFO.domain.toLowerCase()}
                     </p>
                   </div>
                 </div>
@@ -539,7 +539,7 @@ export function AgentDashboardClient() {
               <div className="min-w-0">
                 <p className="text-xs font-bold text-[#071B3A] truncate">{storeName}</p>
                 <p className="text-[11px] font-medium text-slate-500 truncate slashed-zero">
-                  {BRAND_INFO.domain}{storeSlug}
+                  {cleanSlug}.{BRAND_INFO.domain.toLowerCase()}
                 </p>
               </div>
             </div>
@@ -705,10 +705,7 @@ export function AgentDashboardClient() {
                     <p className="text-sm font-bold text-[#071B3A]">{storeName}</p>
                     <p className="text-xs text-slate-600">{storeDescription}</p>
                     <p className="text-xs font-mono text-[#1677FF] truncate slashed-zero">
-                      https://{BRAND_INFO.domain}{storeSlug}
-                    </p>
-                    <p className="text-[11px] font-mono text-slate-500 truncate slashed-zero">
-                      Subdomain: https://{cleanSlug}.{BRAND_INFO.domain}
+                      https://{cleanSlug}.{BRAND_INFO.domain.toLowerCase()}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-600 font-medium slashed-zero">
                       <span>Support WhatsApp: <strong>{supportWhatsapp}</strong></span>
