@@ -6,13 +6,19 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
+    if (body?.method === 'wallet') {
+      return NextResponse.json(
+        { error: 'Wallet checkout is disabled. All payments must go through Paystack.' },
+        { status: 400 }
+      );
+    }
     const res = await fulfillStoreOrder({
       customerName: String(body?.customerName || '').trim(),
       customerEmail: String(body?.customerEmail || '').trim(),
       agentName: String(body?.agentName || '').trim(),
       phone: String(body?.phone || '').trim(),
       bundleId: String(body?.bundleId || '').trim(),
-      method: body?.method === 'wallet' ? 'wallet' : 'momo',
+      method: 'momo',
       tier: body?.tier === 'agent' ? 'agent' : 'retail',
       reference: body?.reference ? String(body.reference).trim() : undefined,
     });

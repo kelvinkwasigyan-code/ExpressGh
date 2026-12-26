@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   X,
-  Wallet,
   Smartphone,
   CheckCircle2,
   AlertTriangle,
@@ -111,9 +110,7 @@ export function OrderDropUpSheet({
   const [customerName, setCustomerName] = useState<string>(() => getStoredCustomerName());
   const [isReturningBuyer] = useState<boolean>(() => Boolean(getStoredCustomerName()));
   const [phone, setPhone] = useState('');
-  const [method, setMethod] = useState<'wallet' | 'momo'>(
-    tier === 'agent' && !agentStore ? 'wallet' : 'momo'
-  );
+  const [method] = useState<'momo'>('momo');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<DataOrder | null>(null);
@@ -507,44 +504,17 @@ export function OrderDropUpSheet({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setMethod('momo')}
-                  className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
-                    method === 'momo'
-                      ? 'border-[#1677FF] bg-[#1677FF]/[0.06]'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
-                  }`}
-                >
+              <div className="p-3 rounded-xl border border-[#1677FF] bg-[#1677FF]/[0.06] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <Smartphone className="w-4 h-4 text-[#1677FF] shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#071B3A] truncate">Paystack / MoMo</p>
-                    <p className="text-[11px] text-slate-500 tabular-nums slashed-zero">
-                      {formatGHS(feeBreakdown.totalPaid)}
-                    </p>
+                    <p className="text-[11px] text-slate-500">Instant verified checkout</p>
                   </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setMethod('wallet')}
-                  className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
-                    method === 'wallet'
-                      ? 'border-[#1677FF] bg-[#1677FF]/[0.06]'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
-                  }`}
-                >
-                  <Wallet className="w-4 h-4 text-[#071B3A] shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#071B3A] truncate">Stock API Wallet</p>
-                    <p className="text-[11px] text-slate-500 tabular-nums slashed-zero truncate">
-                      {tier === 'agent'
-                        ? `${formatGHS(walletBalance)} • No deposit needed`
-                        : formatGHS(walletBalance)}
-                    </p>
-                  </div>
-                </button>
+                </div>
+                <p className="text-xs font-extrabold text-[#071B3A] tabular-nums slashed-zero shrink-0">
+                  {formatGHS(feeBreakdown.totalPaid)}
+                </p>
               </div>
             </div>
 
