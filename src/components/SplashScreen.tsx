@@ -3,14 +3,22 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { isAgentSubdomainHost } from '@/lib/domain';
 
 export function SplashScreen() {
   const pathname = usePathname();
   const isAdminRoute = Boolean(pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin'));
+  const isAgentStorePath = Boolean(pathname?.startsWith('/s/'));
+  const [isAgentSubdomain, setIsAgentSubdomain] = useState(false);
   const [fading, setFading] = useState(false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
+    if (isAgentSubdomainHost(window.location.hostname)) {
+      setIsAgentSubdomain(true);
+      setGone(true);
+      return;
+    }
     const fadeTimer = setTimeout(() => setFading(true), 850);
     const removeTimer = setTimeout(() => setGone(true), 1250);
     return () => {
@@ -19,7 +27,7 @@ export function SplashScreen() {
     };
   }, []);
 
-  if (gone) return null;
+  if (gone || isAgentStorePath || isAgentSubdomain) return null;
 
   return (
     <div

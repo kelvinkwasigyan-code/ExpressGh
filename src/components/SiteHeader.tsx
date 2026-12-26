@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BRAND_INFO } from '@/lib/store';
+import { isAgentSubdomainHost } from '@/lib/domain';
 import { TrackOrderModal } from '@/components/TrackOrderModal';
 import { NotificationBell } from '@/components/NotificationBell';
 
@@ -33,12 +34,8 @@ export function SiteHeader() {
   } | null>(null);
 
   useEffect(() => {
-    const host = window.location.hostname.toLowerCase();
-    if (host.endsWith('.xpressdatagh.com')) {
-      const sub = host.slice(0, -'.xpressdatagh.com'.length);
-      if (sub && !['www', 'api', 'admin', 'mail', 'app'].includes(sub)) {
-        setIsAgentSubdomain(true);
-      }
+    if (isAgentSubdomainHost(window.location.hostname)) {
+      setIsAgentSubdomain(true);
     }
     fetch('/api/storefront-notice', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))

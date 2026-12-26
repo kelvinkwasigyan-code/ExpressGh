@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
+import { isAgentSubdomainHost } from '@/lib/domain';
 
 function isChannelJoined(): boolean {
   if (typeof window === 'undefined') return false;
@@ -18,9 +19,13 @@ function isChannelJoined(): boolean {
 export function ChannelJoinBanner() {
   const pathname = usePathname();
   const [bubbleOpen, setBubbleOpen] = useState(false);
+  const [isAgentSubdomain, setIsAgentSubdomain] = useState(false);
   const hasShownOnceRef = useRef(false);
 
   useEffect(() => {
+    if (isAgentSubdomainHost(window.location.hostname)) {
+      setIsAgentSubdomain(true);
+    }
     function handleJoinedChange() {
       if (isChannelJoined()) {
         setBubbleOpen(false);
@@ -58,7 +63,7 @@ export function ChannelJoinBanner() {
     setBubbleOpen(false);
   }
 
-  if (pathname !== '/' && pathname !== '/store') {
+  if ((pathname !== '/' && pathname !== '/store') || isAgentSubdomain) {
     return null;
   }
 

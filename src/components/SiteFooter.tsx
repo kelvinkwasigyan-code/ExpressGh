@@ -1,14 +1,29 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Mail, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { BRAND_INFO } from '@/lib/store';
+import { isAgentSubdomainHost } from '@/lib/domain';
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname?.startsWith('/agent') || pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin')) {
+  const [isAgentSubdomain, setIsAgentSubdomain] = useState(false);
+
+  useEffect(() => {
+    if (isAgentSubdomainHost(window.location.hostname)) {
+      setIsAgentSubdomain(true);
+    }
+  }, []);
+
+  if (
+    pathname?.startsWith('/agent') ||
+    pathname?.startsWith('/s/') ||
+    pathname?.toLowerCase().startsWith('/dagodzoisxpressdataghadmin') ||
+    isAgentSubdomain
+  ) {
     return null;
   }
 

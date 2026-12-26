@@ -744,6 +744,14 @@ export function BuyPageClient({
           </div>
         </div>
       )}
+      {agentStore && (
+        <footer className="max-w-5xl mx-auto px-4 pt-4 pb-8">
+          <div className="rounded-2xl bg-white/80 border border-slate-200/80 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span className="font-bold text-[#071B3A]">{agentStore.storeName}</span>
+            <span>Instant Data &amp; Digital Services &bull; 24/7 Automated Delivery</span>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
