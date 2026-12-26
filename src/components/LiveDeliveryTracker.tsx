@@ -111,9 +111,9 @@ export function LiveDeliveryTracker({ networkKey }: { networkKey: TrackerNetwork
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white font-semibold whitespace-nowrap slashed-zero">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white font-semibold whitespace-nowrap slashed-zero">
             <Clock className="w-3 h-3 text-[#00D9FF] shrink-0" />
-            {data?.avgDeliveryText || '1–4 mins'}
+            Delivers within {data?.avgDeliveryText || '1–4 mins'}
           </span>
         </div>
       </div>
