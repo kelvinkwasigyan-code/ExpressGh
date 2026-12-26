@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { fulfillStoreOrder } from '@/lib/order-fulfillment';
 
 export const dynamic = 'force-dynamic';
