@@ -512,7 +512,7 @@ export function BuyPageClient({
                   onClick={() => {
                     if (!bundle.outOfStock) setSheetBundle(bundle);
                   }}
-                  className={`group p-3.5 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] transition-all duration-200 ease-out flex flex-col justify-between gap-3 sm:gap-4 min-w-0 ${
+                  className={`group overflow-hidden p-3.5 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white/95 backdrop-blur-xl border border-slate-200/80 text-left shadow-[0_6px_24px_rgba(7,27,58,0.05)] transition-all duration-200 ease-out flex flex-col justify-between gap-3 sm:gap-4 min-w-0 ${
                     bundle.outOfStock
                       ? 'opacity-65 cursor-not-allowed'
                       : 'hover:shadow-[0_14px_34px_rgba(7,27,58,0.10)] hover:border-[#1677FF]/40 hover:-translate-y-0.5 active:scale-[0.98]'
@@ -554,7 +554,7 @@ export function BuyPageClient({
                     </h3>
                   </div>
 
-                  <div className="pt-2.5 sm:pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                  <div className="pt-2.5 sm:pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5 min-w-0">
                     <span className="text-sm sm:text-lg font-extrabold text-[#071B3A] tabular-nums slashed-zero whitespace-nowrap">
                       {formatGHS(price)}
                     </span>
@@ -565,7 +565,7 @@ export function BuyPageClient({
                           : 'bg-[#F3F6FA] group-hover:bg-[#1677FF] text-[#071B3A] group-hover:text-white'
                       }`}
                     >
-                      {bundle.outOfStock ? (bundle.restockLabel || 'Now Restocking...') : 'Select'}
+                      {bundle.outOfStock ? 'Paused' : 'Select'}
                       {!bundle.outOfStock && (
                         <ArrowRight className="hidden sm:inline w-3.5 h-3.5" />
                       )}
