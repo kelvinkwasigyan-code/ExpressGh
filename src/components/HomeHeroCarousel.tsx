@@ -59,24 +59,29 @@ export function HomeHeroCarousel() {
       aria-label="XpressDataGH highlights"
     >
       <div className="relative aspect-[4/3] rounded-[24px] sm:rounded-[28px] overflow-hidden border border-slate-200/80 bg-[#EAF2FF] shadow-[0_18px_48px_rgba(7,27,58,0.14)]">
-        {SLIDES.map((slide, i) => (
-          <div
-            key={slide.id}
-            aria-hidden={i !== index}
-            className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-              i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
-          >
-            <Image
-              src={slide.image}
-              alt={slide.alt}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 768px) 680px, 100vw"
-              className="object-contain"
-            />
-          </div>
-        ))}
+        <div
+          className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+          style={{ transform: `translate3d(-${index * 100}%, 0, 0)` }}
+        >
+          {SLIDES.map((slide, i) => (
+            <div
+              key={slide.id}
+              aria-hidden={i !== index}
+              className={`relative h-full w-full shrink-0 transition-all duration-700 ease-out ${
+                i === index ? 'scale-100 opacity-100' : 'scale-[0.97] opacity-85'
+              }`}
+            >
+              <Image
+                src={slide.image}
+                alt={slide.alt}
+                fill
+                priority={i === 0}
+                sizes="(min-width: 768px) 680px, 100vw"
+                className="object-contain"
+              />
+            </div>
+          ))}
+        </div>
 
         <button
           type="button"
