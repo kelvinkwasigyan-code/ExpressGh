@@ -14,6 +14,8 @@ import {
   Upload,
   X,
   Store,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -38,6 +40,7 @@ export function AgentAuthClient() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   // Store Setup Fields
   const [storeName, setStoreName] = useState('');
@@ -453,15 +456,25 @@ export function AgentAuthClient() {
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
               Password
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              minLength={6}
-              className="w-full px-4 py-3 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                minLength={6}
+                className="w-full px-4 py-3 pr-11 rounded-2xl bg-[#F3F6FA] border border-slate-200/90 text-sm text-[#071B3A] placeholder:text-slate-400"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 px-3.5 flex items-center justify-center text-slate-400 hover:text-[#071B3A] transition-colors"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {error && (
