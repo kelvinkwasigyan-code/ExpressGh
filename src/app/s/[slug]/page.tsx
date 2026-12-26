@@ -18,18 +18,18 @@ async function loadAgentStore(slug: string) {
     const admin = createAdminClient();
     const { data, error } = await admin
       .from('agent_stores')
-      .select('agent_id, store_slug, store_name, store_logo, custom_prices, is_active')
+      .select('agent_id, store_slug, store_name, store_logo, support_whatsapp, custom_prices, is_active')
       .eq('store_slug', clean)
       .eq('is_active', true)
       .maybeSingle();
-    if (error && /store_logo/i.test(error.message)) {
+    if (error && /(store_logo|support_whatsapp)/i.test(error.message)) {
       const retry = await admin
         .from('agent_stores')
         .select('agent_id, store_slug, store_name, custom_prices, is_active')
         .eq('store_slug', clean)
         .eq('is_active', true)
         .maybeSingle();
-      return retry.data ? { ...retry.data, store_logo: null } : null;
+      return retry.data ? { ...retry.data, store_logo: null, support_whatsapp: null } : null;
     }
     return data ?? null;
   } catch {
@@ -102,6 +102,7 @@ export default async function AgentSubStorePage({ params }: Props) {
         storeName: String(store.store_name),
         storeSlug: String(store.store_slug),
         storeLogo: store.store_logo ? String(store.store_logo) : null,
+        supportWhatsapp: store.support_whatsapp ? String(store.support_whatsapp) : null,
       }}
     />
   );

@@ -39,6 +39,7 @@ export interface AgentStoreContext {
   storeName: string;
   storeSlug: string;
   storeLogo?: string | null;
+  supportWhatsapp?: string | null;
 }
 
 interface OrderDropUpSheetProps {

@@ -231,6 +231,7 @@ export function AgentDashboardClient() {
         const st = data.store;
         if (st.store_name) setStoreName(String(st.store_name));
         if (st.store_logo) setStoreLogo(String(st.store_logo));
+        if (st.support_whatsapp) setSupportWhatsapp(String(st.support_whatsapp));
         if (st.store_slug) {
           setSavedSlug(String(st.store_slug));
           setSlugInput(String(st.store_slug));
@@ -319,6 +320,7 @@ export function AgentDashboardClient() {
           storeName,
           storeSlug: cleanSlug,
           storeLogo,
+          supportWhatsapp,
           momoPayout: withdrawPhone,
           customPrices: pricesToSave,
         }),
@@ -740,7 +742,7 @@ export function AgentDashboardClient() {
                 <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                   Customize Store Name &amp; Link
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Store Name
@@ -770,6 +772,21 @@ export function AgentDashboardClient() {
                         setStoreSaveError(null);
                       }}
                       placeholder={cleanSlug}
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-mono text-[#071B3A] slashed-zero"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Support WhatsApp Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={supportWhatsapp}
+                      onChange={(e) => {
+                        setSupportWhatsapp(e.target.value);
+                        setStoreSaveError(null);
+                      }}
+                      placeholder="0240000000"
                       className="w-full px-3.5 py-2 rounded-xl bg-[#F3F6FA] border border-slate-200 text-xs font-mono text-[#071B3A] slashed-zero"
                     />
                   </div>
@@ -825,6 +842,7 @@ export function AgentDashboardClient() {
                           storeName,
                           storeSlug: cleanSlug,
                           storeLogo,
+                          supportWhatsapp,
                           momoPayout: withdrawPhone,
                           customPrices,
                         }),

@@ -1,4 +1,4 @@
-﻿-- Additive migration for Agent Sub-Websites / Subdomains & Locked-In Agent Profit
+-- Additive migration for Agent Sub-Websites / Subdomains & Locked-In Agent Profit
 -- Safe to run multiple times (idempotent)
 
 create table if not exists public.agent_stores (
@@ -8,6 +8,7 @@ create table if not exists public.agent_stores (
   store_slug text unique not null,
   store_name text not null,
   store_logo text,
+  support_whatsapp text,
   momo_payout text,
   custom_prices jsonb not null default '{}'::jsonb,
   is_active boolean not null default true,
@@ -16,6 +17,7 @@ create table if not exists public.agent_stores (
 );
 
 alter table public.agent_stores add column if not exists store_logo text;
+alter table public.agent_stores add column if not exists support_whatsapp text;
 
 create index if not exists idx_agent_stores_slug on public.agent_stores(store_slug);
 

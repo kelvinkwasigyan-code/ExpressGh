@@ -30,9 +30,9 @@ export function SiteFooter() {
   return (
     <footer className="bg-[#F3F6FA] px-4 pt-6 pb-8">
       <div className="max-w-5xl mx-auto rounded-[28px] bg-[#071B3A] text-white p-6 sm:p-8 shadow-[0_16px_44px_rgba(7,27,58,0.16)] border border-[#145DA0]/40 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 items-start">
           {/* Brand */}
-          <div className="md:col-span-5 space-y-2.5">
+          <div className="lg:col-span-4 space-y-2.5">
             <Link href="/store" className="inline-flex items-center">
               <div className="bg-white rounded-xl px-3 py-1.5 shadow-xs">
                 <Image
@@ -45,13 +45,45 @@ export function SiteFooter() {
               </div>
             </Link>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
-              Automated Ghanaian telecom bundles, Bulk SMS, WAEC/BECE checkers &amp; TV
-              subscriptions with instant receipts.
+              Automated Ghanaian telecom bundles, Bulk SMS, WAEC/BECE checkers &amp; digital
+              services with instant receipts.
             </p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              <span className="px-2.5 py-1 rounded-full bg-[#FFCC00] text-[#071B3A] text-[10px] font-extrabold">
+                MTN
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#D91E2A] text-white text-[10px] font-extrabold">
+                Telecel
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#1677FF] text-white text-[10px] font-extrabold">
+                AirtelTigo
+              </span>
+            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="md:col-span-3 space-y-2">
+          {/* Services */}
+          <div className="lg:col-span-3 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Services
+            </p>
+            <div className="flex flex-col gap-1.5 text-xs sm:text-sm font-medium text-slate-300">
+              <Link href="/store" className="hover:text-[#00D9FF] transition-colors">
+                Non-Expiry &amp; 90-Day Data
+              </Link>
+              <Link href="/store#digital" className="hover:text-[#00D9FF] transition-colors">
+                MTN Mashup &amp; Airtime
+              </Link>
+              <Link href="/store#digital" className="hover:text-[#00D9FF] transition-colors">
+                WAEC / BECE Checkers
+              </Link>
+              <Link href="/store#digital" className="hover:text-[#00D9FF] transition-colors">
+                Bulk SMS Packages
+              </Link>
+            </div>
+          </div>
+
+          {/* Platform */}
+          <div className="lg:col-span-2 space-y-2">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Platform
             </p>
@@ -66,16 +98,16 @@ export function SiteFooter() {
                 Agent Portal
               </Link>
               <Link href="/terms" className="hover:text-[#00D9FF] transition-colors">
-                Terms of Service
+                Terms
               </Link>
               <Link href="/privacy" className="hover:text-[#00D9FF] transition-colors">
-                Privacy Policy
+                Privacy
               </Link>
             </div>
           </div>
 
           {/* Support */}
-          <div className="md:col-span-4 space-y-2.5">
+          <div className="lg:col-span-3 space-y-2.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               24/7 Support
             </p>

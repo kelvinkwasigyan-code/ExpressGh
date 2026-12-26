@@ -44,7 +44,7 @@ export async function GET() {
     const admin = createAdminClient();
     const { data: existingStore, error: selErr } = await admin
       .from('agent_stores')
-      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, momo_payout, custom_prices, is_active, updated_at')
+      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, support_whatsapp, momo_payout, custom_prices, is_active, updated_at')
       .eq('agent_id', user.id)
       .maybeSingle();
 
@@ -118,6 +118,7 @@ export async function POST(request: Request) {
     const rawSlug = String(body?.storeSlug || storeName || user.email?.split('@')[0] || 'agent');
     const storeSlug = normalizeSlug(rawSlug);
     const momoPayout = String(body?.momoPayout || '').trim().slice(0, 20);
+    const supportWhatsapp = String(body?.supportWhatsapp || '').trim().slice(0, 20);
     const storeLogo =
       typeof body?.storeLogo === 'string' && body.storeLogo.trim().length > 0
         ? body.storeLogo.trim().slice(0, 400000)
@@ -181,19 +182,23 @@ export async function POST(request: Request) {
     let { data: saved, error } = await admin
       .from('agent_stores')
       .upsert(
-        { ...upsertPayload, store_logo: storeLogo },
+        {
+          ...upsertPayload,
+          store_logo: storeLogo,
+          support_whatsapp: supportWhatsapp || null,
+        },
         { onConflict: 'agent_id' }
       )
-      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, momo_payout, custom_prices, is_active, updated_at')
+      .select('id, agent_id, agent_email, store_slug, store_name, store_logo, support_whatsapp, momo_payout, custom_prices, is_active, updated_at')
       .single();
 
-    if (error && /store_logo/i.test(error.message)) {
+    if (error && /(store_logo|support_whatsapp)/i.test(error.message)) {
       const retry = await admin
         .from('agent_stores')
         .upsert(upsertPayload, { onConflict: 'agent_id' })
         .select('id, agent_id, agent_email, store_slug, store_name, momo_payout, custom_prices, is_active, updated_at')
         .single();
-      saved = retry.data ? { ...retry.data, store_logo: null } : null;
+      saved = retry.data ? { ...retry.data, store_logo: null, support_whatsapp: null } : null;
       error = retry.error;
     }
 

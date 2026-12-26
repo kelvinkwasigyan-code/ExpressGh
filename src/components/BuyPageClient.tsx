@@ -744,14 +744,103 @@ export function BuyPageClient({
           </div>
         </div>
       )}
-      {agentStore && (
-        <footer className="max-w-5xl mx-auto px-4 pt-4 pb-8">
-          <div className="rounded-2xl bg-white/80 border border-slate-200/80 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span className="font-bold text-[#071B3A]">{agentStore.storeName}</span>
-            <span>Instant Data &amp; Digital Services &bull; 24/7 Automated Delivery</span>
-          </div>
-        </footer>
-      )}
+      {agentStore && (() => {
+        const rawWa = (agentStore.supportWhatsapp || '').replace(/[^0-9]/g, '');
+        const waDigits = rawWa.startsWith('0')
+          ? `233${rawWa.slice(1)}`
+          : rawWa.startsWith('233')
+            ? rawWa
+            : rawWa;
+        const waHref = waDigits.length >= 9 ? `https://wa.me/${waDigits}` : null;
+
+        return (
+          <>
+            <footer className="max-w-5xl mx-auto px-4 pt-6 pb-10">
+              <div className="rounded-[24px] bg-[#071B3A] text-white p-6 sm:p-7 shadow-[0_14px_38px_rgba(7,27,58,0.14)] border border-[#145DA0]/40 space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
+                  <div className="space-y-2">
+                    <p className="text-sm font-extrabold text-white">{agentStore.storeName}</p>
+                    <p className="text-slate-300 leading-relaxed">
+                      Instant automated data bundles &amp; digital services with 24/7 delivery.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFCC00] text-[#071B3A] text-[10px] font-extrabold">
+                        MTN
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#D91E2A] text-white text-[10px] font-extrabold">
+                        Telecel
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#1677FF] text-white text-[10px] font-extrabold">
+                        AirtelTigo
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Services
+                    </p>
+                    <ul className="space-y-1 text-slate-300 font-medium">
+                      <li>90-Day &amp; Non-Expiry Data</li>
+                      <li>MTN Mashup &amp; Airtime</li>
+                      <li>WAEC / BECE Checkers</li>
+                      <li>Bulk SMS Packages</li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Customer Support
+                    </p>
+                    {waHref ? (
+                      <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#16A34A] hover:bg-green-700 text-white font-bold whitespace-nowrap transition-colors"
+                      >
+                        <Image
+                          src="/whatsapp.png"
+                          alt="WhatsApp"
+                          width={16}
+                          height={16}
+                          className="w-4 h-4 object-contain shrink-0"
+                        />
+                        WhatsApp {agentStore.supportWhatsapp}
+                      </a>
+                    ) : (
+                      <p className="text-slate-300">24/7 Automated Order Fulfillment</p>
+                    )}
+                  </div>
+                </div>
+                <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>&copy; 2026 {agentStore.storeName}. All rights reserved.</span>
+                  <span>Paystack &amp; Mobile Money Accepted</span>
+                </div>
+              </div>
+            </footer>
+
+            {waHref && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                title={`WhatsApp Support (${agentStore.supportWhatsapp})`}
+                className="fixed bottom-5 right-5 z-40 w-13 h-13 rounded-full bg-[#16A34A] hover:bg-green-700 shadow-[0_10px_28px_rgba(22,163,74,0.38)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+              >
+                <Image
+                  src="/whatsapp.png"
+                  alt="WhatsApp Support"
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 object-contain"
+                />
+              </a>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }
