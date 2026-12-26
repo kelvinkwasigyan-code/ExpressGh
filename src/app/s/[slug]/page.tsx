@@ -31,13 +31,21 @@ async function loadAgentStore(slug: string) {
         .maybeSingle();
       if (!retry.data) return null;
       const { data: userRes } = await admin.auth.admin.getUserById(String(retry.data.agent_id)).catch(() => ({ data: null }));
-      const metaWa = (userRes?.user?.user_metadata?.support_whatsapp as string | undefined) || null;
-      return { ...retry.data, store_logo: null, support_whatsapp: metaWa };
+      const meta = (userRes?.user?.user_metadata || {}) as Record<string, unknown>;
+      return {
+        ...retry.data,
+        store_logo: typeof meta.store_logo === 'string' ? meta.store_logo : null,
+        support_whatsapp: typeof meta.support_whatsapp === 'string' ? meta.support_whatsapp : null,
+      };
     }
-    if (data && !data.support_whatsapp && data.agent_id) {
+    if (data && (!data.support_whatsapp || !data.store_logo) && data.agent_id) {
       const { data: userRes } = await admin.auth.admin.getUserById(String(data.agent_id)).catch(() => ({ data: null }));
-      const metaWa = (userRes?.user?.user_metadata?.support_whatsapp as string | undefined) || null;
-      return { ...data, support_whatsapp: metaWa };
+      const meta = (userRes?.user?.user_metadata || {}) as Record<string, unknown>;
+      return {
+        ...data,
+        store_logo: data.store_logo || (typeof meta.store_logo === 'string' ? meta.store_logo : null),
+        support_whatsapp: data.support_whatsapp || (typeof meta.support_whatsapp === 'string' ? meta.support_whatsapp : null),
+      };
     }
     return data ?? null;
   } catch {

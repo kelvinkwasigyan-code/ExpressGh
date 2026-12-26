@@ -207,12 +207,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    if (supportWhatsapp) {
+    if (supportWhatsapp || storeLogo !== undefined) {
       await admin.auth.admin
         .updateUserById(user.id, {
           user_metadata: {
             ...(user.user_metadata || {}),
-            support_whatsapp: supportWhatsapp,
+            ...(supportWhatsapp ? { support_whatsapp: supportWhatsapp } : {}),
+            ...(storeLogo && storeLogo.length <= 120000 ? { store_logo: storeLogo } : storeLogo === null ? { store_logo: null } : {}),
             store_name: storeName,
           },
         })

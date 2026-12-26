@@ -809,9 +809,25 @@ export function AgentDashboardClient() {
                         if (!file) return;
                         const reader = new FileReader();
                         reader.onload = () => {
-                          if (typeof reader.result === 'string') {
-                            setStoreLogo(reader.result);
-                          }
+                          if (typeof reader.result !== 'string') return;
+                          const img = new window.Image();
+                          img.onload = () => {
+                            const max = 160;
+                            const scale = Math.min(1, max / Math.max(img.width, img.height));
+                            const w = Math.max(1, Math.round(img.width * scale));
+                            const h = Math.max(1, Math.round(img.height * scale));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            if (ctx) {
+                              ctx.drawImage(img, 0, 0, w, h);
+                              setStoreLogo(canvas.toDataURL('image/png', 0.9));
+                            } else {
+                              setStoreLogo(reader.result as string);
+                            }
+                          };
+                          img.src = reader.result;
                         };
                         reader.readAsDataURL(file);
                       }}
